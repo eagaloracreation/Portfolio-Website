@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atharva Muthal — 3D Artist &amp; Video Editor</title>
+
+  <!-- Google Fonts: Space Grotesk (Headings) & Inter (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN for responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Design Tokens, Minimalist Styling & Animations -->
+  <style>
+    :root {
+      --bg-primary: #0d0d0d;
+      --bg-surface: #161616;
+      --bg-surface-hover: #1c1c1c;
+      --text-primary: #f5f5f5;
+      --text-secondary: #a0a0a0;
+      --border-subtle: #262626;
+      --border-hover: #3d3d3d;
+      --accent: #d8b88a;
+      --accent-soft: rgba(216, 184, 138, 0.12);
+      --font-heading: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: var(--font-heading);
+    }
+
+    /* Sticky Navbar with Subtle Backdrop Blur */
+    .glass-nav {
+      background-color: rgba(13, 13, 13, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Minimalist Surface Card (Hero Skills/Software Panel) */
+    .surface-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Skill Pill Tags */
+    .skill-pill {
+      background-color: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: border-color 0.25s var(--ease-out),
+                  color 0.25s var(--ease-out),
+                  background-color 0.25s var(--ease-out);
+    }
+
+    .skill-pill:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      background-color: var(--accent-soft);
+    }
+
+    /* Primary & Secondary CTA Buttons */
+    .btn-primary {
+      background-color: var(--text-primary);
+      color: var(--bg-primary);
+      border: 1px solid var(--text-primary);
+      transition: all 0.28s var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.28s var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.04);
+      transform: translateY(-1px);
+    }
+
+    .form-label {
+      color: var(--text-secondary);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .form-input {
+      width: 100%;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-primary);
+      padding: 0.8rem 0.95rem;
+      font-size: 0.875rem;
+      font-family: var(--font-body);
+      transition: border-color 0.25s var(--ease-out),
+                  box-shadow 0.25s var(--ease-out);
+    }
+
+    .form-input::placeholder {
+      color: #666666;
+    }
+
+    .form-input:hover {
+      border-color: var(--border-hover);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    textarea.form-input {
+      resize: vertical;
+      min-height: 130px;
+      line-height: 1.6;
+    }
+
+    /* ==================== PROJECT CARD (STRICT 0px RADIUS, THUMBNAIL ONLY) ==================== */
+    .project-card {
+      position: relative;
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 0px !important;
+      overflow: hidden;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.35s var(--ease-out);
+    }
+
+    .project-card:hover,
+    .project-card:focus-visible {
+      border-color: var(--border-hover);
+      outline: none;
+    }
+
+    /* Thumbnail Media Wrapper with Subtle Zoom on Hover */
+    .project-media {
+      width: 100%;
+      height: 100%;
+      border-radius: 0px !important;
+      transition: transform 0.65s var(--ease-out);
+    }
+
+    .project-card:hover .project-media,
+    .project-card:focus-visible .project-media {
+      transform: scale(1.06);
+    }
+
+    /* Clean Dark Hover Overlay — Reveals ONLY the Project Title */
+    .project-overlay {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(10, 10, 10, 0.76);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.32s var(--ease-out);
+    }
+
+    .project-card:hover .project-overlay,
+    .project-card:focus-visible .project-overlay {
+      opacity: 1;
+    }
+
+    .project-overlay-title {
+      transform: translateY(8px);
+      transition: transform 0.38s var(--ease-out);
+    }
+
+    .project-card:hover .project-overlay-title,
+    .project-card:focus-visible .project-overlay-title {
+      transform: translateY(0);
+    }
+
+    /* Category Filter Tabs */
+    .filter-tab {
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all 0.25s var(--ease-out);
+    }
+
+    .filter-tab:hover {
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .filter-tab.active {
+      color: var(--bg-primary);
+      background-color: var(--text-primary);
+      border-color: var(--text-primary);
+    }
+
+    /* Smooth Reveal for Category Filters */
+    .filter-wrapper {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(-6px);
+      transition: max-height 0.45s var(--ease-out),
+                  opacity 0.35s var(--ease-out),
+                  transform 0.35s var(--ease-out),
+                  margin 0.35s var(--ease-out);
+    }
+
+    .filter-wrapper.visible {
+      max-height: 120px;
+      opacity: 1;
+      transform: translateY(0);
+      margin-bottom: 1.75rem;
+    }
+
+    /* Scroll Fade-in Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s var(--ease-out),
+                  transform 0.65s var(--ease-out);
+    }
+
+    .reveal.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Card Entrance Animation when Expanding / Filtering */
+    @keyframes cardFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-animate {
+      animation: cardFadeUp 0.4s var(--ease-out) forwards;
+    }
+
+    /* Toast Notification */
+    .toast-box {
+      background-color: #1a1a1a;
+      border: 1px solid var(--border-hover);
+      color: var(--text-primary);
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s var(--ease-out);
+    }
+
+    .toast-box.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Subtle Dark Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262626;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3a3a3a;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col selection:bg-[#d8b88a]/25 selection:text-[#f5f5f5]">
+
+  <!-- ==================== 1. MINIMAL STICKY NAVBAR ==================== -->
+  <header class="glass-nav sticky top-0 z-50 w-full">
+    <nav class="max-w-6xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between" aria-label="Primary Navigation">
+      <!-- Left: Name -->
+      <a href="#home" class="font-heading text-base sm:text-lg font-semibold tracking-tight text-[#f5f5f5] hover:opacity-80 transition-opacity">
+        Atharva Muthal
+      </a>
+
+      <!-- Right: Navigation Links -->
+      <ul class="hidden sm:flex items-center gap-8 text-sm text-[#a0a0a0]">
+        <li><a href="#home" class="hover:text-[#f5f5f5] transition-colors py-2">Home</a></li>
+        <li><a href="#projects" class="hover:text-[#f5f5f5] transition-colors py-2">Projects</a></li>
+        <li><a href="#contact" class="hover:text-[#f5f5f5] transition-colors py-2">Contact</a></li>
+      </ul>
+
+      <!-- Mobile Menu Button -->
+      <button
+        id="mobileMenuBtn"
+        type="button"
+        class="sm:hidden p-2 rounded-lg text-[#a0a0a0] hover:text-[#f5f5f5] hover:bg-white/5 transition-colors"
+        aria-label="Toggle Menu"
+        aria-expanded="false"
+      >
+        <svg id="menuIconOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="menuIconClose" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6l-12 12" />
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Mobile Dropdown -->
+    <div id="mobileMenu" class="hidden sm:hidden border-t border-[#262626] bg-[#0d0d0d]/95">
+      <ul class="px-6 py-4 flex flex-col gap-2 text-sm text-[#a0a0a0]">
+        <li><a href="#home" class="mobile-nav-link block py-2.5 hover:text-[#f5f5f5] transition-colors">Home</a></li>
+        <li><a href="#projects" class="mobile-nav-link block py-2.5 hover:text-[#f5f5f5] transition-colors">Projects</a></li>
+        <li><a href="#contact" class="mobile-nav-link block py-2.5 hover:text-[#f5f5f5] transition-colors">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1">
+
+    <!-- ==================== 2. HERO SECTION (TWO-COLUMN SPLIT) ==================== -->
+    <section id="home" class="max-w-6xl mx-auto px-6 sm:px-8 pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 items-center">
+
+        <!-- Left Column: Name, Subtitle, Concise Bio & Side-by-Side CTAs -->
+        <div class="md:col-span-6 lg:col-span-6 reveal">
+          <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#f5f5f5] leading-[1.06]">
+            Atharva Muthal
+          </h1>
+
+          <p class="font-heading text-lg sm:text-xl text-[#d8b88a] mt-3 font-medium tracking-tight">
+            3D Artist and Video Editor
+          </p>
+
+          <p class="mt-5 text-[#a0a0a0] text-sm sm:text-base leading-relaxed max-w-md">
+            Specializing in 3D animation, compositing, and post-production workflows in Blender and DaVinci Resolve.
+          </p>
+
+          <!-- Two Side-by-Side CTA Buttons -->
+          <div class="mt-8 flex flex-wrap items-center gap-3.5">
+            <a
+              href="#projects"
+              class="btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-medium"
+            >
+              <span>See Projects</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              </svg>
+            </a>
+
+            <a
+              href="#contact"
+              class="btn-secondary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-medium"
+            >
+              <span>Contact</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Column: Skills & Software Directly Alongside Hero Identity -->
+        <div class="md:col-span-6 lg:col-span-6 reveal" style="transition-delay: 90ms;">
+          <div class="surface-panel rounded-xl p-6 sm:p-7 space-y-6">
+
+            <!-- Skills -->
+            <div>
+              <h2 class="font-heading text-xs uppercase tracking-[0.16em] text-[#a0a0a0] font-medium mb-3.5">
+                Skills
+              </h2>
+              <div class="flex flex-wrap gap-2">
+                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">3D Modelling</span>
+                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">Shading &amp; Texturing</span>
+                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">Lighting</span>
+                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">3D Animation</span>
+                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">3D Tracking</span>
+                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">Rendering</span>
+                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">Compositing</span>
+                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">Sound Design</span>
+              </div>
+            </div>
+
+            <div class="h-px bg-[#262626] w-full"></div>
+
+            <!-- Software -->
+            <div>
+              <h2 class="font-heading text-xs uppercase tracking-[0.16em] text-[#a0a0a0] font-medium mb-3.5">
+                Software
+              </h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Blender -->
+                <div class="flex items-center gap-3 p-3.5 rounded-lg bg-[#0d0d0d] border border-[#262626] hover:border-[#3d3d3d] transition-colors">
+                  <div class="w-8 h-8 rounded-md bg-[#d8b88a]/10 border border-[#d8b88a]/25 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-[#d8b88a]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium text-[#f5f5f5] truncate">Blender</p>
+                    <p class="text-[11px] text-[#a0a0a0] truncate">3D &amp; Animation</p>
+                  </div>
+                </div>
+
+                <!-- DaVinci Resolve -->
+                <div class="flex items-center gap-3 p-3.5 rounded-lg bg-[#0d0d0d] border border-[#262626] hover:border-[#3d3d3d] transition-colors">
+                  <div class="w-8 h-8 rounded-md bg-white/5 border border-[#262626] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-[#f5f5f5]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                      <circle cx="12" cy="8" r="3" />
+                      <circle cx="8" cy="15" r="3" />
+                      <circle cx="16" cy="15" r="3" />
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium text-[#f5f5f5] truncate">DaVinci Resolve</p>
+                    <p class="text-[11px] text-[#a0a0a0] truncate">Color &amp; Editing</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Subtle Divider -->
+    <div class="max-w-6xl mx-auto px-6 sm:px-8">
+      <div class="h-px bg-[#262626]"></div>
+    </div>
+
+    <!-- ==================== 3. PROJECTS SECTION ==================== -->
+    <section id="projects" class="max-w-6xl mx-auto px-6 sm:px-8 py-20 sm:py-24">
+
+      <!-- Heading -->
+      <div class="flex items-end justify-between gap-4 mb-10 reveal">
+        <h2 class="font-heading text-3xl sm:text-4xl font-semibold tracking-tight text-[#f5f5f5]">
+          Selected Works
+        </h2>
+      </div>
+
+      <!-- Category Filter Tabs (Smoothly revealed when 'See All Projects' is clicked) -->
+      <div id="filterWrapper" class="filter-wrapper" aria-hidden="true">
+        <div
+          id="filterTabs"
+          class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-lg bg-[#161616] border border-[#262626]"
+          role="tablist"
+          aria-label="Filter projects by category"
+        ></div>
+      </div>
+
+      <!-- Responsive 2-Column Grid (Sharp 0px Radius Thumbnail-Only Cards) -->
+      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Centered 'See All Projects' / 'Show Less' Button -->
+      <div class="mt-12 flex justify-center reveal">
+        <button
+          id="toggleProjectsBtn"
+          type="button"
+          class="btn-secondary inline-flex items-center gap-2.5 px-7 py-3 rounded-lg text-sm font-medium"
+          aria-expanded="false"
+        >
+          <span id="toggleBtnText">See All Projects</span>
+          <svg
+            id="toggleBtnIcon"
+            class="w-4 h-4 text-[#a0a0a0] transition-transform duration-300"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== 4. CONTACT & FOOTER SECTION ==================== -->
+  <footer id="contact" class="border-t border-[#262626] bg-[#0d0d0d]">
+    <div class="max-w-6xl mx-auto px-6 sm:px-8 py-16 sm:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start reveal">
+
+        <div class="lg:col-span-5">
+          <h2 class="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-[#f5f5f5]">
+            Get in Touch
+          </h2>
+          <p class="mt-3 text-sm text-[#a0a0a0] italic">
+            "Creativity knows no limits."
+          </p>
+
+          <div class="mt-10 grid grid-cols-2 gap-8 sm:gap-12">
+            <div>
+              <h3 class="font-heading text-xs uppercase tracking-[0.16em] text-[#666666] font-medium mb-4">
+                Contact
+              </h3>
+              <ul class="space-y-3 text-sm">
+                <li>
+                  <a
+                    href="mailto:atharvamuthal@gmail.com"
+                    class="group inline-flex items-center gap-1.5 text-[#f5f5f5] hover:text-[#d8b88a] transition-colors"
+                  >
+                    <span>Gmail</span>
+                    <span class="text-[#666666] group-hover:text-[#d8b88a] transition-colors">↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.linkedin.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group inline-flex items-center gap-1.5 text-[#f5f5f5] hover:text-[#d8b88a] transition-colors"
+                  >
+                    <span>LinkedIn</span>
+                    <span class="text-[#666666] group-hover:text-[#d8b88a] transition-colors">↗</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="font-heading text-xs uppercase tracking-[0.16em] text-[#666666] font-medium mb-4">
+                Social
+              </h3>
+              <ul class="space-y-3 text-sm">
+                <li>
+                  <a
+                    href="https://www.youtube.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group inline-flex items-center gap-1.5 text-[#f5f5f5] hover:text-[#d8b88a] transition-colors"
+                  >
+                    <span>YouTube</span>
+                    <span class="text-[#666666] group-hover:text-[#d8b88a] transition-colors">↗</span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.instagram.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group inline-flex items-center gap-1.5 text-[#f5f5f5] hover:text-[#d8b88a] transition-colors"
+                  >
+                    <span>Instagram</span>
+                    <span class="text-[#666666] group-hover:text-[#d8b88a] transition-colors">↗</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <form id="contactForm" class="surface-panel rounded-xl p-6 sm:p-8 space-y-5">
+            <p class="font-heading text-xs uppercase tracking-[0.16em] text-[#666666] font-medium">
+              Send a Message
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="contactName" class="form-label block mb-2">Your Name</label>
+                <input
+                  id="contactName"
+                  name="name"
+                  type="text"
+                  required
+                  autocomplete="name"
+                  placeholder="Atharva"
+                  class="form-input"
+                />
+              </div>
+              <div>
+                <label for="contactEmail" class="form-label block mb-2">Your Email</label>
+                <input
+                  id="contactEmail"
+                  name="email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  class="form-input"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="contactMessage" class="form-label block mb-2">Message</label>
+              <textarea
+                id="contactMessage"
+                name="message"
+                required
+                rows="5"
+                placeholder="Tell me about your project..."
+                class="form-input"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4">
+              <button type="submit" class="btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-medium">
+                <span>Send Message</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+              <p class="text-xs text-[#666666]">Opens your email app with the message ready to send.</p>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Bottom Copyright & Copy Email -->
+      <div class="mt-14 pt-6 border-t border-[#262626] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#666666]">
+        <p>&copy; <span id="yearSpan">2026</span> Atharva Muthal. All rights reserved.</p>
+        <button
+          id="copyEmailBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 text-[#a0a0a0] hover:text-[#f5f5f5] transition-colors py-1"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy email address</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Subtle Toast Notification -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="toast-box fixed bottom-6 right-6 z-50 px-4 py-3 rounded-lg text-xs sm:text-sm shadow-2xl flex items-center gap-2.5 max-w-xs sm:max-w-sm"
+  >
+    <span class="w-2 h-2 rounded-full bg-[#d8b88a] shrink-0"></span>
+    <span id="toastMessage">Notification</span>
+  </div>
+
+  <!-- ==================== VANILLA JAVASCRIPT ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * PROJECTS DATA ARRAY
+     * -------------------------------------------------------------------------
+     * Easily replace `thumbnail` with your own image path/URL (e.g. "img/1.jpg")
+     * and `videoUrl` with your YouTube, Vimeo, or Drive video link.
+     * When `thumbnail` is empty, a bespoke dark 3D-art SVG render placeholder
+     * is automatically rendered.
+     * =========================================================================
+     */
+    const DEFAULT_PROJECTS = [
+      {
+        title: "Ganesh Chaturthi",
+        category: "3D Animation",
+        thumbnail: "Projecs/Ganpati/chaturthi%20finaln%202%20yt.png",
+        videoUrl: "#",
+        artKey: "ganesh"
+      },
+      {
+        title: "The Grand Theme of Incident 2025",
+        category: "3D Animation",
+        thumbnail: "Projecs/Incident%2025/Thumbnail_2.3.1_1.png",
+        videoUrl: "#",
+        artKey: "incident25"
+      },
+      {
+        title: "NITK Engineer 23 Theme Reveal",
+        category: "3D Animation",
+        thumbnail: "Projecs/Engineer%20'23/Thumbnail_1.2.1_1.2.2%20(1).png",
+        videoUrl: "#",
+        artKey: "engineer23"
+      },
+      {
+        title: "Audi Wheel Reveal",
+        category: "3D Animation",
+        thumbnail: "Projecs/Audi%20Wheel%20Reveal%20and%20animation/0603.png",
+        videoUrl: "#",
+        artKey: "audi"
+      },
+      {
+        title: "Incident 25 Merch",
+        category: "3D Animation",
+        thumbnail: "Projecs/HASH%20Incident%20T-Shirt/Untitled1.png",
+        videoUrl: "#",
+        artKey: "merch"
+      },
+      {
+        title: "3D Product Showreel",
+        category: "Product Animation",
+        thumbnail: "Projecs/3D%20Product%20Showreel/Thumbnail.png",
+        videoUrl: "#",
+        artKey: "vfx"
+      },
+      {
+        title: "Gold Simulation",
+        category: "3D Animation",
+        thumbnail: "",
+        videoUrl: "#",
+        artKey: "vfx"
+      }
+    ];
+
+    let projects = [...DEFAULT_PROJECTS];
+
+    /**
+     * Generates a sleek, moody, abstract 3D-art-inspired SVG thumbnail
+     * for each project when `thumbnail` is empty. Zero text inside.
+     */
+    function buildArtPlaceholder(artKey) {
+      const artworks = {
+        ganesh: `
+          <svg class="w-full h-full object-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g-ganesh" cx="50%" cy="48%" r="55%">
+                <stop offset="0%" stop-color="#e5a94c" stop-opacity="0.42"/>
+                <stop offset="45%" stop-color="#452b11" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#0b0b0c"/>
+              </radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#0d0d0d"/>
+            <rect width="640" height="360" fill="url(#g-ganesh)"/>
+            <circle cx="320" cy="175" r="110" fill="none" stroke="#e5a94c" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="4 6"/>
+            <circle cx="320" cy="175" r="76" fill="none" stroke="#f0c87d" stroke-opacity="0.45" stroke-width="1.2"/>
+            <circle cx="320" cy="175" r="42" fill="#e5a94c" fill-opacity="0.12" stroke="#f0c87d" stroke-opacity="0.7" stroke-width="1.5"/>
+            <polygon points="320,120 362,196 278,196" fill="none" stroke="#f5d99e" stroke-opacity="0.55" stroke-width="1.2"/>
+            <circle cx="320" cy="175" r="6" fill="#ffdf9e"/>
+            <circle cx="245" cy="120" r="2" fill="#f0c87d" opacity="0.6"/>
+            <circle cx="408" cy="138" r="2.5" fill="#f0c87d" opacity="0.5"/>
+            <circle cx="385" cy="242" r="2" fill="#f0c87d" opacity="0.45"/>
+            <circle cx="262" cy="238" r="1.8" fill="#f0c87d" opacity="0.55"/>
+          </svg>`,
+
+        incident25: `
+          <svg class="w-full h-full object-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g-inc" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2a1626"/>
+                <stop offset="55%" stop-color="#141118"/>
+                <stop offset="100%" stop-color="#0b0b0d"/>
+              </linearGradient>
+              <radialGradient id="g-inc-glow" cx="52%" cy="46%" r="48%">
+                <stop offset="0%" stop-color="#d46b9e" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#0b0b0d" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="url(#g-inc)"/>
+            <rect width="640" height="360" fill="url(#g-inc-glow)"/>
+            <polygon points="320,58 438,266 202,266" fill="#18121b" fill-opacity="0.6" stroke="#d98bb2" stroke-opacity="0.6" stroke-width="1.5"/>
+            <polygon points="320,96 398,236 242,236" fill="none" stroke="#f0bfd7" stroke-opacity="0.35" stroke-width="1"/>
+            <line x1="320" y1="58" x2="320" y2="266" stroke="#d98bb2" stroke-opacity="0.35" stroke-width="1"/>
+            <line x1="120" y1="266" x2="520" y2="266" stroke="#d98bb2" stroke-opacity="0.18" stroke-width="1"/>
+          </svg>`,
+
+        engineer23: `
+          <svg class="w-full h-full object-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g-eng" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#2ca8d8" stop-opacity="0.35"/>
+                <stop offset="50%" stop-color="#4e236b" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#0a0c10"/>
+              </radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#0a0c10"/>
+            <rect width="640" height="360" fill="url(#g-eng)"/>
+            <polygon points="320,70 420,128 420,242 320,300 220,242 220,128" fill="none" stroke="#5cc9f5" stroke-opacity="0.65" stroke-width="1.6"/>
+            <polygon points="320,104 388,144 388,224 320,264 252,224 252,144" fill="#5cc9f5" fill-opacity="0.06" stroke="#b967ff" stroke-opacity="0.6" stroke-width="1.2"/>
+            <polyline points="220,128 320,186 420,128" fill="none" stroke="#5cc9f5" stroke-opacity="0.45" stroke-width="1.1"/>
+            <line x1="320" y1="186" x2="320" y2="300" stroke="#5cc9f5" stroke-opacity="0.45" stroke-width="1.1"/>
+          </svg>`,
+
+        audi: `
+          <svg class="w-full h-full object-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g-audi" cx="50%" cy="50%" r="52%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
+                <stop offset="55%" stop-color="#26262a" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#0b0b0c"/>
+              </radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#0b0b0c"/>
+            <rect width="640" height="360" fill="url(#g-audi)"/>
+            <circle cx="320" cy="180" r="108" fill="none" stroke="#e5e5e5" stroke-opacity="0.55" stroke-width="2"/>
+            <circle cx="320" cy="180" r="88" fill="none" stroke="#a0a0a0" stroke-opacity="0.35" stroke-width="1"/>
+            <circle cx="320" cy="180" r="28" fill="#18181b" stroke="#e5e5e5" stroke-opacity="0.7" stroke-width="1.5"/>
+            <g stroke="#d4d4d8" stroke-opacity="0.45" stroke-width="1.3">
+              <line x1="320" y1="72" x2="320" y2="152"/>
+              <line x1="320" y1="208" x2="320" y2="288"/>
+              <line x1="212" y1="180" x2="292" y2="180"/>
+              <line x1="348" y1="180" x2="428" y2="180"/>
+              <line x1="244" y1="104" x2="300" y2="160"/>
+              <line x1="340" y1="200" x2="396" y2="256"/>
+              <line x1="396" y1="104" x2="340" y2="160"/>
+              <line x1="300" y1="200" x2="244" y2="256"/>
+            </g>
+          </svg>`,
+
+        merch: `
+          <svg class="w-full h-full object-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g-merch" cx="50%" cy="55%" r="58%">
+                <stop offset="0%" stop-color="#c99562" stop-opacity="0.3"/>
+                <stop offset="60%" stop-color="#1d1814" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#0c0c0c"/>
+              </radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#0c0c0c"/>
+            <rect width="640" height="360" fill="url(#g-merch)"/>
+            <rect x="236" y="96" width="168" height="168" fill="#161412" fill-opacity="0.65" stroke="#d8b88a" stroke-opacity="0.55" stroke-width="1.4" transform="rotate(8 320 180)"/>
+            <rect x="258" y="118" width="124" height="124" fill="none" stroke="#d8b88a" stroke-opacity="0.3" stroke-width="1" transform="rotate(-12 320 180)"/>
+            <circle cx="190" cy="118" r="3" fill="#d8b88a" opacity="0.65"/>
+            <circle cx="456" cy="108" r="2.5" fill="#d8b88a" opacity="0.45"/>
+            <circle cx="442" cy="252" r="3.5" fill="#d8b88a" opacity="0.5"/>
+            <circle cx="204" cy="244" r="2" fill="#d8b88a" opacity="0.4"/>
+          </svg>`,
+
+        robotech: `
+          <svg class="w-full h-full object-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g-robo" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#5da9c4" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#0b0d0e"/>
+              </radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#0b0d0e"/>
+            <rect width="640" height="360" fill="url(#g-robo)"/>
+            <path d="M160 278 L320 76 L480 278" fill="none" stroke="#7ec8e3" stroke-opacity="0.6" stroke-width="1.5"/>
+            <line x1="196" y1="232" x2="444" y2="232" stroke="#7ec8e3" stroke-opacity="0.35" stroke-width="1"/>
+            <line x1="234" y1="184" x2="406" y2="184" stroke="#7ec8e3" stroke-opacity="0.35" stroke-width="1"/>
+            <line x1="274" y1="134" x2="366" y2="134" stroke="#7ec8e3" stroke-opacity="0.35" stroke-width="1"/>
+            <rect x="296" y="160" width="48" height="48" fill="#7ec8e3" fill-opacity="0.1" stroke="#7ec8e3" stroke-opacity="0.7" stroke-width="1.2"/>
+            <circle cx="320" cy="76" r="5" fill="#a8e1f5"/>
+          </svg>`,
+
+        vfx: `
+          <svg class="w-full h-full object-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="g-vfx" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#2a1d19"/>
+                <stop offset="55%" stop-color="#171314"/>
+                <stop offset="100%" stop-color="#0c0c0d"/>
+              </linearGradient>
+            </defs>
+            <rect width="640" height="360" fill="url(#g-vfx)"/>
+            <line x1="0" y1="238" x2="640" y2="238" stroke="#e09f7d" stroke-opacity="0.22" stroke-width="1"/>
+            <path d="M196 108 H228 M196 108 V140 M444 108 H412 M444 108 V140 M196 252 H228 M196 252 V220 M444 252 H412 M444 252 V220" fill="none" stroke="#e09f7d" stroke-opacity="0.7" stroke-width="1.6"/>
+            <circle cx="320" cy="180" r="36" fill="none" stroke="#e09f7d" stroke-opacity="0.45" stroke-width="1"/>
+            <line x1="306" y1="180" x2="334" y2="180" stroke="#f2bfa3" stroke-width="1.3"/>
+            <line x1="320" y1="166" x2="320" y2="194" stroke="#f2bfa3" stroke-width="1.3"/>
+          </svg>`,
+
+        harmonium: `
+          <svg class="w-full h-full object-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g-harm" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#b8864b" stop-opacity="0.32"/>
+                <stop offset="100%" stop-color="#0d0b09"/>
+              </radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#0d0b09"/>
+            <rect width="640" height="360" fill="url(#g-harm)"/>
+            <rect x="176" y="122" width="288" height="116" fill="#17130e" stroke="#cfa168" stroke-opacity="0.6" stroke-width="1.5"/>
+            <g stroke="#cfa168" stroke-opacity="0.35" stroke-width="1">
+              <line x1="212" y1="122" x2="212" y2="238"/>
+              <line x1="248" y1="122" x2="248" y2="238"/>
+              <line x1="284" y1="122" x2="284" y2="238"/>
+              <line x1="320" y1="122" x2="320" y2="238"/>
+              <line x1="356" y1="122" x2="356" y2="238"/>
+              <line x1="392" y1="122" x2="392" y2="238"/>
+              <line x1="428" y1="122" x2="428" y2="238"/>
+            </g>
+            <g fill="#cfa168" fill-opacity="0.45">
+              <rect x="202" y="122" width="20" height="64"/>
+              <rect x="238" y="122" width="20" height="64"/>
+              <rect x="310" y="122" width="20" height="64"/>
+              <rect x="346" y="122" width="20" height="64"/>
+              <rect x="382" y="122" width="20" height="64"/>
+            </g>
+          </svg>`,
+
+        lantern: `
+          <svg class="w-full h-full object-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g-lant" cx="50%" cy="52%" r="48%">
+                <stop offset="0%" stop-color="#f2c46d" stop-opacity="0.45"/>
+                <stop offset="45%" stop-color="#4d3716" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#0c0c0b"/>
+              </radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#0c0c0b"/>
+            <rect width="640" height="360" fill="url(#g-lant)"/>
+            <path d="M294 82 C294 62 346 62 346 82" fill="none" stroke="#e6c483" stroke-opacity="0.6" stroke-width="1.5"/>
+            <rect x="266" y="96" width="108" height="156" fill="#17140f" fill-opacity="0.55" stroke="#e6c483" stroke-opacity="0.65" stroke-width="1.5"/>
+            <line x1="250" y1="96" x2="390" y2="96" stroke="#e6c483" stroke-opacity="0.7" stroke-width="2"/>
+            <line x1="246" y1="252" x2="394" y2="252" stroke="#e6c483" stroke-opacity="0.7" stroke-width="2"/>
+            <circle cx="320" cy="180" r="24" fill="#f7d288" fill-opacity="0.22" stroke="#f7d288" stroke-opacity="0.8" stroke-width="1.2"/>
+            <circle cx="320" cy="180" r="7" fill="#ffe4ad"/>
+          </svg>`,
+
+        pots: `
+          <svg class="w-full h-full object-cover" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="g-pots" cx="50%" cy="55%" r="55%">
+                <stop offset="0%" stop-color="#87ab8f" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#0c0e0c"/>
+              </radialGradient>
+            </defs>
+            <rect width="640" height="360" fill="#0c0e0c"/>
+            <rect width="640" height="360" fill="url(#g-pots)"/>
+            <ellipse cx="268" cy="126" rx="44" ry="13" fill="none" stroke="#9ec2a6" stroke-opacity="0.7" stroke-width="1.5"/>
+            <path d="M224 126 C224 218 238 252 268 252 C298 252 312 218 312 126" fill="#141915" fill-opacity="0.6" stroke="#9ec2a6" stroke-opacity="0.65" stroke-width="1.5"/>
+            <ellipse cx="384" cy="162" rx="36" ry="11" fill="none" stroke="#b5cfb9" stroke-opacity="0.55" stroke-width="1.3"/>
+            <path d="M348 162 C348 228 360 252 384 252 C408 252 420 228 420 162" fill="#141915" fill-opacity="0.5" stroke="#b5cfb9" stroke-opacity="0.5" stroke-width="1.3"/>
+            <line x1="160" y1="254" x2="480" y2="254" stroke="#9ec2a6" stroke-opacity="0.2" stroke-width="1"/>
+          </svg>`
+      };
+
+      return artworks[artKey] || artworks.engineer23;
+    }
+
+    // ==================== STATE ====================
+    let isExpanded = false;
+    let activeCategory = "All";
+    let toastTimer = null;
+
+    // DOM References
+    const projectsGrid = document.getElementById("projectsGrid");
+    const toggleProjectsBtn = document.getElementById("toggleProjectsBtn");
+    const toggleBtnText = document.getElementById("toggleBtnText");
+    const toggleBtnIcon = document.getElementById("toggleBtnIcon");
+    const filterWrapper = document.getElementById("filterWrapper");
+    const filterTabsContainer = document.getElementById("filterTabs");
+    const toastEl = document.getElementById("toast");
+    const toastMessageEl = document.getElementById("toastMessage");
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function sanitizeUrl(value) {
+      const url = String(value ?? "").trim();
+      if (!url || url === "#") return "#";
+      try {
+        const parsed = new URL(url, window.location.href);
+        return ["http:", "https:", "blob:"].includes(parsed.protocol) ? url : "#";
+      } catch (err) {
+        return "#";
+      }
+    }
+
+    async function loadProjects() {
+      try {
+        const response = await fetch(`projects.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!Array.isArray(data) || data.length === 0) throw new Error("Invalid projects.json");
+        projects = data.filter((item) => item && typeof item.title === "string");
+      } catch (err) {
+        console.warn("Using the built-in project list:", err);
+      }
+    }
+
+    function renderFilterTabs() {
+      const categories = ["All", ...new Set(projects.map((p) => p.category).filter(Boolean))];
+      filterTabsContainer.innerHTML = categories
+        .map(
+          (category) => `
+          <button type="button" data-category="${escapeHtml(category)}" class="filter-tab px-4 py-2 rounded-md text-xs font-medium" role="tab" aria-selected="${category === activeCategory}">
+            ${escapeHtml(category)}
+          </button>`
+        )
+        .join("");
+      updateFilterTabs(activeCategory);
+    }
+
+    /**
+     * Shows a brief, non-intrusive toast notification.
+     */
+    function showToast(message) {
+      toastMessageEl.textContent = message;
+      toastEl.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 3000);
+    }
+
+    /**
+     * Renders sharp (0px radius), thumbnail-only project cards.
+     * On hover, only the project title fades in over a clean dark overlay.
+     */
+    function renderProjects(animate = false) {
+      try {
+        let visibleProjects = projects;
+
+        if (!isExpanded) {
+          visibleProjects = projects.slice(0, 6);
+        } else if (activeCategory !== "All") {
+          visibleProjects = projects.filter((p) => p.category === activeCategory);
+        }
+
+        projectsGrid.innerHTML = visibleProjects
+          .map((project, index) => {
+            const videoUrl = sanitizeUrl(project.videoUrl);
+            const thumbnail = sanitizeUrl(project.thumbnail);
+            const hasImage = thumbnail !== "#";
+            const isPlaceholderUrl = videoUrl === "#";
+            const title = escapeHtml(project.title);
+            const animClass = animate ? "card-animate opacity-0" : "";
+            const animDelay = animate ? `style="animation-delay: ${Math.min(index * 45, 280)}ms;"` : "";
+
+            return `
+              <a
+                href="${videoUrl}"
+                aria-label="${title}"
+                class="project-card ${animClass}"
+                ${animDelay}
+                ${isPlaceholderUrl ? `data-placeholder-video="true" data-project-title="${title}"` : `target="_blank" rel="noopener noreferrer"`}
+              >
+                <div class="project-media">
+                  ${
+                    hasImage
+                      ? `<img
+                          src="${thumbnail}"
+                          alt="${title}"
+                          loading="lazy"
+                          class="w-full h-full object-cover rounded-none"
+                          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                        />
+                        <div class="hidden w-full h-full">
+                          ${buildArtPlaceholder(project.artKey)}
+                        </div>`
+                      : buildArtPlaceholder(project.artKey)
+                  }
+                </div>
+
+                <!-- Hover Overlay: ONLY the Project Title -->
+                <div class="project-overlay">
+                  <h3 class="project-overlay-title font-heading text-xl sm:text-2xl font-medium tracking-tight text-[#f5f5f5]">
+                    ${title}
+                  </h3>
+                </div>
+              </a>
+            `;
+          })
+          .join("");
+
+        // Handle clicks on placeholder '#' links cleanly
+        projectsGrid.querySelectorAll('a[data-placeholder-video="true"]').forEach((card) => {
+          card.addEventListener("click", (e) => {
+            e.preventDefault();
+            const title = card.getAttribute("data-project-title");
+            showToast(`Add a video link for "${title}" in the admin page.`);
+          });
+        });
+      } catch (err) {
+        console.error("Failed to render projects:", err);
+      }
+    }
+
+    /**
+     * Expands/collapses the project grid and toggles category filters.
+     */
+    toggleProjectsBtn.addEventListener("click", () => {
+      isExpanded = !isExpanded;
+
+      if (isExpanded) {
+        filterWrapper.classList.add("visible");
+        filterWrapper.setAttribute("aria-hidden", "false");
+        toggleBtnText.textContent = "Show Less";
+        toggleBtnIcon.style.transform = "rotate(180deg)";
+        toggleProjectsBtn.setAttribute("aria-expanded", "true");
+      } else {
+        activeCategory = "All";
+        updateFilterTabs("All");
+        filterWrapper.classList.remove("visible");
+        filterWrapper.setAttribute("aria-hidden", "true");
+        toggleBtnText.textContent = "See All Projects";
+        toggleBtnIcon.style.transform = "rotate(0deg)";
+        toggleProjectsBtn.setAttribute("aria-expanded", "false");
+        document.getElementById("projects").scrollIntoView({ behavior: "smooth" });
+      }
+
+      renderProjects(true);
+    });
+
+    function updateFilterTabs(category) {
+      filterTabsContainer.querySelectorAll(".filter-tab").forEach((tab) => {
+        const match = tab.getAttribute("data-category") === category;
+        tab.classList.toggle("active", match);
+        tab.setAttribute("aria-selected", String(match));
+      });
+    }
+
+    filterTabsContainer.addEventListener("click", (event) => {
+      const tab = event.target.closest(".filter-tab");
+      if (!tab) return;
+      const selected = tab.getAttribute("data-category");
+      if (selected === activeCategory) return;
+      activeCategory = selected;
+      updateFilterTabs(selected);
+      renderProjects(true);
+    });
+
+    // ==================== MOBILE MENU ====================
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const menuIconOpen = document.getElementById("menuIconOpen");
+    const menuIconClose = document.getElementById("menuIconClose");
+
+    function setMobileMenu(open) {
+      mobileMenu.classList.toggle("hidden", !open);
+      menuIconOpen.classList.toggle("hidden", open);
+      menuIconClose.classList.toggle("hidden", !open);
+      mobileMenuBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    mobileMenuBtn.addEventListener("click", () => {
+      setMobileMenu(mobileMenu.classList.contains("hidden"));
+    });
+
+    document.querySelectorAll(".mobile-nav-link").forEach((link) => {
+      link.addEventListener("click", () => setMobileMenu(false));
+    });
+
+    // ==================== COPY EMAIL ====================
+    const copyEmailBtn = document.getElementById("copyEmailBtn");
+    copyEmailBtn.addEventListener("click", () => {
+      const email = "atharvamuthal@gmail.com";
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = email;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast("Email copied to clipboard.");
+      } catch (err) {
+        showToast(`Email: ${email}`);
+      }
+    });
+
+    const contactForm = document.getElementById("contactForm");
+    contactForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = document.getElementById("contactName").value.trim();
+      const email = document.getElementById("contactEmail").value.trim();
+      const message = document.getElementById("contactMessage").value.trim();
+      if (!name || !email || !message) return;
+
+      const subject = `Portfolio enquiry from ${name}`;
+      const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+      window.location.href = `mailto:atharvamuthal@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      showToast("Opening your email app...");
+      contactForm.reset();
+    });
+
+    // ==================== SCROLL REVEAL (INTERSECTION OBSERVER) ====================
+    function initScrollReveal() {
+      const elements = document.querySelectorAll(".reveal");
+      if (!("IntersectionObserver" in window)) {
+        elements.forEach((el) => el.classList.add("in-view"));
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("in-view");
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -24px 0px" }
+      );
+
+      elements.forEach((el) => observer.observe(el));
+    }
+
+    // ==================== INITIALIZE ====================
+    document.addEventListener("DOMContentLoaded", async () => {
+      document.getElementById("yearSpan").textContent = new Date().getFullYear();
+      await loadProjects();
+      renderFilterTabs();
+      renderProjects(false);
+      initScrollReveal();
+    });
+  </script>
+</body>
+</html>

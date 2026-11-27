@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/atharva_muthal_3d_artist_video_editor_portfolio.html"
+    }
+  ]
+}

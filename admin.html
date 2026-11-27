@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin — Atharva Muthal Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-primary: #0d0d0d;
+      --bg-surface: #161616;
+      --bg-surface-hover: #1c1c1c;
+      --text-primary: #f5f5f5;
+      --text-secondary: #a0a0a0;
+      --border-subtle: #262626;
+      --border-hover: #3d3d3d;
+      --accent: #d8b88a;
+      --accent-soft: rgba(216, 184, 138, 0.12);
+      --danger: #e07a7a;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-heading { font-family: var(--font-heading); }
+
+    .glass-nav {
+      background-color: rgba(13, 13, 13, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .form-label {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-input {
+      width: 100%;
+      background-color: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-primary);
+      padding: 0.75rem 0.9rem;
+      font-size: 0.875rem;
+      font-family: var(--font-body);
+      transition: border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+    }
+
+    .form-input::placeholder { color: #666666; }
+
+    .form-input:hover { border-color: var(--border-hover); }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    select.form-input { appearance: none; cursor: pointer; }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #0d0d0d;
+      border: 1px solid var(--accent);
+      transition: all 0.25s var(--ease-out);
+    }
+
+    .btn-primary:hover:not(:disabled) { background-color: #e8cfa9; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.25s var(--ease-out);
+    }
+
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-hover); background-color: rgba(255, 255, 255, 0.04); }
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .icon-btn {
+      width: 2rem;
+      height: 2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      color: var(--text-secondary);
+      transition: all 0.2s var(--ease-out);
+    }
+
+    .icon-btn:hover:not(:disabled) { color: var(--text-primary); border-color: var(--border-hover); background-color: rgba(255, 255, 255, 0.04); }
+    .icon-btn.danger:hover:not(:disabled) { color: var(--danger); border-color: rgba(224, 122, 122, 0.5); }
+
+    .admin-row {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.2s var(--ease-out), opacity 0.2s var(--ease-out);
+    }
+
+    .admin-row:hover { border-color: var(--border-hover); }
+    .admin-row.dragging { opacity: 0.35; }
+    .admin-row.drag-over { border-color: var(--accent); }
+
+    .drag-handle { cursor: grab; color: #666666; }
+    .drag-handle:active { cursor: grabbing; }
+
+    .toast-box {
+      background-color: #1a1a1a;
+      border: 1px solid var(--border-hover);
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s var(--ease-out);
+    }
+
+    .toast-box.show { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .toast-box.error { border-color: rgba(224, 122, 122, 0.6); }
+
+    details summary { cursor: pointer; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+
+    ::-webkit-scrollbar { width: 9px; }
+    ::-webkit-scrollbar-track { background: #0d0d0d; }
+    ::-webkit-scrollbar-thumb { background: #2c2c2c; border-radius: 9px; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center px-6 py-16">
+    <div class="w-full max-w-md panel rounded-xl p-8 sm:p-10">
+      <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Portfolio Admin</p>
+      <h1 class="font-heading text-3xl font-semibold tracking-tight mt-4">Unlock the studio</h1>
+      <p class="text-sm text-[#a0a0a0] mt-3">Enter the admin password to manage projects.</p>
+      <form id="loginForm" class="mt-8">
+        <label class="form-label" for="passwordInput">Admin password</label>
+        <input id="passwordInput" type="password" autocomplete="current-password" class="form-input" placeholder="••••••••••" required />
+        <p id="loginError" class="hidden text-xs text-[#e07a7a] mt-3"></p>
+        <button id="loginBtn" type="submit" class="btn-primary w-full mt-6 px-6 py-3 rounded-lg text-sm font-semibold">Unlock</button>
+      </form>
+      <a href="/" class="inline-block mt-6 text-xs text-[#a0a0a0] hover:text-[#f5f5f5] transition-colors">← Back to portfolio</a>
+    </div>
+  </div>
+
+  <div id="adminApp" class="hidden">
+    <header class="glass-nav sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="font-heading text-sm font-semibold tracking-tight truncate">Atharva Muthal <span class="text-[#d8b88a]">/ Admin</span></span>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a href="/" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">View site ↗</a>
+          <button id="logoutBtn" type="button" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 sm:px-8 py-10 sm:py-14">
+
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Projects</p>
+          <h2 class="font-heading text-3xl sm:text-4xl font-semibold tracking-tight mt-3">Manage your work</h2>
+          <p class="text-sm text-[#a0a0a0] mt-2">Add, edit, delete, and drag projects to change their order.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="changeStatus" class="text-xs text-[#a0a0a0]">Loading…</span>
+          <button id="addProjectBtn" type="button" class="btn-primary px-5 py-3 rounded-lg text-sm font-semibold">+ Add project</button>
+        </div>
+      </div>
+
+      <div id="toolbar" class="panel rounded-xl p-4 sm:p-5 mb-8 flex flex-wrap items-center gap-3">
+        <div class="mr-auto">
+          <p class="text-sm font-medium"><span id="projectCount">0</span> projects</p>
+          <p class="text-xs text-[#666666] mt-1">Changes stay private until you publish.</p>
+        </div>
+        <button id="exportBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium">Export JSON</button>
+        <button id="discardBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium" disabled>Discard</button>
+        <button id="publishBtn" type="button" class="btn-primary px-5 py-2.5 rounded-lg text-xs font-semibold" disabled>Publish changes</button>
+      </div>
+
+      <div id="projectList" class="space-y-3"></div>
+
+      <section id="editorPanel" class="hidden panel rounded-xl mt-8">
+        <div class="p-6 sm:p-8 border-b border-[#262626] flex items-center justify-between gap-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Editor</p>
+            <h3 id="editorTitle" class="font-heading text-xl font-semibold mt-2">Add project</h3>
+          </div>
+          <button id="closeEditorBtn" type="button" class="icon-btn" aria-label="Close editor">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <form id="projectForm" class="p-6 sm:p-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+              <label class="form-label" for="formTitle">Project title *</label>
+              <input id="formTitle" class="form-input" type="text" maxlength="200" placeholder="e.g. Audi Wheel Reveal" required />
+            </div>
+            <div>
+              <label class="form-label" for="formCategory">Category</label>
+              <input id="formCategory" class="form-input" type="text" maxlength="200" list="categoryOptions" placeholder="3D Animation" />
+              <datalist id="categoryOptions"></datalist>
+            </div>
+            <div>
+              <label class="form-label" for="formArtKey">Placeholder artwork</label>
+              <select id="formArtKey" class="form-input">
+                <option value="ganesh">Ganesh</option>
+                <option value="incident25">Incident 25</option>
+                <option value="engineer23">Engineer 23</option>
+                <option value="audi">Audi</option>
+                <option value="merch">Merch</option>
+                <option value="vfx">VFX / Product</option>
+                <option value="robotech">Robotech</option>
+                <option value="harmonium">Harmonium</option>
+                <option value="lantern">Lantern</option>
+                <option value="pots">Pots</option>
+              </select>
+            </div>
+            <div class="md:col-span-2">
+              <label class="form-label" for="formThumbnail">Thumbnail path or URL</label>
+              <input id="formThumbnail" class="form-input" type="text" maxlength="2000" placeholder="Projecs/My Project/Thumbnail.png" />
+              <p class="text-[11px] text-[#666666] mt-2">Leave empty to use the generated placeholder artwork.</p>
+            </div>
+            <div class="md:col-span-2">
+              <label class="form-label" for="formVideoUrl">Video link or file path</label>
+              <input id="formVideoUrl" class="form-input" type="text" maxlength="2000" placeholder="https://youtube.com/watch?v=… or Projecs/…/Final.mp4" />
+              <p class="text-[11px] text-[#666666] mt-2">Leave as # or empty if the video is not live yet.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 mt-8">
+            <button type="submit" class="btn-primary px-6 py-3 rounded-lg text-sm font-semibold">Save project</button>
+            <button id="cancelEditBtn" type="button" class="btn-secondary px-6 py-3 rounded-lg text-sm font-medium">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <details class="panel rounded-xl mt-10">
+        <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
+          <span>Vercel setup</span>
+          <span class="text-xs text-[#666666] font-normal">Environment variables</span>
+        </summary>
+        <div class="px-6 pb-6 text-sm text-[#a0a0a0] leading-relaxed border-t border-[#262626] pt-5 space-y-2">
+          <p>Add these in Vercel → Project Settings → Environment Variables, then redeploy:</p>
+          <p class="text-[#f5f5f5] font-mono text-xs">GITHUB_TOKEN = a fine-grained token with read/write access to Contents</p>
+          <p class="text-[#f5f5f5] font-mono text-xs">GITHUB_REPO = your-name/your-repo</p>
+          <p class="text-[#f5f5f5] font-mono text-xs">GITHUB_BRANCH = main</p>
+          <p class="text-[#f5f5f5] font-mono text-xs">ADMIN_TOKEN = your admin password</p>
+          <p class="pt-2">This admin page is served at <span class="text-[#d8b88a] font-mono text-xs">/admin.html</span>. Publishing commits <span class="text-[#d8b88a] font-mono text-xs">projects.json</span> to GitHub, and Vercel rebuilds the site automatically.</p>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-6 bg-black/75">
+    <div class="panel rounded-xl p-7 w-full max-w-md">
+      <h3 id="confirmTitle" class="font-heading text-xl font-semibold">Are you sure?</h3>
+      <p id="confirmMessage" class="text-sm text-[#a0a0a0] mt-3"></p>
+      <div class="flex justify-end gap-3 mt-8">
+        <button id="confirmCancel" type="button" class="btn-secondary px-5 py-2.5 rounded-lg text-sm font-medium">Cancel</button>
+        <button id="confirmOk" type="button" class="btn-primary px-5 py-2.5 rounded-lg text-sm font-semibold">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast-box fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] rounded-lg px-6 py-3 text-sm max-w-[90vw]">
+    <span id="toastMessage">Notification</span>
+  </div>
+
+  <script>
+    const API_URL = "/api/projects";
+    const TOKEN_KEY = "atharvaAdminToken";
+    const ART_KEYS = ["ganesh", "incident25", "engineer23", "audi", "merch", "vfx", "robotech", "harmonium", "lantern", "pots"];
+
+    const el = (id) => document.getElementById(id);
+
+    let token = sessionStorage.getItem(TOKEN_KEY) || "";
+    let savedProjects = [];
+    let projects = [];
+    let editingId = null;
+    let draggingId = null;
+    let confirmAction = null;
+    let busy = false;
+    let toastTimer = null;
+
+    function clone(data) {
+      return JSON.parse(JSON.stringify(data));
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function safeUrl(value) {
+      const url = String(value ?? "").trim();
+      if (!url || url === "#") return "#";
+      try {
+        const parsed = new URL(url, window.location.href);
+        return ["http:", "https:", "blob:"].includes(parsed.protocol) ? url : "#";
+      } catch (err) {
+        return "#";
+      }
+    }
+
+    function slugify(value, index = 0) {
+      const slug = String(value)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 60);
+      return slug || `project-${index + 1}`;
+    }
+
+    function normalizeList(list) {
+      if (!Array.isArray(list)) throw new Error("The project list could not be loaded.");
+      return list.map((item, index) => {
+        if (!item || typeof item !== "object") throw new Error("A project entry is invalid.");
+        const field = (value) => String(value ?? "").trim().slice(0, 2000);
+        const title = field(item.title);
+        if (!title) throw new Error("A project is missing its title.");
+        const artKey = field(item.artKey);
+        return {
+          id: field(item.id) || slugify(title, index),
+          title,
+          category: field(item.category) || "Other",
+          thumbnail: field(item.thumbnail),
+          videoUrl: field(item.videoUrl),
+          artKey: ART_KEYS.includes(artKey) ? artKey : "vfx"
+        };
+      });
+    }
+
+    function showToast(message, isError = false) {
+      el("toastMessage").textContent = message;
+      el("toast").classList.toggle("error", isError);
+      el("toast").classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el("toast").classList.remove("show"), 3600);
+    }
+
+    function isDirty() {
+      return JSON.stringify(projects) !== JSON.stringify(savedProjects);
+    }
+
+    function updateStatus() {
+      const dirty = isDirty();
+      el("projectCount").textContent = String(projects.length);
+      el("changeStatus").textContent = dirty ? "● Unpublished changes" : "✓ All changes published";
+      el("changeStatus").className = `text-xs ${dirty ? "text-[#d8b88a]" : "text-[#7f9c85]"}`;
+      el("publishBtn").disabled = !dirty || busy;
+      el("discardBtn").disabled = !dirty || busy;
+    }
+
+    function renderCategories() {
+      const categories = [...new Set(projects.map((p) => p.category))];
+      el("categoryOptions").innerHTML = categories
+        .map((category) => `<option value="${escapeHtml(category)}"></option>`)
+        .join("");
+    }
+
+    function renderList() {
+      const list = el("projectList");
+      if (!projects.length) {
+        list.innerHTML = `
+          <div class="panel rounded-xl px-6 py-16 text-center">
+            <p class="font-heading text-lg font-medium">No projects yet</p>
+            <p class="text-sm text-[#a0a0a0] mt-2">Add your first project to get started.</p>
+          </div>`;
+        updateStatus();
+        return;
+      }
+
+      list.innerHTML = projects
+        .map((project, index) => {
+          const thumbnail = safeUrl(project.thumbnail);
+          const media = thumbnail !== "#"
+            ? `<img src="${thumbnail}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+               <div class="hidden w-full h-full items-center justify-center bg-[#1c1c1c] text-[10px] uppercase tracking-wider text-[#666666]">${escapeHtml(project.artKey)}</div>`
+            : `<div class="w-full h-full flex items-center justify-center bg-[#1c1c1c] text-[10px] uppercase tracking-wider text-[#666666]">${escapeHtml(project.artKey)}</div>`;
+          const hasVideo = safeUrl(project.videoUrl) !== "#";
+
+          return `
+            <article class="admin-row rounded-lg" draggable="true" data-id="${escapeHtml(project.id)}">
+              <div class="flex items-center gap-3 sm:gap-4 p-3 sm:p-4">
+                <button type="button" class="drag-handle shrink-0" data-action="drag" data-id="${escapeHtml(project.id)}" aria-label="Drag to reorder" title="Drag to reorder">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" /></svg>
+                </button>
+                <span class="hidden sm:block text-xs text-[#666666] w-6 shrink-0">${String(index + 1).padStart(2, "0")}</span>
+                <div class="w-24 sm:w-32 aspect-video shrink-0 overflow-hidden bg-[#1c1c1c] border border-[#262626]">${media}</div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-medium truncate">${escapeHtml(project.title)}</p>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-[#666666]">
+                    <span>${escapeHtml(project.category)}</span>
+                    <span class="w-1 h-1 rounded-full bg-[#3d3d3d]"></span>
+                    <span class="${hasVideo ? "text-[#7f9c85]" : ""}">${hasVideo ? "Video linked" : "No video link"}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" class="icon-btn hidden sm:inline-flex" data-action="up" data-id="${escapeHtml(project.id)}" aria-label="Move up" title="Move up" ${index === 0 ? "disabled" : ""}>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 15l6-6 6 6" /></svg>
+                  </button>
+                  <button type="button" class="icon-btn hidden sm:inline-flex" data-action="down" data-id="${escapeHtml(project.id)}" aria-label="Move down" title="Move down" ${index === projects.length - 1 ? "disabled" : ""}>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>
+                  </button>
+                  <button type="button" class="icon-btn" data-action="edit" data-id="${escapeHtml(project.id)}" aria-label="Edit project" title="Edit">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z" /></svg>
+                  </button>
+                  <button type="button" class="icon-btn danger" data-action="delete" data-id="${escapeHtml(project.id)}" aria-label="Delete project" title="Delete">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+                  </button>
+                </div>
+              </div>
+            </article>`;
+        })
+        .join("");
+
+      renderCategories();
+      updateStatus();
+    }
+
+    function openEditor(id = null) {
+      editingId = id;
+      const project = id ? projects.find((item) => item.id === id) : null;
+      el("editorTitle").textContent = project ? "Edit project" : "Add project";
+      el("formTitle").value = project ? project.title : "";
+      el("formCategory").value = project ? project.category : "3D Animation";
+      el("formArtKey").value = project ? project.artKey : "vfx";
+      el("formThumbnail").value = project ? project.thumbnail : "";
+      el("formVideoUrl").value = project ? project.videoUrl : "#";
+      el("editorPanel").classList.remove("hidden");
+      el("editorPanel").scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => el("formTitle").focus(), 250);
+    }
+
+    function closeEditor() {
+      editingId = null;
+      el("editorPanel").classList.add("hidden");
+    }
+
+    function openConfirm(title, message, action) {
+      confirmAction = action;
+      el("confirmTitle").textContent = title;
+      el("confirmMessage").textContent = message;
+      el("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirm() {
+      confirmAction = null;
+      el("confirmModal").classList.add("hidden");
+    }
+
+    async function loadProjects() {
+      const response = await fetch(API_URL, { cache: "no-store" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `Could not load projects (HTTP ${response.status}).`);
+      savedProjects = normalizeList(data.projects || []);
+      projects = clone(savedProjects);
+      renderList();
+    }
+
+    function moveProject(id, delta) {
+      const from = projects.findIndex((item) => item.id === id);
+      const to = from + delta;
+      if (from < 0 || to < 0 || to >= projects.length) return;
+      const [moved] = projects.splice(from, 1);
+      projects.splice(to, 0, moved);
+      renderList();
+    }
+
+    function deleteProject(id) {
+      const project = projects.find((item) => item.id === id);
+      if (!project) return;
+      openConfirm("Delete project?", `“${project.title}” will be removed from the list. Publish to save this change.`, () => {
+        projects = projects.filter((item) => item.id !== id);
+        renderList();
+        showToast("Project removed from the draft.");
+      });
+    }
+
+    async function publish() {
+      if (!isDirty() || busy) return;
+      busy = true;
+      updateStatus();
+      el("publishBtn").textContent = "Publishing…";
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify(projects)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        savedProjects = clone(projects);
+        updateStatus();
+        showToast(`Published ${projects.length} projects. Vercel is rebuilding the site.`);
+      } catch (err) {
+        showToast(`Publish failed: ${err.message}`, true);
+      } finally {
+        busy = false;
+        el("publishBtn").textContent = "Publish changes";
+        updateStatus();
+      }
+    }
+
+    function exportJson() {
+      const blob = new Blob([`${JSON.stringify(projects, null, 2)}\n`], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "projects.json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast("projects.json downloaded.");
+    }
+
+    el("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const value = el("passwordInput").value.trim();
+      if (!value) return;
+      token = value;
+      el("loginBtn").disabled = true;
+      el("loginError").classList.add("hidden");
+      try {
+        await loadProjects();
+        sessionStorage.setItem(TOKEN_KEY, token);
+        el("loginScreen").classList.add("hidden");
+        el("adminApp").classList.remove("hidden");
+      } catch (err) {
+        token = "";
+        sessionStorage.removeItem(TOKEN_KEY);
+        el("loginError").textContent = err.message;
+        el("loginError").classList.remove("hidden");
+      } finally {
+        el("loginBtn").disabled = false;
+      }
+    });
+
+    el("logoutBtn").addEventListener("click", () => {
+      token = "";
+      sessionStorage.removeItem(TOKEN_KEY);
+      el("passwordInput").value = "";
+      el("adminApp").classList.add("hidden");
+      el("loginScreen").classList.remove("hidden");
+    });
+
+    el("addProjectBtn").addEventListener("click", () => openEditor());
+    el("closeEditorBtn").addEventListener("click", closeEditor);
+    el("cancelEditBtn").addEventListener("click", closeEditor);
+    el("publishBtn").addEventListener("click", publish);
+    el("exportBtn").addEventListener("click", exportJson);
+
+    el("discardBtn").addEventListener("click", () => {
+      openConfirm("Discard changes?", "All unpublished edits will be lost.", () => {
+        projects = clone(savedProjects);
+        closeEditor();
+        renderList();
+        showToast("Draft reset to the published version.");
+      });
+    });
+
+    el("projectForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const title = el("formTitle").value.trim();
+      if (!title) {
+        showToast("A project title is required.", true);
+        return;
+      }
+      const data = {
+        title,
+        category: el("formCategory").value.trim() || "Other",
+        artKey: el("formArtKey").value,
+        thumbnail: el("formThumbnail").value.trim(),
+        videoUrl: el("formVideoUrl").value.trim()
+      };
+
+      if (editingId) {
+        const index = projects.findIndex((item) => item.id === editingId);
+        if (index >= 0) projects[index] = { ...projects[index], ...data };
+        showToast("Project updated in the draft.");
+      } else {
+        const base = slugify(title);
+        let id = base;
+        let suffix = 2;
+        while (projects.some((item) => item.id === id)) id = `${base}-${suffix++}`;
+        projects.push({ id, ...data });
+        showToast("Project added to the draft.");
+      }
+      closeEditor();
+      renderList();
+    });
+
+    el("projectList").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const id = button.getAttribute("data-id");
+      const action = button.getAttribute("data-action");
+      if (action === "up") moveProject(id, -1);
+      if (action === "down") moveProject(id, 1);
+      if (action === "edit") openEditor(id);
+      if (action === "delete") deleteProject(id);
+    });
+
+    el("projectList").addEventListener("dragstart", (event) => {
+      const row = event.target.closest(".admin-row");
+      if (!row) return;
+      draggingId = row.getAttribute("data-id");
+      row.classList.add("dragging");
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", draggingId);
+    });
+
+    el("projectList").addEventListener("dragover", (event) => {
+      const row = event.target.closest(".admin-row");
+      if (!row || !draggingId) return;
+      event.preventDefault();
+      row.classList.add("drag-over");
+    });
+
+    el("projectList").addEventListener("dragleave", (event) => {
+      const row = event.target.closest(".admin-row");
+      if (row) row.classList.remove("drag-over");
+    });
+
+    el("projectList").addEventListener("drop", (event) => {
+      const row = event.target.closest(".admin-row");
+      if (!row || !draggingId) return;
+      event.preventDefault();
+      const targetId = row.getAttribute("data-id");
+      const from = projects.findIndex((item) => item.id === draggingId);
+      const to = projects.findIndex((item) => item.id === targetId);
+      if (from >= 0 && to >= 0 && from !== to) {
+        const [moved] = projects.splice(from, 1);
+        projects.splice(to, 0, moved);
+        renderList();
+      }
+    });
+
+    el("projectList").addEventListener("dragend", () => {
+      draggingId = null;
+      document.querySelectorAll(".admin-row").forEach((row) => row.classList.remove("dragging", "drag-over"));
+    });
+
+    el("confirmCancel").addEventListener("click", closeConfirm);
+    el("confirmModal").addEventListener("click", (event) => {
+      if (event.target === el("confirmModal")) closeConfirm();
+    });
+    el("confirmOk").addEventListener("click", () => {
+      const action = confirmAction;
+      closeConfirm();
+      if (action) action();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (!el("confirmModal").classList.contains("hidden")) closeConfirm();
+      else if (!el("editorPanel").classList.contains("hidden")) closeEditor();
+    });
+
+    if (token) {
+      el("loginScreen").classList.add("hidden");
+      el("adminApp").classList.remove("hidden");
+      loadProjects().catch((err) => {
+        showToast(err.message, true);
+        el("changeStatus").textContent = "Could not load projects";
+      });
+    }
+  </script>
+</body>
+</html>
