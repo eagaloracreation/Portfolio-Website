@@ -164,7 +164,7 @@
         <p id="loginError" class="hidden text-xs text-[#e07a7a] mt-3"></p>
         <button id="loginBtn" type="submit" class="btn-primary w-full mt-6 px-6 py-3 rounded-lg text-sm font-semibold">Unlock</button>
       </form>
-      <a href="/" class="inline-block mt-6 text-xs text-[#a0a0a0] hover:text-[#f5f5f5] transition-colors">← Back to portfolio</a>
+      <a href="atharva_muthal_3d_artist_video_editor_portfolio.html" class="inline-block mt-6 text-xs text-[#a0a0a0] hover:text-[#f5f5f5] transition-colors">← Back to portfolio</a>
     </div>
   </div>
 
@@ -175,7 +175,7 @@
           <span class="font-heading text-sm font-semibold tracking-tight truncate">Atharva Muthal <span class="text-[#d8b88a]">/ Admin</span></span>
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
-          <a href="/" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">View site ↗</a>
+          <a href="atharva_muthal_3d_artist_video_editor_portfolio.html" target="_blank" rel="noopener noreferrer" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">View site ↗</a>
           <button id="logoutBtn" type="button" class="btn-secondary px-3 py-2 rounded-lg text-xs font-medium">Log out</button>
         </div>
       </div>
@@ -259,9 +259,12 @@
               <p class="text-[11px] text-[#666666] mt-2">Separate paragraphs with a blank line. The first paragraph is shown as the introduction.</p>
             </div>
             <div class="md:col-span-2">
-              <label class="form-label" for="formGallery">Gallery images</label>
-              <textarea id="formGallery" class="form-input" rows="4" style="min-height:96px;resize:vertical" placeholder="Projecs/Project/image-1.png&#10;Projecs/Project/image-2.png"></textarea>
-              <p class="text-[11px] text-[#666666] mt-2">One image path or URL per line, in display order.</p>
+              <div class="flex items-center justify-between gap-4 mb-3">
+                <label class="form-label mb-0">Media gallery</label>
+                <button id="addMediaBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-md text-xs font-medium">+ Add media</button>
+              </div>
+              <div id="mediaList" class="space-y-3"></div>
+              <p class="text-[11px] text-[#666666] mt-2">Images, video files, and YouTube links. Use the arrows to arrange them.</p>
             </div>
           </div>
           <div class="flex flex-wrap gap-3 mt-8">
@@ -271,7 +274,30 @@
         </form>
       </section>
 
-      <details class="panel rounded-xl mt-10">
+      <details id="securityPanel" class="panel rounded-xl mt-10">
+        <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
+          <span id="securityTitle">Set admin password</span>
+          <span class="text-xs text-[#666666] font-normal">Security</span>
+        </summary>
+        <form id="passwordForm" class="px-6 pb-6 pt-5 border-t border-[#262626] space-y-5">
+          <p id="securityHint" class="text-xs text-[#a0a0a0]"></p>
+          <div>
+            <label class="form-label" for="currentPassword">Current password</label>
+            <input id="currentPassword" class="form-input" type="password" autocomplete="current-password" required />
+          </div>
+          <div>
+            <label class="form-label" for="newPassword">New password</label>
+            <input id="newPassword" class="form-input" type="password" autocomplete="new-password" minlength="8" required />
+          </div>
+          <div>
+            <label class="form-label" for="confirmPassword">Confirm new password</label>
+            <input id="confirmPassword" class="form-input" type="password" autocomplete="new-password" minlength="8" required />
+          </div>
+          <button type="submit" id="passwordSubmit" class="btn-primary px-6 py-3 rounded-lg text-sm font-semibold">Save password</button>
+        </form>
+      </details>
+
+      <details class="panel rounded-xl mt-6">
         <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
           <span>Vercel setup</span>
           <span class="text-xs text-[#666666] font-normal">Environment variables</span>
@@ -281,8 +307,8 @@
           <p class="text-[#f5f5f5] font-mono text-xs">GITHUB_TOKEN = a fine-grained token with read/write access to Contents</p>
           <p class="text-[#f5f5f5] font-mono text-xs">GITHUB_REPO = your-name/your-repo</p>
           <p class="text-[#f5f5f5] font-mono text-xs">GITHUB_BRANCH = main</p>
-          <p class="text-[#f5f5f5] font-mono text-xs">ADMIN_TOKEN = your admin password</p>
-          <p class="pt-2">This admin page is served at <span class="text-[#d8b88a] font-mono text-xs">/admin.html</span>. Publishing commits <span class="text-[#d8b88a] font-mono text-xs">projects.json</span> to GitHub, and Vercel rebuilds the site automatically.</p>
+          <p class="text-[#f5f5f5] font-mono text-xs">ADMIN_SECRET = a long random secret (first login password + hash key)</p>
+          <p class="pt-2">The first login uses ADMIN_SECRET. Change it immediately in the Security panel. Your new password is stored as an HMAC hash in <span class="text-[#d8b88a] font-mono text-xs">admin-auth.json</span>, never as plain text. Publishing commits <span class="text-[#d8b88a] font-mono text-xs">projects.json</span> to GitHub, and Vercel rebuilds the site automatically.</p>
         </div>
       </details>
     </main>
@@ -305,17 +331,21 @@
 
   <script>
     const API_URL = "/api/projects";
-    const TOKEN_KEY = "atharvaAdminToken";
+    const AUTH_URL = "/api/auth";
+    const PASSWORD_KEY = "atharvaAdminPassword";
     const ART_KEYS = ["ganesh", "incident25", "engineer23", "audi", "merch", "vfx", "robotech", "harmonium", "lantern", "pots"];
+    const MEDIA_TYPES = ["image", "video", "youtube"];
 
     const el = (id) => document.getElementById(id);
 
-    let token = sessionStorage.getItem(TOKEN_KEY) || "";
+    let password = sessionStorage.getItem(PASSWORD_KEY) || "";
+    let authConfigured = false;
     let savedProjects = [];
     let projects = [];
     let editingId = null;
     let draggingId = null;
     let confirmAction = null;
+    let mediaDraft = [];
     let busy = false;
     let toastTimer = null;
 
@@ -352,6 +382,24 @@
       return slug || `project-${index + 1}`;
     }
 
+    function normalizeGallery(value, field) {
+      if (!Array.isArray(value)) return [];
+      return value
+        .map((item) => {
+          if (typeof item === "string") return { type: "image", url: field(item), caption: "" };
+          if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+          const url = field(item.url ?? item.src ?? item.path);
+          if (!url) return null;
+          return {
+            type: MEDIA_TYPES.includes(item.type) ? item.type : "image",
+            url,
+            caption: field(item.caption)
+          };
+        })
+        .filter((item) => item && item.url)
+        .slice(0, 100);
+    }
+
     function normalizeList(list) {
       if (!Array.isArray(list)) throw new Error("The project list could not be loaded.");
       return list.map((item, index) => {
@@ -363,9 +411,7 @@
         const description = Array.isArray(item.description)
           ? item.description.map(field).filter(Boolean).slice(0, 50)
           : String(item.description ?? "").split(/\n\s*\n/).map(field).filter(Boolean).slice(0, 50);
-        const gallery = Array.isArray(item.gallery)
-          ? item.gallery.map(field).filter(Boolean).slice(0, 100)
-          : [];
+        const gallery = normalizeGallery(item.gallery, field);
         return {
           id: field(item.id) || slugify(title, index),
           title,
@@ -405,6 +451,42 @@
       el("categoryOptions").innerHTML = categories
         .map((category) => `<option value="${escapeHtml(category)}"></option>`)
         .join("");
+    }
+
+    function renderMediaEditor() {
+      el("mediaList").innerHTML = mediaDraft.length
+        ? mediaDraft
+            .map(
+              (item, index) => `
+              <div class="panel rounded-lg p-3">
+                <div class="flex items-center gap-1.5 mb-3">
+                  <span class="text-xs text-[#666666] mr-auto">Media ${index + 1}</span>
+                  <button type="button" class="icon-btn" data-media-action="up" data-index="${index}" title="Move up" ${index === 0 ? "disabled" : ""}>↑</button>
+                  <button type="button" class="icon-btn" data-media-action="down" data-index="${index}" title="Move down" ${index === mediaDraft.length - 1 ? "disabled" : ""}>↓</button>
+                  <button type="button" class="icon-btn danger" data-media-action="remove" data-index="${index}" title="Remove">×</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="form-label" for="mediaType-${index}">Type</label>
+                    <select id="mediaType-${index}" class="form-input" data-media-field="type" data-index="${index}">
+                      <option value="image" ${item.type === "image" ? "selected" : ""}>Image</option>
+                      <option value="video" ${item.type === "video" ? "selected" : ""}>Video file</option>
+                      <option value="youtube" ${item.type === "youtube" ? "selected" : ""}>YouTube link</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label" for="mediaUrl-${index}">URL or path</label>
+                    <input id="mediaUrl-${index}" class="form-input" type="text" maxlength="2000" data-media-field="url" data-index="${index}" value="${escapeHtml(item.url)}" placeholder="Projecs/Project/still.png" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="form-label" for="mediaCaption-${index}">Caption (optional)</label>
+                    <input id="mediaCaption-${index}" class="form-input" type="text" maxlength="2000" data-media-field="caption" data-index="${index}" value="${escapeHtml(item.caption)}" placeholder="e.g. Blockout pass" />
+                  </div>
+                </div>
+              </div>`
+            )
+            .join("")
+        : `<div class="border border-dashed border-[#262626] rounded-lg px-4 py-8 text-center text-xs text-[#666666]">No media added yet.</div>`;
     }
 
     function renderList() {
@@ -477,7 +559,9 @@
       el("formThumbnail").value = project ? project.thumbnail : "";
       el("formVideoUrl").value = project ? project.videoUrl : "#";
       el("formDescription").value = project && project.description ? project.description.join("\n\n") : "";
-      el("formGallery").value = project && project.gallery ? project.gallery.join("\n") : "";
+      const field = (value) => String(value ?? "").trim().slice(0, 2000);
+      mediaDraft = normalizeGallery(project ? project.gallery : [], field);
+      renderMediaEditor();
       el("editorPanel").classList.remove("hidden");
       el("editorPanel").scrollIntoView({ behavior: "smooth", block: "center" });
       setTimeout(() => el("formTitle").focus(), 250);
@@ -536,7 +620,7 @@
       try {
         const response = await fetch(API_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
           body: JSON.stringify(projects)
         });
         const data = await response.json().catch(() => ({}));
@@ -566,21 +650,41 @@
       showToast("projects.json downloaded.");
     }
 
+    function updateSecurityPanel() {
+      el("securityTitle").textContent = authConfigured ? "Change admin password" : "Set admin password";
+      el("securityHint").textContent = authConfigured
+        ? "Enter your current password, then choose a new one. Only a hash is stored."
+        : "First-time setup: enter the ADMIN_SECRET you used to log in, then choose a new password.";
+    }
+
     el("loginForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       const value = el("passwordInput").value.trim();
       if (!value) return;
-      token = value;
+      password = value;
       el("loginBtn").disabled = true;
       el("loginError").classList.add("hidden");
       try {
+        const authResponse = await fetch(AUTH_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "login", password: value })
+        });
+        const authData = await authResponse.json().catch(() => ({}));
+        if (!authResponse.ok) throw new Error(authData.error || `HTTP ${authResponse.status}`);
+        authConfigured = !authData.needsSetup;
         await loadProjects();
-        sessionStorage.setItem(TOKEN_KEY, token);
+        sessionStorage.setItem(PASSWORD_KEY, password);
         el("loginScreen").classList.add("hidden");
         el("adminApp").classList.remove("hidden");
+        updateSecurityPanel();
+        if (!authConfigured) {
+          el("securityPanel").open = true;
+          showToast("Set a new admin password before publishing.");
+        }
       } catch (err) {
-        token = "";
-        sessionStorage.removeItem(TOKEN_KEY);
+        password = "";
+        sessionStorage.removeItem(PASSWORD_KEY);
         el("loginError").textContent = err.message;
         el("loginError").classList.remove("hidden");
       } finally {
@@ -589,11 +693,86 @@
     });
 
     el("logoutBtn").addEventListener("click", () => {
-      token = "";
-      sessionStorage.removeItem(TOKEN_KEY);
+      password = "";
+      sessionStorage.removeItem(PASSWORD_KEY);
       el("passwordInput").value = "";
+      el("currentPassword").value = "";
+      el("newPassword").value = "";
+      el("confirmPassword").value = "";
       el("adminApp").classList.add("hidden");
       el("loginScreen").classList.remove("hidden");
+    });
+
+    el("passwordForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const current = el("currentPassword").value;
+      const next = el("newPassword").value;
+      const confirm = el("confirmPassword").value;
+      if (next.length < 8) {
+        showToast("New password must be at least 8 characters.", true);
+        return;
+      }
+      if (next !== confirm) {
+        showToast("New passwords do not match.", true);
+        return;
+      }
+      el("passwordSubmit").disabled = true;
+      try {
+        const response = await fetch(AUTH_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+          body: JSON.stringify({ action: "change", current, next })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        password = next;
+        authConfigured = true;
+        sessionStorage.setItem(PASSWORD_KEY, password);
+        el("currentPassword").value = "";
+        el("newPassword").value = "";
+        el("confirmPassword").value = "";
+        updateSecurityPanel();
+        showToast("Admin password updated.");
+      } catch (err) {
+        showToast(`Password change failed: ${err.message}`, true);
+      } finally {
+        el("passwordSubmit").disabled = false;
+      }
+    });
+
+    el("addMediaBtn").addEventListener("click", () => {
+      mediaDraft.push({ type: "image", url: "", caption: "" });
+      renderMediaEditor();
+    });
+
+    el("mediaList").addEventListener("input", (event) => {
+      const input = event.target.closest("[data-media-field]");
+      if (!input) return;
+      const index = Number(input.getAttribute("data-index"));
+      if (mediaDraft[index]) mediaDraft[index][input.getAttribute("data-media-field")] = input.value;
+    });
+
+    el("mediaList").addEventListener("change", (event) => {
+      const input = event.target.closest("[data-media-field]");
+      if (!input || input.tagName !== "SELECT") return;
+      const index = Number(input.getAttribute("data-index"));
+      if (mediaDraft[index]) mediaDraft[index].type = input.value;
+    });
+
+    el("mediaList").addEventListener("click", (event) => {
+      const button = event.target.closest("button[data-media-action]");
+      if (!button) return;
+      const index = Number(button.getAttribute("data-index"));
+      const action = button.getAttribute("data-media-action");
+      if (action === "remove") {
+        mediaDraft.splice(index, 1);
+      } else {
+        const target = index + (action === "up" ? -1 : 1);
+        if (target < 0 || target >= mediaDraft.length) return;
+        const [moved] = mediaDraft.splice(index, 1);
+        mediaDraft.splice(target, 0, moved);
+      }
+      renderMediaEditor();
     });
 
     el("addProjectBtn").addEventListener("click", () => openEditor());
@@ -622,10 +801,14 @@
         .split(/\n\s*\n/)
         .map((paragraph) => paragraph.trim())
         .filter(Boolean);
-      const gallery = el("formGallery").value
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean);
+      const gallery = mediaDraft
+        .map((item) => ({
+          type: MEDIA_TYPES.includes(item.type) ? item.type : "image",
+          url: String(item.url ?? "").trim(),
+          caption: String(item.caption ?? "").trim()
+        }))
+        .filter((item) => item.url)
+        .slice(0, 100);
       const data = {
         title,
         category: el("formCategory").value.trim() || "Other",
@@ -718,13 +901,26 @@
       else if (!el("editorPanel").classList.contains("hidden")) closeEditor();
     });
 
-    if (token) {
+    if (password) {
       el("loginScreen").classList.add("hidden");
       el("adminApp").classList.remove("hidden");
-      loadProjects().catch((err) => {
-        showToast(err.message, true);
-        el("changeStatus").textContent = "Could not load projects";
-      });
+      (async () => {
+        try {
+          const response = await fetch(AUTH_URL, { cache: "no-store" });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+          authConfigured = Boolean(data.configured);
+          await loadProjects();
+          updateSecurityPanel();
+        } catch (err) {
+          password = "";
+          sessionStorage.removeItem(PASSWORD_KEY);
+          el("adminApp").classList.add("hidden");
+          el("loginScreen").classList.remove("hidden");
+          el("loginError").textContent = err.message;
+          el("loginError").classList.remove("hidden");
+        }
+      })();
     }
   </script>
 </body>
