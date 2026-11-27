@@ -253,6 +253,16 @@
               <input id="formVideoUrl" class="form-input" type="text" maxlength="2000" placeholder="https://youtube.com/watch?v=… or Projecs/…/Final.mp4" />
               <p class="text-[11px] text-[#666666] mt-2">Leave as # or empty if the video is not live yet.</p>
             </div>
+            <div class="md:col-span-2">
+              <label class="form-label" for="formDescription">Description</label>
+              <textarea id="formDescription" class="form-input" rows="5" style="min-height:120px;resize:vertical" placeholder="Tell the story of this project…"></textarea>
+              <p class="text-[11px] text-[#666666] mt-2">Separate paragraphs with a blank line. The first paragraph is shown as the introduction.</p>
+            </div>
+            <div class="md:col-span-2">
+              <label class="form-label" for="formGallery">Gallery images</label>
+              <textarea id="formGallery" class="form-input" rows="4" style="min-height:96px;resize:vertical" placeholder="Projecs/Project/image-1.png&#10;Projecs/Project/image-2.png"></textarea>
+              <p class="text-[11px] text-[#666666] mt-2">One image path or URL per line, in display order.</p>
+            </div>
           </div>
           <div class="flex flex-wrap gap-3 mt-8">
             <button type="submit" class="btn-primary px-6 py-3 rounded-lg text-sm font-semibold">Save project</button>
@@ -350,13 +360,21 @@
         const title = field(item.title);
         if (!title) throw new Error("A project is missing its title.");
         const artKey = field(item.artKey);
+        const description = Array.isArray(item.description)
+          ? item.description.map(field).filter(Boolean).slice(0, 50)
+          : String(item.description ?? "").split(/\n\s*\n/).map(field).filter(Boolean).slice(0, 50);
+        const gallery = Array.isArray(item.gallery)
+          ? item.gallery.map(field).filter(Boolean).slice(0, 100)
+          : [];
         return {
           id: field(item.id) || slugify(title, index),
           title,
           category: field(item.category) || "Other",
           thumbnail: field(item.thumbnail),
           videoUrl: field(item.videoUrl),
-          artKey: ART_KEYS.includes(artKey) ? artKey : "vfx"
+          artKey: ART_KEYS.includes(artKey) ? artKey : "vfx",
+          description,
+          gallery
         };
       });
     }
@@ -458,6 +476,8 @@
       el("formArtKey").value = project ? project.artKey : "vfx";
       el("formThumbnail").value = project ? project.thumbnail : "";
       el("formVideoUrl").value = project ? project.videoUrl : "#";
+      el("formDescription").value = project && project.description ? project.description.join("\n\n") : "";
+      el("formGallery").value = project && project.gallery ? project.gallery.join("\n") : "";
       el("editorPanel").classList.remove("hidden");
       el("editorPanel").scrollIntoView({ behavior: "smooth", block: "center" });
       setTimeout(() => el("formTitle").focus(), 250);
@@ -598,12 +618,22 @@
         showToast("A project title is required.", true);
         return;
       }
+      const description = el("formDescription").value
+        .split(/\n\s*\n/)
+        .map((paragraph) => paragraph.trim())
+        .filter(Boolean);
+      const gallery = el("formGallery").value
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
       const data = {
         title,
         category: el("formCategory").value.trim() || "Other",
         artKey: el("formArtKey").value,
         thumbnail: el("formThumbnail").value.trim(),
-        videoUrl: el("formVideoUrl").value.trim()
+        videoUrl: el("formVideoUrl").value.trim(),
+        description,
+        gallery
       };
 
       if (editingId) {

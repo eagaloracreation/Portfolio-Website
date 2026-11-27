@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project — Atharva Muthal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-primary: #0d0d0d;
+      --bg-surface: #161616;
+      --text-primary: #f5f5f5;
+      --text-secondary: #a0a0a0;
+      --border-subtle: #262626;
+      --border-hover: #3d3d3d;
+      --accent: #d8b88a;
+      --font-heading: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-heading { font-family: var(--font-heading); }
+
+    .glass-nav {
+      background-color: rgba(13, 13, 13, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hero-media {
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+    }
+
+    .hero-media img { width: 100%; height: 100%; object-fit: cover; }
+
+    .gallery-item {
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      transition: border-color 0.3s var(--ease-out);
+    }
+
+    .gallery-item:hover { border-color: var(--accent); }
+
+    .gallery-item img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s var(--ease-out);
+    }
+
+    .gallery-item:hover img { transform: scale(1.04); }
+
+    .back-link { color: var(--text-secondary); transition: color 0.25s var(--ease-out); }
+    .back-link:hover { color: var(--accent); }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #0d0d0d;
+      border: 1px solid var(--accent);
+      transition: all 0.25s var(--ease-out);
+    }
+
+    .btn-primary:hover { background-color: #e8cfa9; transform: translateY(-1px); }
+
+    .prose-copy p { color: var(--text-secondary); line-height: 1.85; font-size: 0.95rem; }
+    .prose-copy p + p { margin-top: 1.4rem; }
+
+    ::-webkit-scrollbar { width: 9px; }
+    ::-webkit-scrollbar-track { background: #0d0d0d; }
+    ::-webkit-scrollbar-thumb { background: #2c2c2c; border-radius: 9px; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <header class="glass-nav sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="font-heading text-sm font-semibold tracking-tight truncate">Atharva Muthal <span class="text-[#d8b88a]">/ 3D Artist</span></a>
+      <nav class="flex items-center gap-5 text-xs text-[#a0a0a0]" aria-label="Main navigation">
+        <a href="/" class="hover:text-[#f5f5f5] transition-colors">Home</a>
+        <a href="projects.html" class="text-[#f5f5f5]">Projects</a>
+        <a href="/#contact" class="hover:text-[#f5f5f5] transition-colors">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 sm:px-8 py-14 sm:py-20">
+    <a href="projects.html" class="back-link inline-flex items-center gap-2 text-xs mb-10">← All projects</a>
+
+    <div id="projectContent" class="hidden">
+      <p id="projectCategory" class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium"></p>
+      <h1 id="projectTitle" class="font-heading text-4xl sm:text-5xl font-semibold tracking-tight mt-4"></h1>
+      <p id="projectLead" class="text-base sm:text-lg text-[#a0a0a0] mt-5 max-w-3xl leading-relaxed"></p>
+
+      <div id="heroMedia" class="hero-media mt-10"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 mt-14">
+        <div class="lg:col-span-4">
+          <h2 class="font-heading text-xs uppercase tracking-[0.16em] text-[#666666] font-medium">About this project</h2>
+          <div id="projectMeta" class="mt-6 space-y-4 text-sm"></div>
+        </div>
+        <div class="lg:col-span-8 prose-copy">
+          <div id="projectDescription"></div>
+          <a id="videoLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn-primary inline-flex items-center gap-2 mt-9 px-6 py-3 rounded-lg text-sm font-semibold">Watch video ↗</a>
+        </div>
+      </div>
+
+      <section id="gallerySection" class="mt-20 hidden">
+        <h2 class="font-heading text-2xl font-semibold tracking-tight">Gallery</h2>
+        <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-7"></div>
+      </section>
+
+      <nav id="projectNav" class="border-t border-[#262626] mt-20 pt-8 flex flex-wrap items-center justify-between gap-5" aria-label="Project navigation"></nav>
+    </div>
+
+    <div id="projectError" class="hidden">
+      <h1 class="font-heading text-3xl font-semibold">Project not found</h1>
+      <p class="text-sm text-[#a0a0a0] mt-3">This project may have been removed or the link is incorrect.</p>
+      <a href="projects.html" class="btn-primary inline-block mt-7 px-6 py-3 rounded-lg text-sm font-semibold">Browse all projects</a>
+    </div>
+  </main>
+
+  <footer class="border-t border-[#262626] mt-10">
+    <div class="max-w-6xl mx-auto px-6 sm:px-8 py-10 flex flex-wrap items-center justify-between gap-4 text-xs text-[#666666]">
+      <span>© <span id="yearSpan"></span> Atharva Muthal</span>
+      <a href="/admin.html" class="hover:text-[#d8b88a] transition-colors">Admin</a>
+    </div>
+  </footer>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    const projectId = new URLSearchParams(window.location.search).get("id") || "";
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function safeUrl(value) {
+      const url = String(value ?? "").trim();
+      if (!url || url === "#") return "#";
+      try {
+        const parsed = new URL(url, window.location.href);
+        return ["http:", "https:", "blob:"].includes(parsed.protocol) ? url : "#";
+      } catch (err) {
+        return "#";
+      }
+    }
+
+    function placeholder(artKey) {
+      return `<div class="w-full h-full flex items-center justify-center bg-[#161616] text-xs uppercase tracking-[0.24em] text-[#666666]">${escapeHtml(artKey || "3D")}</div>`;
+    }
+
+    async function loadProjects() {
+      const response = await fetch(`projects.json?v=${Date.now()}`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error("Invalid project data");
+      return data;
+    }
+
+    function render(project, projects) {
+      document.title = `${project.title} — Atharva Muthal`;
+      el("projectCategory").textContent = project.category || "Project";
+      el("projectTitle").textContent = project.title;
+
+      const paragraphs = Array.isArray(project.description)
+        ? project.description.filter(Boolean)
+        : typeof project.description === "string"
+          ? project.description.split(/\n\s*\n/).filter(Boolean)
+          : [];
+
+      el("projectLead").textContent = paragraphs[0] || "";
+      el("projectDescription").innerHTML = paragraphs
+        .slice(1)
+        .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
+        .join("");
+
+      const thumbnail = safeUrl(project.thumbnail);
+      el("heroMedia").innerHTML = thumbnail !== "#"
+        ? `<img src="${thumbnail}" alt="${escapeHtml(project.title)}" />`
+        : placeholder(project.artKey);
+
+      el("projectMeta").innerHTML = [
+        `<div><p class="text-[10px] uppercase tracking-[0.16em] text-[#666666]">Category</p><p class="mt-1.5">${escapeHtml(project.category || "—")}</p></div>`,
+        `<div><p class="text-[10px] uppercase tracking-[0.16em] text-[#666666]">Format</p><p class="mt-1.5">3D Animation &amp; Motion</p></div>`,
+        `<div><p class="text-[10px] uppercase tracking-[0.16em] text-[#666666]">Credit</p><p class="mt-1.5">Atharva Muthal</p></div>`
+      ].join("");
+
+      const video = safeUrl(project.videoUrl);
+      if (video !== "#") {
+        el("videoLink").href = video;
+        el("videoLink").classList.remove("hidden");
+      }
+
+      const gallery = Array.isArray(project.gallery) ? project.gallery.filter((item) => safeUrl(item) !== "#") : [];
+      if (gallery.length) {
+        el("galleryGrid").innerHTML = gallery
+          .map((image) => `<a class="gallery-item" href="${image}" target="_blank" rel="noopener noreferrer"><img src="${image}" alt="${escapeHtml(project.title)} still" loading="lazy" /></a>`)
+          .join("");
+        el("gallerySection").classList.remove("hidden");
+      }
+
+      const index = projects.findIndex((item) => item.id === project.id);
+      const previous = projects[index - 1];
+      const next = projects[index + 1];
+      el("projectNav").innerHTML = [
+        previous
+          ? `<a class="back-link text-sm" href="project.html?id=${encodeURIComponent(previous.id)}">← ${escapeHtml(previous.title)}</a>`
+          : `<span></span>`,
+        next
+          ? `<a class="text-sm text-[#d8b88a] hover:text-[#f5f5f5] transition-colors" href="project.html?id=${encodeURIComponent(next.id)}">${escapeHtml(next.title)} →</a>`
+          : `<span></span>`
+      ].join("");
+
+      el("projectContent").classList.remove("hidden");
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      el("yearSpan").textContent = new Date().getFullYear();
+      try {
+        const projects = await loadProjects();
+        const project = projects.find((item) => item.id === projectId);
+        if (!project) throw new Error("Not found");
+        render(project, projects);
+      } catch (err) {
+        el("projectError").classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>

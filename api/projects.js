@@ -3,6 +3,8 @@ const crypto = require("crypto");
 const FILE_PATH = "projects.json";
 const MAX_PROJECTS = 200;
 const MAX_FIELD_LENGTH = 2000;
+const MAX_PARAGRAPHS = 50;
+const MAX_GALLERY_IMAGES = 100;
 
 function send(res, status, payload) {
   res.status(status);
@@ -86,13 +88,22 @@ function normalizeProjects(input) {
     const title = field(item.title);
     if (!title) return null;
 
+    const description = Array.isArray(item.description)
+      ? item.description.map(field).filter(Boolean).slice(0, MAX_PARAGRAPHS)
+      : String(item.description ?? "").split(/\n\s*\n/).map(field).filter(Boolean).slice(0, MAX_PARAGRAPHS);
+    const gallery = Array.isArray(item.gallery)
+      ? item.gallery.map(field).filter(Boolean).slice(0, MAX_GALLERY_IMAGES)
+      : [];
+
     return {
       id: field(item.id) || slugify(title, index),
       title,
       category: field(item.category) || "Other",
       thumbnail: field(item.thumbnail),
       videoUrl: field(item.videoUrl),
-      artKey: field(item.artKey)
+      artKey: field(item.artKey),
+      description,
+      gallery
     };
   });
 

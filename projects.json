@@ -5,7 +5,12 @@
     "category": "3D Animation",
     "thumbnail": "Projecs/Ganpati/chaturthi finaln 2 yt.png",
     "videoUrl": "#",
-    "artKey": "ganesh"
+    "artKey": "ganesh",
+    "description": [
+      "A festive 3D animation created around Ganesh Chaturthi, built around warm ceremonial lighting, sculptural detail, and a slow reveal.",
+      "The piece explores how motion and texture can carry the feeling of a celebration rather than just show an object. Rendered in Blender and finished with colour and sound work in DaVinci Resolve."
+    ],
+    "gallery": []
   },
   {
     "id": "incident-2025",
@@ -13,7 +18,14 @@
     "category": "3D Animation",
     "thumbnail": "Projecs/Incident 25/Thumbnail_2.3.1_1.png",
     "videoUrl": "#",
-    "artKey": "incident25"
+    "artKey": "incident25",
+    "description": [
+      "A 3D theme reveal animation for Incident 2025, the annual cultural festival at NITK Surathkal. As a freelance designer, I was responsible for taking the idea from concept through to the final render.",
+      "The animation was designed to embody the spirit, vibrancy, and innovation that defined that year's fest — a theme reveal meant to feel energetic on screen while still reading as a crafted, cinematic piece."
+    ],
+    "gallery": [
+      "Projecs/Incident 25/f1_1080.png"
+    ]
   },
   {
     "id": "engineer-23",
@@ -21,7 +33,17 @@
     "category": "3D Animation",
     "thumbnail": "Projecs/Engineer '23/Thumbnail_1.2.1_1.2.2 (1).png",
     "videoUrl": "#",
-    "artKey": "engineer23"
+    "artKey": "engineer23",
+    "description": [
+      "A 3D theme reveal for Engineer Fest at NITK Surathkal, revisited after the event to capture the excitement and inspiration of the announcement.",
+      "The fest is a four-day technical symposium with a global student audience, and its triangle logo and 'Think.Create.Engineer' tagline were the starting point for the animation.",
+      "Special thanks to Abhay Thorat, Shashank Ranjan, and Sai Poreddiwar for the opportunity to show and improve my skills. Tools: Blender for animation and rendering, DaVinci Resolve for editing and sound."
+    ],
+    "gallery": [
+      "Projecs/Engineer '23/Thumbnail2_1.2.1.png",
+      "Projecs/Engineer '23/Untitled_1.2.1.png",
+      "Projecs/Engineer '23/last logo_1.2.1_1.3.1.png"
+    ]
   },
   {
     "id": "audi-wheel-reveal",
@@ -29,7 +51,17 @@
     "category": "3D Animation",
     "thumbnail": "Projecs/Audi Wheel Reveal and animation/0603.png",
     "videoUrl": "#",
-    "artKey": "audi"
+    "artKey": "audi",
+    "description": [
+      "An automotive reveal built around a single Audi wheel — a practice project made to study how precision modelling, lighting, and camera movement can turn a component into a hero subject.",
+      "The focus was on clean material response and a reveal that feels deliberate rather than flashy. Tools: Blender for 3D animation and rendering, DaVinci Resolve for editing and sound design."
+    ],
+    "gallery": [
+      "Projecs/Audi Wheel Reveal and animation/0118.png",
+      "Projecs/Audi Wheel Reveal and animation/0132.png",
+      "Projecs/Audi Wheel Reveal and animation/0290.png",
+      "Projecs/Audi Wheel Reveal and animation/0542.png"
+    ]
   },
   {
     "id": "incident-25-merch",
@@ -37,7 +69,15 @@
     "category": "3D Animation",
     "thumbnail": "Projecs/HASH Incident T-Shirt/Untitled1.png",
     "videoUrl": "#",
-    "artKey": "merch"
+    "artKey": "merch",
+    "description": [
+      "Bringing the Incident 2025 merchandise to life in 3D. Even though the event had ended, the designs were animated and edited to give the T-shirts a sense of depth and movement that a flat product shot cannot provide.",
+      "The goal was a short, dynamic showcase that could work as a social post and as a portfolio piece."
+    ],
+    "gallery": [
+      "Projecs/HASH Incident T-Shirt/Untitled.png",
+      "Projecs/HASH Incident T-Shirt/Screenshot 2026-11-21 202300.png"
+    ]
   },
   {
     "id": "product-showreel",
@@ -45,7 +85,18 @@
     "category": "Product Animation",
     "thumbnail": "Projecs/3D Product Showreel/Thumbnail.png",
     "videoUrl": "#",
-    "artKey": "vfx"
+    "artKey": "vfx",
+    "description": [
+      "A visual archive of product animation work built around minimalist design, precise motion, and careful lighting. Each segment is structured to highlight form, function, and emotional resonance.",
+      "Tools used: Blender and DaVinci Resolve. Focus areas: consumer electronics, modular hardware, and lifestyle products.",
+      "The reel treats products as experiences rather than objects — useful for brands looking for visual storytelling or designers exploring motion aesthetics."
+    ],
+    "gallery": [
+      "Projecs/3D Product Showreel/Instagram thumbnail horizontal.png",
+      "Projecs/3D Product Showreel/Still 2025-08-04 130436_1.19.1_c.png",
+      "Projecs/3D Product Showreel/Still 2025-08-04 130436_1.8.1_c.png",
+      "Projecs/3D Product Showreel/Still 2025-08-04 130436_1.9.1_c.png"
+    ]
   },
   {
     "id": "gold-simulation",
@@ -53,6 +104,11 @@
     "category": "3D Animation",
     "thumbnail": "",
     "videoUrl": "#",
-    "artKey": "vfx"
+    "artKey": "vfx",
+    "description": [
+      "A material and motion study centred on liquid gold — exploring how reflective surfaces catch light, stretch, and settle over time.",
+      "The work focuses on the interplay between simulation and art direction: controlling the motion so the result reads as elegant and tactile rather than purely technical."
+    ],
+    "gallery": []
   }
 ]
