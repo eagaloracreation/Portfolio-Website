@@ -350,6 +350,24 @@
       }
     }
 
+    function driveEmbed(url) {
+      try {
+        const parsed = new URL(url, window.location.href);
+        if (parsed.hostname !== "drive.google.com" && !parsed.hostname.endsWith(".drive.google.com")) return "";
+        const fileMatch = parsed.pathname.match(/^\/file\/d\/([^/]+)/);
+        const embedMatch = parsed.pathname.match(/^\/embed\/([^/]+)/);
+        const rawId = fileMatch ? fileMatch[1] : embedMatch ? embedMatch[1] : parsed.searchParams.get("id") || "";
+        const id = decodeURIComponent(rawId);
+        return /^[A-Za-z0-9_-]+$/.test(id) ? `https://drive.google.com/file/d/${id}/preview` : "";
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function videoEmbed(url) {
+      return youtubeEmbed(url) || driveEmbed(url);
+    }
+
     const MAX_COLUMNS = 4;
     const COLUMN_ROW_TYPES = ["two-column", "columns"];
     const ROW_TYPES = ["text", "image", "video", "photo-grid", "embed", "button", "two-column", "columns"];
@@ -506,7 +524,7 @@
       const label = plainText(block.caption) || plainText(block.heading) || `${title} media ${index + 1}`;
       let media = "";
       if (block.type === "video" || block.type === "embed") {
-        const embed = youtubeEmbed(url);
+        const embed = videoEmbed(url);
         if (embed) {
           media = `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
         } else if (block.type === "video") {
@@ -596,7 +614,7 @@
         .join("");
 
       const thumbnail = safeUrl(project.thumbnail);
-      const heroEmbed = youtubeEmbed(safeUrl(project.videoUrl));
+      const heroEmbed = videoEmbed(safeUrl(project.videoUrl));
       el("heroMedia").innerHTML = heroEmbed
         ? `<iframe src="${escapeHtml(heroEmbed)}" title="${escapeHtml(project.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
         : thumbnail !== "#"
@@ -621,10 +639,10 @@
         el("galleryGrid").innerHTML = gallery
           .map((item, index) => {
             const url = safeUrl(item.url);
-            const embed = item.type === "youtube" ? youtubeEmbed(url) : "";
+            const embed = ["youtube", "video"].includes(item.type) ? videoEmbed(url) : "";
             const label = plainText(item.caption) || `${project.title} media ${index + 1}`;
             let media = "";
-            if (item.type === "youtube" && embed) {
+            if (embed) {
               media = `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
             } else if (item.type === "video") {
               media = `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${escapeHtml(label)}"></video>`;

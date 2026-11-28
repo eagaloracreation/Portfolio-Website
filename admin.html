@@ -1079,7 +1079,7 @@
                 <span class="stat-icon"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1" /><circle cx="8.5" cy="10" r="1.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-6 6" /></svg></span>
               </div>
               <p id="statMedia" class="stat-value">0</p>
-              <p class="stat-note">Images, videos &amp; YouTube links</p>
+              <p class="stat-note">Images, videos &amp; video links</p>
             </div>
             <div class="stat-card">
               <div class="flex items-center justify-between gap-3">
@@ -1184,7 +1184,7 @@
               </div>
             </div>
             <p id="mediaUploadTarget" class="settings-note mt-3">Uploads go to projects/.</p>
-            <p class="settings-note mt-1">Images are compressed before upload. Each file must be under 3 MB; use a hosted video link for larger videos. Deleting a file here removes it from GitHub immediately.</p>
+            <p class="settings-note mt-1">Images are compressed before upload. Each file must be under 3 MB; use a YouTube or Google Drive link for larger videos. Deleting a file here removes it from GitHub immediately.</p>
           </div>
 
           <div id="mediaFolderGrid" class="media-folder-grid"></div>
@@ -1226,14 +1226,14 @@
                   <h1 id="wysTitle" class="wys-title" contenteditable="true" spellcheck="false" data-inline="title" data-placeholder="Project title"></h1>
                   <p id="wysLead" class="wys-lead" contenteditable="true" spellcheck="false" data-inline="lead" data-index="0" data-placeholder="Write the project introduction…"></p>
                   <div id="wysHeroMedia" class="wys-hero-media"></div>
-                  <div id="wysHeroUrl" class="wys-inline-url wys-hero-url" contenteditable="true" spellcheck="false" data-inline="video-url" data-placeholder="Hero video URL — paste a YouTube link"></div>
+                  <div id="wysHeroUrl" class="wys-inline-url wys-hero-url" contenteditable="true" spellcheck="false" data-inline="video-url" data-placeholder="Hero video URL — paste a YouTube or Drive link"></div>
                 </section>
 
                 <div class="wys-about-grid">
                   <div class="min-w-0">
                     <p class="wys-about-label">About this project</p>
                     <div id="wysDescription" class="wys-description"></div>
-                    <div id="wysVideoUrl" class="wys-inline-url wys-project-url" contenteditable="true" spellcheck="false" data-inline="video-url" data-placeholder="Project video URL — paste a YouTube link or file path"></div>
+                    <div id="wysVideoUrl" class="wys-inline-url wys-project-url" contenteditable="true" spellcheck="false" data-inline="video-url" data-placeholder="Project video URL — paste a YouTube, Drive, or file path"></div>
                   </div>
                 </div>
                 <div id="wysBlocks" class="wys-blocks"></div>
@@ -1294,7 +1294,7 @@
                       </div>
                       <div class="md:col-span-2">
                         <label class="form-label" for="formVideoUrl">Video link or file path</label>
-                        <input id="formVideoUrl" class="form-input" type="text" maxlength="2000" placeholder="https://youtube.com/watch?v=… or projects/…/Final.mp4" />
+                        <input id="formVideoUrl" class="form-input" type="text" maxlength="2000" placeholder="YouTube, Google Drive link, or projects/…/Final.mp4" />
                       </div>
                     </div>
                   </form>
@@ -1335,7 +1335,7 @@
               </button>
               <button type="button" class="media-option" data-block-type="video">
                 <span class="media-option-art art-video" aria-hidden="true"><i class="art-play"></i></span>
-                <span class="media-option-copy"><strong>Video</strong><small>YouTube or hosted link</small></span>
+                <span class="media-option-copy"><strong>Video</strong><small>YouTube, Drive, or hosted link</small></span>
                 <span class="media-option-arrow" aria-hidden="true">›</span>
               </button>
               <button type="button" class="media-option" data-block-type="image">
@@ -2197,6 +2197,24 @@
       }
     }
 
+    function driveEmbed(url) {
+      try {
+        const parsed = new URL(url, window.location.href);
+        if (parsed.hostname !== "drive.google.com" && !parsed.hostname.endsWith(".drive.google.com")) return "";
+        const fileMatch = parsed.pathname.match(/^\/file\/d\/([^/]+)/);
+        const embedMatch = parsed.pathname.match(/^\/embed\/([^/]+)/);
+        const rawId = fileMatch ? fileMatch[1] : embedMatch ? embedMatch[1] : parsed.searchParams.get("id") || "";
+        const id = decodeURIComponent(rawId);
+        return /^[A-Za-z0-9_-]+$/.test(id) ? `https://drive.google.com/file/d/${id}/preview` : "";
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function videoEmbed(url) {
+      return youtubeEmbed(url) || driveEmbed(url);
+    }
+
     function typeLabel(type) {
       return type === "youtube" ? "YouTube" : type === "video" ? "Video" : "Image";
     }
@@ -2208,13 +2226,16 @@
         return `<div class="media-placeholder">${ICONS.image}<span>Add a URL to see it on the site</span></div>`;
       }
       if (item.type === "youtube") {
-        const embed = youtubeEmbed(url);
+        const embed = videoEmbed(url);
         return embed
           ? `<iframe src="${escapeHtml(embed)}" title="${label}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-          : `<div class="media-placeholder">${ICONS.image}<span>Enter a valid YouTube link</span></div>`;
+          : `<div class="media-placeholder">${ICONS.image}<span>Enter a valid YouTube or Drive link</span></div>`;
       }
       if (item.type === "video") {
-        return `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${label}"></video>`;
+        const embed = driveEmbed(url);
+        return embed
+          ? `<iframe src="${escapeHtml(embed)}" title="${label}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>`
+          : `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${label}"></video>`;
       }
       return `<img src="${escapeHtml(url)}" alt="${label}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="media-placeholder" style="display:none">${ICONS.image}<span>Image could not be loaded</span></div>`;
     }
@@ -2240,7 +2261,7 @@
     function heroMediaHtml() {
       if (!editorProject) return "";
       const art = escapeHtml(editorProject.artKey || "vfx");
-      const embed = youtubeEmbed(editorProject.videoUrl);
+      const embed = videoEmbed(editorProject.videoUrl);
       if (embed) {
         return `<iframe src="${escapeHtml(embed)}" title="Project video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
       }
@@ -2430,7 +2451,7 @@
         <button type="button" class="add-media-tile" data-media-action="add">
           <span>${ICONS.image}</span>
           <span class="text-sm font-medium">Add another image</span>
-          <span>Images, videos and YouTube links are previewed exactly as they appear on the site.</span>
+          <span>Images, videos, YouTube and Drive links are previewed exactly as they appear on the site.</span>
         </button>`;
 
       el("mediaList").innerHTML = cards + addTile;
@@ -2724,7 +2745,7 @@
       if (type === "image") return { ...base, url: images[0] || "" };
       if (type === "video") return { ...base, url: images[0] || "", caption: "" };
       if (type === "photo-grid") return { ...base, items: images.slice(0, 3).map((url) => ({ url, caption: "" })) };
-      if (type === "embed") return { ...base, url: editorProject && youtubeEmbed(editorProject.videoUrl) ? editorProject.videoUrl : "" };
+      if (type === "embed") return { ...base, url: editorProject && videoEmbed(editorProject.videoUrl) ? editorProject.videoUrl : "" };
       return { ...base, label: "Learn more", href: "#" };
     }
 
@@ -2820,7 +2841,7 @@
 
       if (block.type === "video") {
         const url = safeUrl(block.url);
-        const embed = youtubeEmbed(url);
+        const embed = videoEmbed(url);
         let media = `<div class="wys-media-placeholder">${ICONS.image}<span>Use the edit pill to add from existing or upload</span></div>`;
         if (embed) media = `<iframe src="${escapeHtml(embed)}" title="Video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
         else if (url !== "#") media = `<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`;
@@ -2843,7 +2864,7 @@
 
       if (block.type === "embed") {
         const url = safeUrl(block.url);
-        const embed = youtubeEmbed(url);
+        const embed = videoEmbed(url);
         const media = embed
           ? `<iframe src="${escapeHtml(embed)}" title="Embedded media" loading="lazy" allowfullscreen></iframe>`
           : `<div class="wys-media-placeholder">${ICONS.columns}<span>Use the edit pill to add an embed URL</span></div>`;
@@ -3401,7 +3422,7 @@
             const dataUrl = await readImageAsInlineUrl(file, 1600, MAX_MEDIA_UPLOAD_BYTES);
             content = dataUrl.split(",")[1] || "";
           } else if (/^video\//i.test(file.type)) {
-            if (file.size > MAX_MEDIA_UPLOAD_BYTES) throw new Error(`${file.name} is over 3 MB. Use a hosted video link instead.`);
+            if (file.size > MAX_MEDIA_UPLOAD_BYTES) throw new Error(`${file.name} is over 3 MB. Use a YouTube or Drive link instead.`);
             const dataUrl = await readFileAsDataUrl(file);
             content = dataUrl.split(",")[1] || "";
           } else {
@@ -4276,7 +4297,7 @@
         const urlLabel = block.type === "video" ? "Video URL" : block.type === "embed" ? "Embed URL" : "Image URL";
         const hint = block.type === "image"
           ? ""
-          : `<p class="inspector-hint">${block.type === "video" ? "Use a video file path or a YouTube link." : "Use a YouTube link or an embeddable URL."}</p>`;
+          : `<p class="inspector-hint">${block.type === "video" ? "Use a video file path, YouTube link, or Google Drive link." : "Use a YouTube link or an embeddable URL."}</p>`;
         fields = mediaButtons + [
           inspectorField(urlLabel, "url", block.url),
           inspectorField("Caption", "caption", block.caption),
@@ -4813,7 +4834,7 @@
         if (!/^image\//i.test(file.type) && !/^video\//i.test(file.type)) continue;
         try {
           if (/^video\//i.test(file.type)) {
-            showToast(`${file.name}: use a hosted video link — video files are too large to publish inline.`, true);
+            showToast(`${file.name}: use a YouTube or Drive link — video files are too large to publish inline.`, true);
             continue;
           }
           const url = await readImageAsInlineUrl(file);
