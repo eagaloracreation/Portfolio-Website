@@ -72,13 +72,16 @@
       border: 1px solid var(--border-subtle);
     }
 
-    /* Hero floating skill network */
+    /* Hero floating skill network - right-side vertical S-curve */
     .hero-network {
       position: absolute;
-      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(52%, 560px);
       z-index: 0;
       pointer-events: none;
-      overflow: hidden;
+      overflow: visible;
     }
 
     .hero-network-svg {
@@ -86,68 +89,52 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      overflow: visible;
     }
 
     .hero-network-path {
       fill: none;
-      stroke: rgba(216, 184, 138, 0.16);
-      stroke-width: 1.2;
+      stroke: rgba(216, 184, 138, 0.14);
+      stroke-width: 1.25;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
     .hero-network-pulse {
       fill: none;
-      stroke: rgba(216, 184, 138, 0.95);
-      stroke-width: 2;
+      stroke: rgba(245, 225, 195, 0.95);
+      stroke-width: 2.2;
       stroke-linecap: round;
       stroke-linejoin: round;
-      filter: drop-shadow(0 0 4px rgba(216, 184, 138, 0.65));
+      filter: drop-shadow(0 0 5px rgba(216, 184, 138, 0.75));
     }
 
     .hero-node {
       position: absolute;
       transform: translate(-50%, -50%);
-      padding: 0.5rem 0.9rem;
+      padding: 0.55rem 0.95rem;
       border-radius: 999px;
-      border: 1px solid rgba(216, 184, 138, 0.22);
-      background-color: rgba(22, 22, 22, 0.82);
-      color: #d6d6d6;
+      border: 1px solid rgba(216, 184, 138, 0.2);
+      background: linear-gradient(180deg, rgba(52, 46, 40, 0.88) 0%, rgba(34, 30, 27, 0.9) 100%);
+      color: #ddd2c2;
       font-size: 11px;
       font-weight: 500;
       letter-spacing: 0.01em;
       white-space: nowrap;
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-      animation: heroNodeFloat 8s ease-in-out infinite;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 245, 230, 0.05);
+      animation: heroNodeFloat 7.5s ease-in-out infinite;
+      will-change: transform;
     }
 
-    .hero-node::before {
-      content: "";
+    .hero-node-paper {
       position: absolute;
       inset: 0;
+      width: 100%;
+      height: 100%;
       border-radius: inherit;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.7'/%3E%3C/svg%3E");
-      background-size: 190px 190px;
+      opacity: 0.22;
       mix-blend-mode: overlay;
-      opacity: 0.28;
       pointer-events: none;
-    }
-
-    .hero-node::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 5px;
-      height: 5px;
-      margin-left: -2.5px;
-      margin-top: -2.5px;
-      border-radius: 50%;
-      background: rgba(216, 184, 138, 0.7);
-      box-shadow: 0 0 0 4px rgba(216, 184, 138, 0.08);
-      opacity: 0;
     }
 
     .hero-node-label {
@@ -157,12 +144,25 @@
 
     @keyframes heroNodeFloat {
       0%, 100% { transform: translate(-50%, -50%) translateY(0); }
-      50% { transform: translate(-50%, -50%) translateY(-5px); }
+      50% { transform: translate(-50%, -50%) translateY(-7px); }
+    }
+
+    @media (max-width: 1023px) {
+      .hero-network { width: min(58%, 460px); opacity: 0.72; }
+      .hero-node { font-size: 10px; padding: 0.45rem 0.75rem; }
     }
 
     @media (max-width: 767px) {
-      .hero-network { opacity: 0.45; }
-      .hero-node { font-size: 10px; padding: 0.4rem 0.7rem; }
+      .hero-network {
+        width: 100%;
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: 0;
+        height: 52%;
+        opacity: 0.38;
+      }
+      .hero-node { font-size: 9px; padding: 0.35rem 0.6rem; box-shadow: 0 6px 16px rgba(0,0,0,0.22); }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1180,50 +1180,75 @@
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const isMobile = window.matchMedia("(max-width: 767px)").matches;
 
-      // Production order, positioned to float around the hero content.
-      const nodes = [
-        { label: "3D Modelling",        x: 58, y: 18, float: 0 },
-        { label: "Shading & Texturing", x: 76, y: 28, float: 0.8 },
-        { label: "Lighting",            x: 88, y: 44, float: 1.6 },
-        { label: "3D Animation",        x: 84, y: 62, float: 2.2 },
-        { label: "3D Tracking",         x: 69, y: 74, float: 1.2 },
-        { label: "Rendering",           x: 52, y: 68, float: 0.4 },
-        { label: "Compositing",         x: 40, y: 54, float: 1.9 },
-        { label: "Sound Design",        x: 46, y: 34, float: 2.6 }
+      // Real production order, arranged top-to-bottom along a vertical S-curve on the right.
+      const desktopNodes = [
+        { label: "3D Modelling",        x: 62, y: 10, float: 0.0 },
+        { label: "Shading & Texturing", x: 80, y: 22, float: 0.7 },
+        { label: "3D Animation",        x: 60, y: 34, float: 1.2 },
+        { label: "3D Tracking",         x: 78, y: 46, float: 0.4 },
+        { label: "Lighting",            x: 60, y: 58, float: 1.6 },
+        { label: "Rendering",           x: 78, y: 70, float: 0.9 },
+        { label: "Compositing",         x: 62, y: 82, float: 1.9 },
+        { label: "Sound Design",        x: 76, y: 92, float: 0.5 }
       ];
 
-      // On mobile, keep nodes but push them lower/around edges to avoid covering text.
-      const layout = nodes.map((n, i) => {
-        if (!isMobile) return n;
-        const mobilePositions = [
-          { x: 18, y: 76 }, { x: 50, y: 72 }, { x: 82, y: 76 },
-          { x: 82, y: 88 }, { x: 58, y: 92 }, { x: 34, y: 88 },
-          { x: 12, y: 88 }, { x: 12, y: 78 }
-        ];
-        return Object.assign({}, n, mobilePositions[i] || n);
-      });
+      // Mobile: compress into a subtle background S-curve below hero text.
+      const mobileNodes = [
+        { label: "3D Modelling",        x: 22, y: 18, float: 0.0 },
+        { label: "Shading & Texturing", x: 72, y: 24, float: 0.7 },
+        { label: "3D Animation",        x: 28, y: 36, float: 1.2 },
+        { label: "3D Tracking",         x: 74, y: 44, float: 0.4 },
+        { label: "Lighting",            x: 30, y: 56, float: 1.6 },
+        { label: "Rendering",           x: 72, y: 64, float: 0.9 },
+        { label: "Compositing",         x: 32, y: 76, float: 1.9 },
+        { label: "Sound Design",        x: 68, y: 86, float: 0.5 }
+      ];
 
-      // Clear previous render (for safety/hot reload).
+      const layout = isMobile ? mobileNodes : desktopNodes;
+
       container.querySelectorAll(".hero-node").forEach((el) => el.remove());
       svg.innerHTML = "";
-
       svg.setAttribute("viewBox", "0 0 100 100");
+      svg.setAttribute("preserveAspectRatio", "none");
 
       const ns = "http://www.w3.org/2000/svg";
       const defs = document.createElementNS(ns, "defs");
 
-      const pathPoints = layout.map((n) => `${n.x},${n.y}`).join(" ");
-      // Smooth-ish path through points using quadratic segments.
+      // Smooth vertical S-curve through points using cubic Bezier segments.
       let d = `M ${layout[0].x} ${layout[0].y}`;
-      for (let i = 1; i < layout.length; i++) {
-        const prev = layout[i - 1];
-        const curr = layout[i];
-        const mx = (prev.x + curr.x) / 2;
-        const my = (prev.y + curr.y) / 2;
-        d += ` Q ${prev.x} ${prev.y} ${mx} ${my}`;
+      for (let i = 0; i < layout.length - 1; i++) {
+        const p0 = layout[i - 1] || layout[i];
+        const p1 = layout[i];
+        const p2 = layout[i + 1];
+        const p3 = layout[i + 2] || p2;
+        const tension = 0.22;
+        const cp1x = p1.x + (p2.x - p0.x) * tension;
+        const cp1y = p1.y + (p2.y - p0.y) * tension;
+        const cp2x = p2.x - (p3.x - p1.x) * tension;
+        const cp2y = p2.y - (p3.y - p1.y) * tension;
+        d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
       }
-      const last = layout[layout.length - 1];
-      d += ` T ${last.x} ${last.y}`;
+
+      // Glow filter for pulse
+      const filter = document.createElementNS(ns, "filter");
+      filter.setAttribute("id", "heroPulseGlow");
+      filter.setAttribute("x", "-30%");
+      filter.setAttribute("y", "-30%");
+      filter.setAttribute("width", "160%");
+      filter.setAttribute("height", "160%");
+      const blur = document.createElementNS(ns, "feGaussianBlur");
+      blur.setAttribute("stdDeviation", "0.8");
+      blur.setAttribute("result", "blur");
+      const merge = document.createElementNS(ns, "feMerge");
+      const m1 = document.createElementNS(ns, "feMergeNode");
+      m1.setAttribute("in", "blur");
+      const m2 = document.createElementNS(ns, "feMergeNode");
+      m2.setAttribute("in", "SourceGraphic");
+      merge.appendChild(m1);
+      merge.appendChild(m2);
+      filter.appendChild(blur);
+      filter.appendChild(merge);
+      defs.appendChild(filter);
 
       const path = document.createElementNS(ns, "path");
       path.setAttribute("id", "heroPipelinePath");
@@ -1236,8 +1261,9 @@
       pulse.setAttribute("class", "hero-network-pulse");
       pulse.setAttribute("vector-effect", "non-scaling-stroke");
       pulse.setAttribute("pathLength", "100");
-      pulse.setAttribute("stroke-dasharray", "8 92");
+      pulse.setAttribute("stroke-dasharray", "10 90");
       pulse.setAttribute("stroke-dashoffset", "100");
+      pulse.setAttribute("filter", "url(#heroPulseGlow)");
 
       svg.appendChild(defs);
       svg.appendChild(path);
@@ -1248,21 +1274,21 @@
         animate.setAttribute("attributeName", "stroke-dashoffset");
         animate.setAttribute("from", "100");
         animate.setAttribute("to", "0");
-        animate.setAttribute("dur", "7.5s");
+        animate.setAttribute("dur", "8s");
         animate.setAttribute("repeatCount", "indefinite");
         pulse.appendChild(animate);
 
         const animateOpacity = document.createElementNS(ns, "animate");
         animateOpacity.setAttribute("attributeName", "opacity");
-        animateOpacity.setAttribute("values", "0;1;1;0.35;0");
-        animateOpacity.setAttribute("keyTimes", "0;0.08;0.82;0.94;1");
-        animateOpacity.setAttribute("dur", "7.5s");
+        animateOpacity.setAttribute("values", "0;1;1;0.25;0");
+        animateOpacity.setAttribute("keyTimes", "0;0.06;0.84;0.95;1");
+        animateOpacity.setAttribute("dur", "8s");
         animateOpacity.setAttribute("repeatCount", "indefinite");
         pulse.appendChild(animateOpacity);
       } else {
         pulse.setAttribute("stroke-dasharray", "100 0");
         pulse.setAttribute("stroke-dashoffset", "0");
-        pulse.style.opacity = "0.35";
+        pulse.style.opacity = "0.3";
       }
 
       layout.forEach((node, index) => {
@@ -1271,15 +1297,24 @@
         el.style.left = `${node.x}%`;
         el.style.top = `${node.y}%`;
         el.style.animationDelay = `${node.float}s`;
-        el.innerHTML = `<span class="hero-node-label">${node.label}</span>`;
+        el.innerHTML = `
+          <svg class="hero-node-paper" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <filter id="heroPaperNoise${index}">
+              <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch" seed="${index + 2}" />
+              <feColorMatrix type="saturate" values="0" />
+              <feComponentTransfer><feFuncA type="table" tableValues="0 0.55" /></feComponentTransfer>
+            </filter>
+            <rect width="120" height="40" filter="url(#heroPaperNoise${index})" fill="#fff" />
+          </svg>
+          <span class="hero-node-label">${node.label}</span>
+        `;
         container.appendChild(el);
 
-        // Small anchor dot on SVG for crisp connection point.
         const dot = document.createElementNS(ns, "circle");
         dot.setAttribute("cx", String(node.x));
         dot.setAttribute("cy", String(node.y));
-        dot.setAttribute("r", "0.55");
-        dot.setAttribute("fill", index === 0 ? "rgba(216,184,138,0.95)" : "rgba(216,184,138,0.5)");
+        dot.setAttribute("r", isMobile ? "0.7" : "0.55");
+        dot.setAttribute("fill", index === 0 ? "rgba(216,184,138,0.95)" : "rgba(216,184,138,0.45)");
         svg.appendChild(dot);
       });
     }
@@ -1288,6 +1323,11 @@
     document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("yearSpan").textContent = new Date().getFullYear();
       initHeroNetwork();
+      let heroResizeTimer;
+      window.addEventListener("resize", () => {
+        clearTimeout(heroResizeTimer);
+        heroResizeTimer = setTimeout(initHeroNetwork, 150);
+      });
       await loadProjects();
       renderProjects(false);
       initScrollReveal();
