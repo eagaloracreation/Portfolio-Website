@@ -876,10 +876,23 @@
     .media-picker-foot button:disabled { opacity: 0.4; cursor: not-allowed; }
 
     /* GitHub media library */
-    .media-library-groups { display: block; }
-    .media-library-group { margin-bottom: 26px; }
-    .media-library-group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); color: #d8b88a; font-family: var(--font-heading, Georgia, serif); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
-    .media-library-group-head span { color: #777777; font-family: var(--font-body, Inter, sans-serif); font-size: 10px; letter-spacing: 0.04em; text-transform: none; }
+    .media-group-tabs { display: inline-flex; border: 1px solid var(--border-subtle); }
+    .media-group-tabs button { padding: 8px 16px; border: 0; background: transparent; color: #a0a0a0; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+    .media-group-tabs button:hover { color: #f5f5f5; }
+    .media-group-tabs button.active { background-color: rgba(216, 184, 138, 0.12); color: #d8b88a; }
+    .media-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 30px; color: #e5e7eb; font-size: 11px; }
+    .media-breadcrumb button { padding: 3px 5px; border: 0; background: transparent; color: #a0a0a0; font-size: 11px; cursor: pointer; }
+    .media-breadcrumb button:hover { color: #d8b88a; }
+    .media-breadcrumb .sep { color: #555555; }
+    .media-breadcrumb .current { color: #d8b88a; }
+    .media-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .media-folder-card { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid var(--border-subtle); background-color: #101010; color: #e5e7eb; text-align: left; cursor: pointer; }
+    .media-folder-card:hover { border-color: var(--border-hover); background-color: rgba(255, 255, 255, 0.03); }
+    .media-folder-card svg { width: 22px; height: 22px; flex: none; color: #d8b88a; }
+    .media-folder-card span { display: block; overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .media-folder-card small { display: block; margin-top: 3px; color: #777777; font-size: 9px; }
+    .media-library-section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); color: #d8b88a; font-family: var(--font-heading, Georgia, serif); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+    .media-library-section-head span { color: #777777; font-family: var(--font-body, Inter, sans-serif); font-size: 10px; letter-spacing: 0.04em; text-transform: none; }
     .media-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
     .media-library-card { overflow: hidden; border: 1px solid var(--border-subtle); background-color: #101010; }
     .media-library-preview { position: relative; aspect-ratio: 4 / 3; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #0b1220; color: #666666; }
@@ -1136,7 +1149,7 @@
             <div>
               <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Library</p>
               <h2 class="font-heading text-3xl sm:text-4xl font-semibold tracking-tight mt-3">Uploaded files</h2>
-              <p class="text-sm text-[#a0a0a0] mt-2">Images and videos stored in this GitHub repository. Uploads are committed directly to the site.</p>
+              <p class="text-sm text-[#a0a0a0] mt-2">Browse the GitHub repository like a file explorer. Uploads are committed directly to the site.</p>
             </div>
             <div class="flex items-center gap-3">
               <span id="mediaLibraryStatus" class="text-xs text-[#a0a0a0]">Loading…</span>
@@ -1148,26 +1161,23 @@
 
           <div class="panel rounded-xl p-4 sm:p-5 mb-6">
             <div class="flex flex-wrap items-center gap-3">
-              <input id="mediaSearch" type="search" placeholder="Search file names or folders" class="form-input flex-1 min-w-[220px]" />
-              <select id="mediaFolderFilter" class="form-input w-auto">
-                <option value="">All folders</option>
-                <option value="Media/projects">Media / projects</option>
-                <option value="Media/logo">Media / logo</option>
-              </select>
-              <label class="flex items-center gap-2 text-xs text-[#a0a0a0]"><input id="mediaOnlyImages" type="checkbox" /> Images only</label>
-              <label class="flex items-center gap-2 text-xs text-[#a0a0a0] ml-auto">
-                <span class="text-[10px] uppercase tracking-[0.14em]">Upload to</span>
-                <select id="mediaUploadFolder" class="form-input w-auto py-1.5">
-                  <option value="Media/projects">Media / projects</option>
-                  <option value="Media/logo">Media / logo</option>
-                </select>
-                <input id="mediaUploadSubfolder" type="text" placeholder="Subfolder (optional)" class="form-input w-40 py-1.5" />
-              </label>
+              <div id="mediaGroupTabs" class="media-group-tabs">
+                <button type="button" data-media-group="projects" class="active">projects</button>
+                <button type="button" data-media-group="logo">logo</button>
+              </div>
+              <div id="mediaBreadcrumb" class="media-breadcrumb"></div>
+              <div class="flex flex-wrap items-center gap-3 ml-auto">
+                <input id="mediaSearch" type="search" placeholder="Search this folder" class="form-input w-56" />
+                <label class="flex items-center gap-2 text-xs text-[#a0a0a0]"><input id="mediaOnlyImages" type="checkbox" /> Images only</label>
+                <button id="mediaNewFolderBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium">New folder</button>
+              </div>
             </div>
-            <p class="settings-note mt-3">Images are compressed before upload. Each file must be under 3 MB; use a hosted video link for larger videos. Deleting a file here removes it from GitHub immediately.</p>
+            <p id="mediaUploadTarget" class="settings-note mt-3">Uploads go to projects/.</p>
+            <p class="settings-note mt-1">Images are compressed before upload. Each file must be under 3 MB; use a hosted video link for larger videos. Deleting a file here removes it from GitHub immediately.</p>
           </div>
 
-          <div id="mediaLibraryGrid" class="media-library-groups"></div>
+          <div id="mediaFolderGrid" class="media-folder-grid"></div>
+          <div id="mediaLibraryGrid" class="media-library-grid"></div>
           <input id="mediaLibraryUploadInput" type="file" accept="image/*,video/*" multiple class="hidden" />
         </section>
 
@@ -1265,7 +1275,7 @@
                       </div>
                       <div class="md:col-span-2">
                         <label class="form-label" for="formThumbnail">Thumbnail path or URL</label>
-                        <input id="formThumbnail" class="form-input" type="text" maxlength="2000" placeholder="Media/projects/My Project/Thumbnail.png" />
+                        <input id="formThumbnail" class="form-input" type="text" maxlength="2000" placeholder="projects/My Project/Thumbnail.png" />
                         <div class="flex flex-wrap items-center gap-4 mt-3">
                           <div id="thumbPreview" class="site-hero-preview"></div>
                           <p class="settings-note">The same 16:9 crop used on the project page.</p>
@@ -1273,7 +1283,7 @@
                       </div>
                       <div class="md:col-span-2">
                         <label class="form-label" for="formVideoUrl">Video link or file path</label>
-                        <input id="formVideoUrl" class="form-input" type="text" maxlength="2000" placeholder="https://youtube.com/watch?v=… or Media/projects/…/Final.mp4" />
+                        <input id="formVideoUrl" class="form-input" type="text" maxlength="2000" placeholder="https://youtube.com/watch?v=… or projects/…/Final.mp4" />
                       </div>
                     </div>
                   </form>
@@ -1818,7 +1828,10 @@
     let confirmAction = null;
     let mediaDraft = [];
     let repoMedia = [];
+    let repoMediaFolders = [];
     let mediaLibraryLoaded = false;
+    let mediaActiveGroup = "projects";
+    let mediaCurrentFolder = { projects: "projects", logo: "logo" };
     let rowsDraft = [];
     let rowDragIndex = null;
     let gridDragIndex = null;
@@ -2344,8 +2357,8 @@
           const urlPlaceholder = item.type === "youtube"
             ? "https://youtu.be/…"
             : item.type === "video"
-              ? "Media/projects/Project/Final.mp4"
-              : "Media/projects/Project/still.png";
+              ? "projects/Project/Final.mp4"
+              : "projects/Project/still.png";
           return `
             <article class="media-card" data-media-index="${index}">
               <div class="media-preview">
@@ -3179,29 +3192,70 @@
       return ICONS.image;
     }
 
+    function groupFromPath(path) {
+      return String(path || "").startsWith("logo/") ? "logo" : "projects";
+    }
+
     function mediaGroup(item) {
-      return item.group || (String(item.path || "").startsWith("Media/projects/") ? "Media/projects" : "Media/logo");
+      return item.group || groupFromPath(item.path);
+    }
+
+    function mediaCurrentPath(group = mediaActiveGroup) {
+      return mediaCurrentFolder[group] || group;
+    }
+
+    function mediaFolderCount(path) {
+      return repoMedia.filter((item) => String(item.path || "").startsWith(`${path}/`)).length;
+    }
+
+    function renderMediaBreadcrumb() {
+      const group = mediaActiveGroup;
+      const current = mediaCurrentPath(group);
+      const parts = current === group ? [group] : [group, ...current.slice(group.length + 1).split("/")];
+      el("mediaBreadcrumb").innerHTML = parts.map((part, index) => {
+        const path = parts.slice(0, index + 1).join("/");
+        return index === parts.length - 1
+          ? `<span class="current">${escapeHtml(part)}</span>`
+          : `<button type="button" data-media-breadcrumb="${escapeHtml(path)}">${escapeHtml(part)}</button>`;
+      }).join('<span class="sep">/</span>');
+      el("mediaUploadTarget").textContent = `Uploads go to ${current}/`;
+      document.querySelectorAll("[data-media-group]").forEach((button) => {
+        button.classList.toggle("active", button.getAttribute("data-media-group") === group);
+      });
     }
 
     function renderMediaLibrary() {
       const grid = el("mediaLibraryGrid");
-      if (!grid) return;
+      const folderGrid = el("mediaFolderGrid");
+      if (!grid || !folderGrid) return;
+      renderMediaBreadcrumb();
+      const current = mediaCurrentPath();
       const query = String(el("mediaSearch").value || "").trim().toLowerCase();
-      const folder = el("mediaFolderFilter").value;
       const imagesOnly = el("mediaOnlyImages").checked;
+      const folders = repoMediaFolders
+        .filter((folder) => folder.parent === current && folder.group === mediaActiveGroup)
+        .sort((a, b) => a.name.localeCompare(b.name));
       const visible = repoMedia.filter((item) => {
+        if (mediaGroup(item) !== mediaActiveGroup) return false;
+        if (item.folder !== current) return false;
         if (imagesOnly && item.type !== "image") return false;
-        if (folder && mediaGroup(item) !== folder) return false;
         if (query && !`${item.path} ${item.name}`.toLowerCase().includes(query)) return false;
         return true;
       });
       el("sidebarMediaCount").textContent = String(repoMedia.length);
-      el("mediaLibraryStatus").textContent = `${visible.length} of ${repoMedia.length} files`;
+      el("mediaLibraryStatus").textContent = `${visible.length} file${visible.length === 1 ? "" : "s"}`;
+
+      const folderIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9H3z" /></svg>';
+      folderGrid.innerHTML = folders.map((folder) => {
+        const count = mediaFolderCount(folder.path);
+        return `<button type="button" class="media-folder-card" data-media-folder="${escapeHtml(folder.path)}">${folderIcon}<span><span>${escapeHtml(folder.name)}</span><small>${count} file${count === 1 ? "" : "s"}</small></span></button>`;
+      }).join("");
+
       if (!visible.length) {
-        grid.innerHTML = `<div class="panel rounded-xl p-8 text-center text-xs text-[#777777]" style="grid-column:1/-1">${repoMedia.length ? "No files match these filters." : "No media files found in the Media folder yet."}</div>`;
+        grid.innerHTML = `<div class="panel rounded-xl p-8 text-center text-xs text-[#777777]" style="grid-column:1/-1">${repoMedia.length ? (query || imagesOnly ? "No files match these filters in this folder." : "This folder is empty.") : "No media files found in the repository yet."}</div>`;
         return;
       }
-      const card = (item) => {
+      grid.innerHTML = visible.map((item) => {
         const path = String(item.path || "");
         const encoded = encodeURI(path);
         return `<article class="media-library-card">
@@ -3209,7 +3263,7 @@
           <div class="media-library-body">
             <p class="media-library-name" title="${escapeHtml(path)}">${escapeHtml(item.name || path)}</p>
             <p class="media-library-path" title="${escapeHtml(path)}">${escapeHtml(path)}</p>
-            <div class="media-library-meta"><span>${escapeHtml(item.folder || "")}</span><span>${formatFileSize(item.size)}</span></div>
+            <div class="media-library-meta"><span>${formatFileSize(item.size)}</span><span>${escapeHtml(item.type || "file")}</span></div>
             <div class="media-library-actions">
               <button type="button" data-media-action="copy-path" data-media-path="${escapeHtml(path)}">Copy path</button>
               <button type="button" data-media-action="open" data-media-path="${escapeHtml(encoded)}">Open</button>
@@ -3217,14 +3271,6 @@
             </div>
           </div>
         </article>`;
-      };
-      grid.innerHTML = ["Media/projects", "Media/logo"].map((group) => {
-        const items = visible.filter((item) => mediaGroup(item) === group);
-        if (!items.length) return "";
-        return `<section class="media-library-group">
-          <div class="media-library-group-head">${escapeHtml(group)} <span>${items.length} files</span></div>
-          <div class="media-library-grid">${items.map(card).join("")}</div>
-        </section>`;
       }).join("");
     }
 
@@ -3239,6 +3285,7 @@
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || `Could not load files (HTTP ${response.status}).`);
         repoMedia = Array.isArray(data.files) ? data.files : [];
+        repoMediaFolders = Array.isArray(data.folders) ? data.folders : [];
         mediaLibraryLoaded = true;
         const repoLink = el("mediaRepoLink");
         if (repoLink && data.repoUrl) {
@@ -3268,10 +3315,8 @@
 
     async function uploadRepoFiles(files) {
       let uploaded = 0;
-      const rootFolder = el("mediaUploadFolder").value === "Media/logo" ? "Media/logo" : "Media/projects";
-      const subfolder = String(el("mediaUploadSubfolder").value || "")
-        .trim().replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9 _-]/gi, "-");
-      const folder = subfolder ? `${rootFolder}/${subfolder}` : rootFolder;
+      const folder = mediaCurrentPath();
+      const group = mediaActiveGroup;
       for (const file of files) {
         try {
           let content = "";
@@ -3299,7 +3344,7 @@
             path,
             name: path.slice(path.lastIndexOf("/") + 1),
             folder,
-            group: rootFolder,
+            group,
             type: mediaTypeFromPath(path),
             size: file.size,
             sha: data.sha || "",
@@ -3313,6 +3358,37 @@
       if (uploaded) {
         showToast(`Uploaded ${uploaded} file(s) to GitHub.`);
         renderMediaLibrary();
+      }
+    }
+
+    async function createMediaFolder() {
+      const name = window.prompt("Folder name");
+      if (!name) return;
+      const cleanName = name.trim().replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9 _-]/gi, "-");
+      if (!cleanName) {
+        showToast("Enter a valid folder name.", true);
+        return;
+      }
+      const parent = mediaCurrentPath();
+      const folderPath = `${parent}/${cleanName}`;
+      if (repoMediaFolders.some((folder) => folder.path === folderPath)) {
+        showToast("That folder already exists.", true);
+        return;
+      }
+      try {
+        const response = await fetch(MEDIA_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+          body: JSON.stringify({ path: `${folderPath}/.gitkeep`, content: "" })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        repoMediaFolders.push({ path: folderPath, name: cleanName, parent, group: mediaActiveGroup });
+        repoMediaFolders.sort((a, b) => a.path.localeCompare(b.path));
+        renderMediaLibrary();
+        showToast(`Created ${folderPath}.`);
+      } catch (err) {
+        showToast(err.message, true);
       }
     }
 
@@ -3808,7 +3884,7 @@
           </div>
           <div class="grid-item-fields">
             <label class="form-label">Image URL</label>
-            <input class="form-input" type="text" data-inspector-field="item-url" data-item-index="${index}" value="${escapeHtml(item.url)}" placeholder="https://… or Media/projects/…" />
+            <input class="form-input" type="text" data-inspector-field="item-url" data-item-index="${index}" value="${escapeHtml(item.url)}" placeholder="https://… or projects/…" />
             <label class="form-label">Caption</label>
             <input class="form-input" type="text" data-inspector-field="item-caption" data-item-index="${index}" value="${escapeHtml(plainText(item.caption))}" placeholder="Optional caption" />
             <span class="inspector-hint">${hasMedia ? "Image ready" : "Waiting for a URL"}</span>
@@ -4257,8 +4333,8 @@
         urlInput.placeholder = input.value === "youtube"
           ? "https://youtu.be/…"
           : input.value === "video"
-            ? "Media/projects/Project/Final.mp4"
-            : "Media/projects/Project/still.png";
+            ? "projects/Project/Final.mp4"
+            : "projects/Project/still.png";
       }
       syncEditorProject();
     });
@@ -4779,8 +4855,34 @@
       if (files.length) await uploadRepoFiles(files);
     });
     el("mediaSearch").addEventListener("input", renderMediaLibrary);
-    el("mediaFolderFilter").addEventListener("change", renderMediaLibrary);
     el("mediaOnlyImages").addEventListener("change", renderMediaLibrary);
+    el("mediaNewFolderBtn").addEventListener("click", createMediaFolder);
+    el("mediaGroupTabs").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-media-group]");
+      if (!button) return;
+      mediaActiveGroup = button.getAttribute("data-media-group") === "logo" ? "logo" : "projects";
+      mediaCurrentFolder[mediaActiveGroup] = mediaActiveGroup;
+      el("mediaSearch").value = "";
+      renderMediaLibrary();
+    });
+    el("mediaBreadcrumb").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-media-breadcrumb]");
+      if (!button) return;
+      const path = button.getAttribute("data-media-breadcrumb") || "";
+      mediaActiveGroup = groupFromPath(path);
+      mediaCurrentFolder[mediaActiveGroup] = path;
+      el("mediaSearch").value = "";
+      renderMediaLibrary();
+    });
+    el("mediaFolderGrid").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-media-folder]");
+      if (!button) return;
+      const path = button.getAttribute("data-media-folder") || "";
+      mediaActiveGroup = groupFromPath(path);
+      mediaCurrentFolder[mediaActiveGroup] = path;
+      el("mediaSearch").value = "";
+      renderMediaLibrary();
+    });
     el("mediaLibraryGrid").addEventListener("click", (event) => {
       const button = event.target.closest("[data-media-action]");
       if (!button) return;

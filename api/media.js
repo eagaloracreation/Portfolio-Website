@@ -10,14 +10,31 @@ const {
 
 const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 const MEDIA_EXTENSIONS = /\.(png|jpe?g|gif|webp|svg|mp4|webm|mov|m4v|ogg)$/i;
+const FOLDER_PLACEHOLDER = /\.gitkeep$/i;
 
-function safePath(value) {
-  const path = String(value ?? "").trim().replace(/^\/+/, "");
+function cleanPath(value) {
+  return String(value ?? "").trim().replace(/^\/+/, "").replace(/\/+$/, "");
+}
+
+function safePath(value, allowPlaceholder = false) {
+  const path = cleanPath(value);
   if (!path || path.length > 300) return "";
   if (/\\/.test(path) || /(^|\/)\.\.(\/|$)/.test(path)) return "";
-  if (!/^Media\/(projects|logo)\//.test(path)) return "";
-  if (!MEDIA_EXTENSIONS.test(path)) return "";
+  if (!/^(projects|logo)\//.test(path)) return "";
+  if (!MEDIA_EXTENSIONS.test(path) && !(allowPlaceholder && FOLDER_PLACEHOLDER.test(path))) return "";
   return path;
+}
+
+function safeFolderPath(value) {
+  const path = cleanPath(value);
+  if (!path || path.length > 300) return "";
+  if (/\\/.test(path) || /(^|\/)\.\.(\/|$)/.test(path)) return "";
+  if (!/^(projects|logo)\//.test(path)) return "";
+  return path;
+}
+
+function groupForPath(path) {
+  return String(path || "").startsWith("projects/") ? "projects" : "logo";
 }
 
 function mediaType(path) {
@@ -56,17 +73,18 @@ async function authorize(req, res, config) {
 async function listFiles(req, res, config) {
   const url = `https://api.github.com/repos/${config.repo}/git/trees/${encodeURIComponent(config.branch)}?recursive=1`;
   const { data } = await githubRequest(url, {}, config);
-  const files = (Array.isArray(data.tree) ? data.tree : [])
+  const tree = Array.isArray(data.tree) ? data.tree : [];
+
+  const files = tree
     .filter((item) => item.type === "blob" && MEDIA_EXTENSIONS.test(item.path || ""))
     .map((item) => {
       const path = safePath(item.path);
       if (!path) return null;
-      const group = path.startsWith("Media/projects/") ? "Media/projects" : "Media/logo";
       return {
         path,
         name: path.slice(path.lastIndexOf("/") + 1),
         folder: path.slice(0, path.lastIndexOf("/")),
-        group,
+        group: groupForPath(path),
         type: mediaType(path),
         size: Number(item.size) || 0,
         sha: String(item.sha || ""),
@@ -76,33 +94,55 @@ async function listFiles(req, res, config) {
     .filter(Boolean)
     .sort((a, b) => a.path.localeCompare(b.path));
 
+  const folders = tree
+    .filter((item) => item.type === "tree" && safeFolderPath(item.path))
+    .map((item) => {
+      const path = safeFolderPath(item.path);
+      return {
+        path,
+        name: path.slice(path.lastIndexOf("/") + 1),
+        parent: path.slice(0, path.lastIndexOf("/")),
+        group: groupForPath(path)
+      };
+    })
+    .filter((folder, index, all) => all.findIndex((entry) => entry.path === folder.path) === index)
+    .sort((a, b) => a.path.localeCompare(b.path));
+
   send(res, 200, {
     files,
+    folders,
     truncated: Boolean(data.truncated),
     repo: config.repo,
     branch: config.branch,
-    repoUrl: `https://github.com/${config.repo}/tree/${encodeURIComponent(config.branch)}/Media`
+    repoUrl: `https://github.com/${config.repo}/tree/${encodeURIComponent(config.branch)}`
   });
 }
 
 async function uploadFile(req, res, config) {
   const body = await readBody(req);
-  const path = safePath(body.path);
-  const content = String(body.content ?? "").replace(/\s+/g, "");
+  const rawPath = String(body.path ?? "");
+  const isPlaceholder = FOLDER_PLACEHOLDER.test(rawPath.trim());
+  const path = safePath(rawPath, isPlaceholder);
   if (!path) {
-    send(res, 400, { error: "Choose a valid path inside Media/projects/ or Media/logo/." });
+    send(res, 400, { error: "Choose a valid path inside projects/ or logo/." });
     return;
   }
-  if (!/^[a-z0-9+/]+={0,2}$/i.test(content)) {
+  if (isPlaceholder && path.split("/").length < 3) {
+    send(res, 400, { error: "Enter a folder name." });
+    return;
+  }
+
+  const content = String(body.content ?? "").replace(/\s+/g, "");
+  if (!isPlaceholder && !/^[a-z0-9+/]+={0,2}$/i.test(content)) {
     send(res, 400, { error: "Invalid file content." });
     return;
   }
   const buffer = Buffer.from(content, "base64");
-  if (!buffer.length) {
+  if (!isPlaceholder && !buffer.length) {
     send(res, 400, { error: "The file is empty." });
     return;
   }
-  if (buffer.length > MAX_UPLOAD_BYTES) {
+  if (!isPlaceholder && buffer.length > MAX_UPLOAD_BYTES) {
     send(res, 400, { error: `Files must be under ${MAX_UPLOAD_BYTES / 1024 / 1024} MB. Use a hosted video link for larger videos.` });
     return;
   }
@@ -115,7 +155,8 @@ async function uploadFile(req, res, config) {
     if (err.status !== 404) throw err;
   }
 
-  const message = String(body.message || `Upload ${path}`).trim().slice(0, 200);
+  const defaultMessage = isPlaceholder ? `Create folder ${path}` : `Upload ${path}`;
+  const message = String(body.message || defaultMessage).trim().slice(0, 200);
   const payload = {
     message,
     content: buffer.toString("base64"),
@@ -132,7 +173,7 @@ async function uploadFile(req, res, config) {
   send(res, 200, {
     ok: true,
     path,
-    url: path,
+    url: isPlaceholder ? "" : path,
     sha: String(data.content && data.content.sha ? data.content.sha : sha),
     size: buffer.length
   });
