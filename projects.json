@@ -62,7 +62,47 @@
         "caption": ""
       }
     ],
-    "rows": []
+    "rows": [
+      {
+        "id": "row-mx0op0mk-shibr",
+        "type": "photo-grid",
+        "align": "center",
+        "split": 50,
+        "gridColumns": 2,
+        "blocks": [
+          {
+            "id": "blk-mx0op0mk-kuk97",
+            "type": "photo-grid",
+            "eyebrow": "",
+            "heading": "",
+            "body": "",
+            "url": "",
+            "caption": "",
+            "label": "",
+            "href": "#",
+            "items": [
+              {
+                "url": "projects/Engineer '23/Thumbnail2_1.2.1.png",
+                "caption": "Iron-Man Nano Tech Inspired Formation"
+              },
+              {
+                "url": "projects/Engineer '23/Untitled_1.2.1.png",
+                "caption": "Robot Frame"
+              },
+              {
+                "url": "projects/Engineer '23/Thumbnail_1.2.1_1.2.2 (1).png",
+                "caption": "Final Frame"
+              },
+              {
+                "url": "projects/Engineer '23/last logo_1.2.1_1.3.1.png",
+                "caption": "End Screen"
+              }
+            ]
+          }
+        ],
+        "columns": []
+      }
+    ]
   },
   {
     "id": "audi-wheel-reveal",
@@ -103,7 +143,7 @@
     "id": "incident-25-merch",
     "title": "Incident 25 Merch",
     "category": "3D Animation",
-    "thumbnail": "projects/HASH Incident T-Shirt/Untitled1.png",
+    "thumbnail": "projects/HASH Incident T-Shirt/Screenshot 2026-11-21 202300.png",
     "videoUrl": "https://drive.google.com/file/d/1_0irMphSj7rGkTsgjHe51Q1tzPIpm5CZ/view?usp=sharing",
     "artKey": "merch",
     "description": [
@@ -122,7 +162,39 @@
         "caption": ""
       }
     ],
-    "rows": []
+    "rows": [
+      {
+        "id": "row-mx0omfzg-4smjt",
+        "type": "photo-grid",
+        "align": "center",
+        "split": 50,
+        "gridColumns": 2,
+        "blocks": [
+          {
+            "id": "blk-mx0omfzg-594dn",
+            "type": "photo-grid",
+            "eyebrow": "",
+            "heading": "",
+            "body": "",
+            "url": "",
+            "caption": "",
+            "label": "",
+            "href": "#",
+            "items": [
+              {
+                "url": "projects/HASH Incident T-Shirt/Screenshot 2026-11-21 202300.png",
+                "caption": ""
+              },
+              {
+                "url": "projects/HASH Incident T-Shirt/Untitled1.png",
+                "caption": ""
+              }
+            ]
+          }
+        ],
+        "columns": []
+      }
+    ]
   },
   {
     "id": "untitled-project",
@@ -210,7 +282,7 @@
             "items": [
               {
                 "url": "projects/Gold Simulation/Still 2026-11-28 193126_1.1.1.png",
-                "caption": ""
+                "caption": "Liquid Gold flowing through stones slits"
               },
               {
                 "url": "projects/Gold Simulation/Still 2026-11-28 193126_1.1.2.png",
