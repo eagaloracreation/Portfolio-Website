@@ -164,7 +164,7 @@
     "id": "gold-simulation",
     "title": "Gold Simulation",
     "category": "3D Animation",
-    "thumbnail": "",
+    "thumbnail": "projects/Gold Simulation/Still 2026-11-28 193126_1.1.3.png",
     "videoUrl": "https://drive.google.com/file/d/1qXDSsVGAAYfNP5ivBojYriCTU8qXRzLf/view?usp=sharing",
     "artKey": "vfx",
     "description": [
@@ -172,7 +172,50 @@
       "The work focuses on the interplay between simulation and art direction: controlling the motion so the result reads as elegant and tactile rather than purely technical."
     ],
     "gallery": [],
-    "rows": []
+    "rows": [
+      {
+        "id": "row-mx0hd9su-1etjg",
+        "type": "photo-grid",
+        "align": "center",
+        "split": 50,
+        "blocks": [
+          {
+            "id": "blk-mx0hd9su-rqpks",
+            "type": "photo-grid",
+            "eyebrow": "",
+            "heading": "",
+            "body": "",
+            "url": "",
+            "caption": "",
+            "label": "",
+            "href": "#",
+            "items": [
+              {
+                "url": "projects/Gold Simulation/Still 2026-11-28 193126_1.1.1.png",
+                "caption": ""
+              },
+              {
+                "url": "projects/Gold Simulation/Still 2026-11-28 193126_1.1.2.png",
+                "caption": ""
+              },
+              {
+                "url": "projects/Gold Simulation/Still 2026-11-28 193126_1.1.3.png",
+                "caption": ""
+              },
+              {
+                "url": "projects/Gold Simulation/Still 2026-11-28 193126_1.1.4.png",
+                "caption": ""
+              },
+              {
+                "url": "projects/Gold Simulation/Still 2026-11-28 193126_1.1.5.png",
+                "caption": ""
+              }
+            ]
+          }
+        ],
+        "columns": []
+      }
+    ]
   },
   {
     "id": "untitled-project",
