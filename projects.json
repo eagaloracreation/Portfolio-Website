@@ -178,6 +178,7 @@
         "type": "photo-grid",
         "align": "center",
         "split": 50,
+        "gridColumns": 3,
         "blocks": [
           {
             "id": "blk-mx0hd9su-rqpks",
@@ -232,6 +233,7 @@
         "type": "image",
         "align": "center",
         "split": 50,
+        "gridColumns": 3,
         "blocks": [
           {
             "id": "blk-mx0fv4q1-66t9c",
