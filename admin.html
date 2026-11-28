@@ -885,31 +885,26 @@
     .media-breadcrumb button:hover { color: #d8b88a; }
     .media-breadcrumb .sep { color: #555555; }
     .media-breadcrumb .current { color: #d8b88a; }
-    .media-explorer-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
-    .media-folder-tree { padding: 10px; max-height: 520px; overflow: auto; }
-    .media-tree-row { display: flex; align-items: center; gap: 2px; }
-    .media-tree-toggle { width: 18px; height: 22px; flex: none; padding: 0; border: 0; background: transparent; color: #a0a0a0; font-size: 13px; cursor: pointer; }
-    .media-tree-toggle:hover { color: #d8b88a; }
-    .media-tree-spacer { width: 18px; flex: none; }
-    .media-tree-link { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; padding: 5px 6px; border: 0; background: transparent; color: #c9c9c9; font-size: 11px; text-align: left; cursor: pointer; }
-    .media-tree-link:hover { background-color: rgba(255, 255, 255, 0.04); color: #f5f5f5; }
-    .media-tree-link.active { background-color: rgba(216, 184, 138, 0.12); color: #d8b88a; }
-    .media-tree-link svg { width: 14px; height: 14px; flex: none; color: #d8b88a; }
-    .media-tree-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .media-tree-children { margin-left: 9px; padding-left: 5px; border-left: 1px solid var(--border-subtle); }
-    .media-explorer-main { min-width: 0; }
-    .media-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
-    .media-folder-card { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid var(--border-subtle); background-color: #101010; color: #e5e7eb; text-align: left; cursor: pointer; }
-    .media-folder-card:hover { border-color: var(--border-hover); background-color: rgba(255, 255, 255, 0.03); }
-    .media-folder-card svg { width: 22px; height: 22px; flex: none; color: #d8b88a; }
-    .media-folder-card span { display: block; overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
-    .media-folder-card small { display: block; margin-top: 3px; color: #777777; font-size: 9px; }
+    .media-up-button { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--border-subtle); background-color: rgba(255, 255, 255, 0.03); color: #d8b88a; cursor: pointer; }
+    .media-up-button:hover:not(:disabled) { border-color: var(--border-hover); background-color: rgba(216, 184, 138, 0.1); color: #f5f5f5; }
+    .media-up-button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .media-up-button svg { width: 16px; height: 16px; }
+    .media-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .media-folder-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; min-height: 132px; padding: 22px; border: 1px solid var(--border-subtle); background-color: #101010; color: #e5e7eb; text-align: left; cursor: pointer; }
+    .media-folder-card:hover { border-color: var(--border-hover); background-color: rgba(255, 255, 255, 0.04); }
+    .media-folder-card svg { width: 34px; height: 34px; flex: none; color: #d8b88a; }
+    .media-folder-card span { display: block; max-width: 100%; overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .media-folder-card small { display: block; margin-top: 5px; color: #777777; font-size: 10px; }
     .media-library-section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); color: #d8b88a; font-family: var(--font-heading, Georgia, serif); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
     .media-library-section-head span { color: #777777; font-family: var(--font-body, Inter, sans-serif); font-size: 10px; letter-spacing: 0.04em; text-transform: none; }
-    .media-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .media-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
     .media-library-card { overflow: hidden; border: 1px solid var(--border-subtle); background-color: #101010; }
-    .media-library-preview { position: relative; aspect-ratio: 4 / 3; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #0b1220; color: #666666; }
-    .media-library-preview img, .media-library-preview video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-library-preview { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background-color: #0b1220; color: #666666; cursor: zoom-in; }
+    .media-library-preview:hover img, .media-library-preview:hover video { opacity: 0.85; }
+    .media-library-preview img, .media-library-preview video { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.2s ease; }
+    .media-viewer-panel { width: min(92vw, 1100px); max-height: 92vh; display: flex; flex-direction: column; }
+    .media-viewer-stage { display: flex; align-items: center; justify-content: center; min-height: 300px; max-height: 75vh; overflow: hidden; background-color: #080808; }
+    .media-viewer-stage img, .media-viewer-stage video { display: block; max-width: 100%; max-height: 75vh; object-fit: contain; }
     .media-library-badge { position: absolute; top: 8px; left: 8px; padding: 3px 6px; background-color: rgba(13, 13, 13, 0.88); border: 1px solid rgba(255, 255, 255, 0.14); color: #bfdbfe; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; }
     .media-library-body { padding: 10px 12px 12px; }
     .media-library-name { overflow: hidden; color: #e5e7eb; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
@@ -928,8 +923,8 @@
       .wys-page { padding: 42px 26px 0; }
       .wys-about-grid { grid-template-columns: 1fr; gap: 30px; }
       .align-toolbar { right: -38px; }
-      .media-explorer-layout { grid-template-columns: 1fr; }
-      .media-folder-tree { max-height: 220px; }
+      .media-folder-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+      .media-library-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
     }
 
     @media (max-width: 640px) {
@@ -1180,6 +1175,7 @@
                 <button type="button" data-media-group="projects" class="active">projects</button>
                 <button type="button" data-media-group="logo">logo</button>
               </div>
+              <button id="mediaUpBtn" type="button" class="media-up-button" title="Go to parent folder" aria-label="Go to parent folder" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
               <div id="mediaBreadcrumb" class="media-breadcrumb"></div>
               <div class="flex flex-wrap items-center gap-3 ml-auto">
                 <input id="mediaSearch" type="search" placeholder="Search this folder" class="form-input w-56" />
@@ -1191,13 +1187,8 @@
             <p class="settings-note mt-1">Images are compressed before upload. Each file must be under 3 MB; use a hosted video link for larger videos. Deleting a file here removes it from GitHub immediately.</p>
           </div>
 
-          <div class="media-explorer-layout">
-            <aside id="mediaFolderTree" class="media-folder-tree panel rounded-xl"></aside>
-            <div class="media-explorer-main">
-              <div id="mediaFolderGrid" class="media-folder-grid"></div>
-              <div id="mediaLibraryGrid" class="media-library-grid"></div>
-            </div>
-          </div>
+          <div id="mediaFolderGrid" class="media-folder-grid"></div>
+          <div id="mediaLibraryGrid" class="media-library-grid"></div>
           <input id="mediaLibraryUploadInput" type="file" accept="image/*,video/*" multiple class="hidden" />
         </section>
 
@@ -1698,6 +1689,28 @@
       </main>
     </div>
 
+  <div id="mediaViewerModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center px-6 py-6 bg-black/85" role="dialog" aria-modal="true" aria-label="Media preview">
+    <div class="panel media-viewer-panel">
+      <div class="flex items-center justify-between gap-4 p-5 border-b" style="border-color: var(--border-subtle)">
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-[0.18em] text-[#d8b88a]">Preview</p>
+          <h3 id="mediaViewerName" class="font-heading text-lg font-semibold mt-1 truncate"></h3>
+        </div>
+        <button id="mediaViewerClose" type="button" class="media-up-button" title="Close preview" aria-label="Close preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+      <div id="mediaViewerStage" class="media-viewer-stage"></div>
+      <div class="flex flex-wrap items-center justify-between gap-3 p-5 border-t" style="border-color: var(--border-subtle)">
+        <p id="mediaViewerPath" class="font-mono text-[10px] text-[#777777] truncate"></p>
+        <div class="flex items-center gap-2">
+          <button id="mediaViewerCopy" type="button" class="btn-secondary px-4 py-2 rounded-lg text-xs font-medium">Copy path</button>
+          <button id="mediaViewerOpen" type="button" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold">Open</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center px-6 bg-black/75">
     <div class="panel rounded-xl p-7 w-full max-w-md">
       <h3 id="confirmTitle" class="font-heading text-xl font-semibold">Are you sure?</h3>
@@ -1852,7 +1865,7 @@
     let mediaLibraryLoaded = false;
     let mediaActiveGroup = "projects";
     let mediaCurrentFolder = { projects: "projects", logo: "logo" };
-    let mediaExpandedFolders = new Set(["projects", "logo"]);
+    let mediaViewerPath = "";
     let rowsDraft = [];
     let rowDragIndex = null;
     let gridDragIndex = null;
@@ -3213,6 +3226,27 @@
       return ICONS.image;
     }
 
+    function openMediaViewer(path, name, type) {
+      const cleanPath = String(path || "");
+      if (!cleanPath) return;
+      const src = encodeURI(cleanPath);
+      const cleanName = String(name || cleanPath.slice(cleanPath.lastIndexOf("/") + 1));
+      const cleanType = type || mediaTypeFromPath(cleanPath);
+      mediaViewerPath = cleanPath;
+      el("mediaViewerName").textContent = cleanName;
+      el("mediaViewerPath").textContent = cleanPath;
+      el("mediaViewerStage").innerHTML = cleanType === "video"
+        ? `<video src="${escapeHtml(src)}" controls preload="metadata"></video>`
+        : `<img src="${escapeHtml(src)}" alt="${escapeHtml(cleanName)}" />`;
+      el("mediaViewerModal").classList.remove("hidden");
+    }
+
+    function closeMediaViewer() {
+      el("mediaViewerModal").classList.add("hidden");
+      el("mediaViewerStage").innerHTML = "";
+      mediaViewerPath = "";
+    }
+
     function groupFromPath(path) {
       return String(path || "").startsWith("logo/") ? "logo" : "projects";
     }
@@ -3229,51 +3263,23 @@
       return repoMedia.filter((item) => String(item.path || "").startsWith(`${path}/`)).length;
     }
 
-    function expandMediaAncestors(path) {
-      const parts = String(path || "").split("/");
-      for (let index = 1; index < parts.length; index += 1) {
-        mediaExpandedFolders.add(parts.slice(0, index).join("/"));
-      }
-    }
-
     function mediaNavigate(path) {
       const next = String(path || "");
       if (!next) return;
       mediaActiveGroup = groupFromPath(next);
       mediaCurrentFolder[mediaActiveGroup] = next;
-      expandMediaAncestors(next);
       el("mediaSearch").value = "";
       renderMediaLibrary();
     }
 
-    function renderMediaTree() {
-      const tree = el("mediaFolderTree");
-      if (!tree) return;
-      const current = mediaCurrentPath();
-      const folderIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9H3z" /></svg>';
-      const childrenOf = (parent) => repoMediaFolders
-        .filter((folder) => folder.parent === parent)
-        .sort((a, b) => a.name.localeCompare(b.name));
-      const renderNode = (node, depth) => {
-        const children = childrenOf(node.path);
-        const expanded = mediaExpandedFolders.has(node.path);
-        const hasChildren = children.length > 0;
-        const toggle = hasChildren
-          ? `<button type="button" class="media-tree-toggle" data-media-tree-toggle="${escapeHtml(node.path)}" aria-label="${expanded ? "Collapse" : "Expand"}">${expanded ? "−" : "+"}</button>`
-          : '<span class="media-tree-spacer"></span>';
-        return `<div class="media-tree-node">
-          <div class="media-tree-row" style="padding-left:${depth * 8}px">
-            ${toggle}
-            <button type="button" class="media-tree-link${current === node.path ? " active" : ""}" data-media-tree-path="${escapeHtml(node.path)}">${folderIcon}<span>${escapeHtml(node.name)}</span></button>
-          </div>
-          ${hasChildren && expanded ? `<div class="media-tree-children">${children.map((child) => renderNode(child, depth + 1)).join("")}</div>` : ""}
-        </div>`;
-      };
-      const roots = [
-        { path: "projects", name: "projects" },
-        { path: "logo", name: "logo" }
-      ];
-      tree.innerHTML = roots.map((root) => renderNode(root, 0)).join("");
+    function mediaParentPath(path = mediaCurrentPath()) {
+      const slash = path.lastIndexOf("/");
+      return slash > -1 ? path.slice(0, slash) : "";
+    }
+
+    function mediaGoUp() {
+      const parent = mediaParentPath();
+      if (parent) mediaNavigate(parent);
     }
 
     function renderMediaBreadcrumb() {
@@ -3286,6 +3292,7 @@
           ? `<span class="current">${escapeHtml(part)}</span>`
           : `<button type="button" data-media-breadcrumb="${escapeHtml(path)}">${escapeHtml(part)}</button>`;
       }).join('<span class="sep">/</span>');
+      el("mediaUpBtn").disabled = current === group;
       el("mediaUploadTarget").textContent = `Uploads go to ${current}/`;
       document.querySelectorAll("[data-media-group]").forEach((button) => {
         button.classList.toggle("active", button.getAttribute("data-media-group") === group);
@@ -3297,7 +3304,6 @@
       const folderGrid = el("mediaFolderGrid");
       if (!grid || !folderGrid) return;
       renderMediaBreadcrumb();
-      renderMediaTree();
       const current = mediaCurrentPath();
       const query = String(el("mediaSearch").value || "").trim().toLowerCase();
       const imagesOnly = el("mediaOnlyImages").checked;
@@ -3323,19 +3329,14 @@
       }).join("");
 
       if (!visible.length) {
-        const message = folders.length
-          ? `This folder contains ${folderLabel}. Open one to view its files.`
-          : (repoMedia.length
-              ? (query || imagesOnly ? "No files match these filters in this folder." : "This folder is empty.")
-              : "No media files found in the repository yet.");
-        grid.innerHTML = `<div class="panel rounded-xl p-8 text-center text-xs text-[#777777]" style="grid-column:1/-1">${message}</div>`;
+        grid.innerHTML = "";
         return;
       }
       grid.innerHTML = visible.map((item) => {
         const path = String(item.path || "");
         const encoded = encodeURI(path);
         return `<article class="media-library-card">
-          <div class="media-library-preview">${mediaPreviewHtml(item)}<span class="media-library-badge">${escapeHtml(item.type || "file")}</span></div>
+          <button type="button" class="media-library-preview" data-media-action="view" data-media-path="${escapeHtml(path)}" data-media-name="${escapeHtml(item.name || path)}" data-media-type="${escapeHtml(item.type || mediaTypeFromPath(path))}" aria-label="Preview ${escapeHtml(item.name || path)}">${mediaPreviewHtml(item)}<span class="media-library-badge">${escapeHtml(item.type || "file")}</span></button>
           <div class="media-library-body">
             <p class="media-library-name" title="${escapeHtml(path)}">${escapeHtml(item.name || path)}</p>
             <p class="media-library-path" title="${escapeHtml(path)}">${escapeHtml(path)}</p>
@@ -4945,18 +4946,7 @@
       const button = event.target.closest("[data-media-breadcrumb]");
       if (button) mediaNavigate(button.getAttribute("data-media-breadcrumb"));
     });
-    el("mediaFolderTree").addEventListener("click", (event) => {
-      const toggle = event.target.closest("[data-media-tree-toggle]");
-      if (toggle) {
-        const path = toggle.getAttribute("data-media-tree-toggle");
-        if (mediaExpandedFolders.has(path)) mediaExpandedFolders.delete(path);
-        else mediaExpandedFolders.add(path);
-        renderMediaTree();
-        return;
-      }
-      const link = event.target.closest("[data-media-tree-path]");
-      if (link) mediaNavigate(link.getAttribute("data-media-tree-path"));
-    });
+    el("mediaUpBtn").addEventListener("click", mediaGoUp);
     el("mediaFolderGrid").addEventListener("click", (event) => {
       const button = event.target.closest("[data-media-folder]");
       if (button) mediaNavigate(button.getAttribute("data-media-folder"));
@@ -4966,6 +4956,14 @@
       if (!button) return;
       const action = button.getAttribute("data-media-action");
       const path = button.getAttribute("data-media-path") || "";
+      if (action === "view") {
+        openMediaViewer(
+          path,
+          button.getAttribute("data-media-name") || "",
+          button.getAttribute("data-media-type") || ""
+        );
+        return;
+      }
       if (action === "copy-path") {
         navigator.clipboard.writeText(path)
           .then(() => showToast("Path copied."))
@@ -4978,6 +4976,20 @@
           deleteRepoFile(path, sha).catch((err) => showToast(err.message, true));
         });
       }
+    });
+
+    el("mediaViewerClose").addEventListener("click", closeMediaViewer);
+    el("mediaViewerModal").addEventListener("click", (event) => {
+      if (event.target === el("mediaViewerModal")) closeMediaViewer();
+    });
+    el("mediaViewerCopy").addEventListener("click", () => {
+      if (!mediaViewerPath) return;
+      navigator.clipboard.writeText(mediaViewerPath)
+        .then(() => showToast("Path copied."))
+        .catch(() => showToast("Could not copy the path.", true));
+    });
+    el("mediaViewerOpen").addEventListener("click", () => {
+      if (mediaViewerPath) window.open(encodeURI(mediaViewerPath), "_blank", "noopener");
     });
 
     el("view-site").addEventListener("input", (event) => {
@@ -5165,7 +5177,8 @@
         return;
       }
       if (event.key !== "Escape") return;
-      if (!el("mediaPickerModal").classList.contains("hidden")) closeMediaPicker();
+      if (!el("mediaViewerModal").classList.contains("hidden")) closeMediaViewer();
+      else if (!el("mediaPickerModal").classList.contains("hidden")) closeMediaPicker();
       else if (!el("blockInspector").classList.contains("hidden")) closeBlockInspector();
       else if (inlineGridEditor) closeBlockInspector();
       else if (!el("confirmModal").classList.contains("hidden")) closeConfirm();
