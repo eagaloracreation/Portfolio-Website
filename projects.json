@@ -137,7 +137,55 @@
         "caption": ""
       }
     ],
-    "rows": []
+    "rows": [
+      {
+        "id": "row-mx0ot5ri-pl1sw",
+        "type": "photo-grid",
+        "align": "center",
+        "split": 50,
+        "gridColumns": 3,
+        "blocks": [
+          {
+            "id": "blk-mx0ot5ri-lux8k",
+            "type": "photo-grid",
+            "eyebrow": "",
+            "heading": "",
+            "body": "",
+            "url": "",
+            "caption": "",
+            "label": "",
+            "href": "#",
+            "items": [
+              {
+                "url": "projects/Audi Wheel Reveal and animation/0118.png",
+                "caption": "Silhouette<!--EndFragment-->"
+              },
+              {
+                "url": "projects/Audi Wheel Reveal and animation/0132.png",
+                "caption": "Close-up Shot 1 (Dark)"
+              },
+              {
+                "url": "projects/Audi Wheel Reveal and animation/0290.png",
+                "caption": "Exploded View"
+              },
+              {
+                "url": "projects/3D Product Showreel/Still 2025-08-04 130116_1.2.1.png",
+                "caption": "Close-up Shot 2 (Light)"
+              },
+              {
+                "url": "projects/Audi Wheel Reveal and animation/0603.png",
+                "caption": "Full Shot"
+              },
+              {
+                "url": "projects/Audi Wheel Reveal and animation/0542.png",
+                "caption": "Close-up Shot 3"
+              }
+            ]
+          }
+        ],
+        "columns": []
+      }
+    ]
   },
   {
     "id": "incident-25-merch",
