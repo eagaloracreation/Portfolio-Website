@@ -462,16 +462,21 @@
     .project-card-row {
       display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 14px;
+      gap: 12px;
+      padding: 12px;
+      min-width: 0;
+      flex-wrap: wrap;
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-radius: 10px;
       transition: border-color 0.2s var(--ease-out);
     }
 
+    .project-card-row > div { width: 100%; min-width: 0; flex-wrap: wrap; gap: 10px; padding: 0 !important; }
+    .project-card-row > div > .min-w-0 { flex: 1 1 200px; min-width: 0; }
+    .project-card-row > div > .shrink-0:last-child { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; margin-left: auto; }
     .project-card-row:hover { border-color: var(--border-hover); }
-    .project-card-row .row-thumb { width: 128px; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border-subtle); background: #1c1c1c; flex-shrink: 0; }
+    .project-card-row .row-thumb { width: clamp(88px, 18vw, 128px); aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border-subtle); background: #1c1c1c; flex-shrink: 0; }
     .project-card-row .row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     /* ---------- Inline WYSIWYG editor ---------- */
@@ -513,16 +518,13 @@
     .wys-title { font-family: var(--font-heading); font-size: clamp(36px, 5vw, 56px); line-height: 1.08; font-weight: 600; letter-spacing: -0.02em; margin-top: 16px; }
     .wys-lead { font-size: 17px; line-height: 1.75; color: var(--text-secondary); margin-top: 20px; max-width: 900px; }
     .wys-hero-media { aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border-subtle); background-color: var(--bg-surface); border-radius: 8px; margin-top: 40px; }
-    .wys-hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wys-hero-media img, .wys-hero-media iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+    .wys-hero-url { margin-top: 10px; }
     .wys-hero-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #666666; font-family: var(--font-heading); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
-    .wys-about-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; margin-top: 56px; }
+    .wys-about-grid { display: block; margin-top: 56px; max-width: 860px; }
     .wys-about-label { font-family: var(--font-heading); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #666666; font-weight: 600; }
-    .wys-meta { margin-top: 22px; display: grid; gap: 18px; font-size: 13px; }
-    .wys-meta-label { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #666666; }
-    .wys-meta-value { margin-top: 6px; color: var(--text-primary); }
     .wys-paragraph { font-size: 14px; line-height: 1.85; color: var(--text-secondary); }
     .wys-paragraph + .wys-paragraph { margin-top: 22px; }
-    .wys-video-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 32px; padding: 12px 22px; border-radius: 8px; background-color: var(--accent); color: #0d0d0d; font-size: 12px; font-weight: 600; text-decoration: none; }
 
     [contenteditable="true"] { outline: none; border-radius: 3px; transition: background-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out); }
     [contenteditable="true"]:hover { background-color: rgba(59, 130, 246, 0.07); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.07); }
@@ -536,7 +538,9 @@
     .wys-row.drag-over { outline: 1px solid #3b82f6; outline-offset: 8px; }
     .wys-row-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
     .wys-row-inner.two { grid-template-columns: minmax(0, calc(var(--split) - 16px)) minmax(0, 1fr); }
+    .wys-row-inner.columns { grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); }
     .wys-column { min-width: 0; display: grid; gap: 26px; align-content: start; }
+    .wys-row.two-column > .align-toolbar, .wys-row.columns > .align-toolbar { right: -78px; }
 
     .wys-block { position: relative; min-width: 0; border-radius: 5px; }
     .wys-block:hover { outline: 1px dashed rgba(59, 130, 246, 0.5); outline-offset: 7px; }
@@ -553,23 +557,39 @@
     .wys-photo-item { min-width: 0; }
     .wys-button { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; border-radius: 6px; background-color: var(--accent); color: #0d0d0d; font-size: 12px; font-weight: 600; text-decoration: none; min-width: 120px; }
 
-    .insert-zone { position: relative; height: 16px; margin: -6px 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .insert-zone { position: relative; height: 18px; margin: -9px 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .insert-zone::before { content: ""; position: absolute; left: 0; right: 0; height: 1px; background-color: #3b82f6; opacity: 0; transition: opacity 0.18s var(--ease-out); }
-    .insert-zone:hover, .insert-zone.open { height: 34px; margin: 5px 0; }
     .insert-zone:hover::before, .insert-zone.open::before { opacity: 1; }
-    .insert-btn { position: relative; z-index: 1; width: 26px; height: 26px; border-radius: 999px; background-color: #2563eb; color: #ffffff; border: 2px solid #0d0d0d; font-size: 15px; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.8); transition: all 0.18s var(--ease-out); }
-    .insert-zone:hover .insert-btn, .insert-zone.open .insert-btn { opacity: 1; transform: scale(1); }
-    .insert-btn:hover { background-color: #3b82f6; }
+    .insert-btn, .column-add { position: absolute; z-index: 1; width: 26px; height: 26px; border-radius: 999px; background-color: #2563eb; color: #ffffff; border: 2px solid #0d0d0d; font-size: 15px; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.8); pointer-events: none; transition: opacity 0.18s var(--ease-out), transform 0.18s var(--ease-out), background-color 0.18s var(--ease-out); }
+    .insert-zone:hover .insert-btn, .insert-zone.open .insert-btn { opacity: 1; transform: scale(1); pointer-events: auto; }
+    .insert-btn:hover, .column-add:hover { background-color: #3b82f6; }
+    .insert-btn svg, .column-add svg { width: 14px; height: 14px; flex: none; }
+    .column-add { z-index: 7; top: 50%; }
+    .column-add.left { left: -14px; transform: translateY(-50%) scale(0.8); }
+    .column-add.right { right: -14px; transform: translateY(-50%) scale(0.8); }
+    .wys-row.near-left > .column-add.left, .wys-row.near-right > .column-add.right,
+    .column-add:focus-visible { opacity: 1; transform: translateY(-50%) scale(1); pointer-events: auto; }
 
-    .block-pill { position: absolute; top: -13px; left: 0; z-index: 6; display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 999px; background-color: #2563eb; border: 2px solid #0d0d0d; opacity: 0; transform: translateY(4px); pointer-events: none; transition: all 0.18s var(--ease-out); }
-    .wys-row:hover > .block-pill, .wys-row.editing > .block-pill, .wys-block:hover > .block-pill { opacity: 1; transform: none; pointer-events: auto; }
-    .wys-row:has(.wys-block:hover) > .block-pill, .wys-row:has(.wys-block:hover) > .align-toolbar { opacity: 0; pointer-events: none; }
+    .row-drag-handle { position: absolute; bottom: -12px; left: 8px; z-index: 8; width: 30px; height: 20px; display: flex; align-items: center; justify-content: center; background-color: #2563eb; color: #ffffff; border: 2px solid #0d0d0d; cursor: grab; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity 0.18s var(--ease-out), transform 0.18s var(--ease-out), background-color 0.18s var(--ease-out); }
+    .wys-row:hover > .row-drag-handle, .row-drag-handle:focus-visible { opacity: 1; transform: none; pointer-events: auto; }
+    .row-drag-handle[role="button"] { cursor: grab; }
+    .row-drag-handle:active { cursor: grabbing; background-color: #3b82f6; }
+    .row-drag-handle svg { width: 14px; height: 14px; }
+
+    .block-pill { position: absolute; top: -13px; left: 0; z-index: 9; display: flex; align-items: center; gap: 3px; padding: 3px; border-radius: 999px; background-color: #2563eb; border: 2px solid #0d0d0d; opacity: 0; transform: translateY(4px); pointer-events: none; transition: all 0.18s var(--ease-out); }
+    .wys-block > .block-pill { top: 8px; left: 8px; }
+    .wys-row:hover > .block-pill, .wys-row.editing > .block-pill, .wys-block:hover > .block-pill,
+    .block-pill:hover, .block-pill:focus-within { opacity: 1; transform: none; pointer-events: auto; }
+    .wys-row:has(.wys-block:hover) > .block-pill,
+    .wys-row:has(.wys-block:hover) > .align-toolbar { opacity: 0; pointer-events: none; }
     .block-pill button { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: #ffffff; }
     .block-pill button:hover { background-color: rgba(255, 255, 255, 0.18); }
     .block-pill svg { width: 12px; height: 12px; }
 
-    .align-toolbar { position: absolute; right: -46px; top: 50%; transform: translateY(-50%); z-index: 6; display: flex; flex-direction: column; gap: 3px; padding: 4px; border-radius: 8px; background-color: #2563eb; border: 2px solid #0d0d0d; opacity: 0; pointer-events: none; transition: opacity 0.18s var(--ease-out); }
-    .wys-row:hover > .align-toolbar, .wys-row.editing > .align-toolbar, .wys-block:hover > .align-toolbar { opacity: 1; pointer-events: auto; }
+    .align-toolbar { position: absolute; right: -46px; top: 50%; transform: translateY(-50%); z-index: 9; display: flex; flex-direction: column; gap: 3px; padding: 4px; border-radius: 8px; background-color: #2563eb; border: 2px solid #0d0d0d; opacity: 0; pointer-events: none; transition: opacity 0.18s var(--ease-out); }
+    .wys-block > .align-toolbar { top: 8px; right: 8px; transform: none; flex-direction: row; }
+    .wys-row:hover > .align-toolbar, .wys-row.editing > .align-toolbar,
+    .align-toolbar:hover, .align-toolbar:focus-within { opacity: 1; pointer-events: auto; }
     .align-toolbar button { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 5px; color: rgba(255, 255, 255, 0.72); }
     .align-toolbar button:hover, .align-toolbar button.active { background-color: rgba(255, 255, 255, 0.18); color: #ffffff; }
     .align-toolbar svg { width: 14px; height: 14px; }
@@ -599,6 +619,16 @@
     .popover-footer button { width: 100%; padding: 8px 10px; border-radius: 6px; background-color: #2563eb; color: #ffffff; font-size: 11px; font-weight: 600; }
     .popover-footer button:hover { background-color: #3b82f6; }
 
+    .btn-icon { width: 13px; height: 13px; vertical-align: -2px; margin-right: 6px; flex: none; }
+    .popover-footer button svg { width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px; }
+    .format-toolbar { position: fixed; z-index: 90; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: max-content; max-width: min(560px, calc(100vw - 24px)); padding: 7px; background-color: #111827; border: 1px solid #2563eb; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65); }
+    .format-toolbar button, .format-toolbar select { height: 28px; min-width: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px; background-color: rgba(255, 255, 255, 0.04); border: 1px solid rgba(147, 197, 253, 0.22); color: #dbeafe; font-size: 11px; font-weight: 600; }
+    .format-toolbar button:hover, .format-toolbar button.active, .format-toolbar select:focus { background-color: #2563eb; border-color: #3b82f6; color: #ffffff; outline: none; }
+    .format-toolbar button svg { width: 15px; height: 15px; }
+    .format-toolbar select { max-width: 104px; cursor: pointer; }
+    .format-toolbar select option { background-color: #111827; color: #e5e7eb; }
+    .format-sep { width: 1px; height: 20px; margin: 0 2px; background-color: rgba(147, 197, 253, 0.22); }
+
     .inspector-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
     .block-inspector .form-label { margin-bottom: 0.3rem; }
     .block-inspector .form-input { padding: 0.5rem 0.65rem; font-size: 12px; background-color: #0b1220; border-color: rgba(147, 197, 253, 0.2); }
@@ -622,6 +652,50 @@
     .settings-foot { display: flex; justify-content: flex-end; gap: 9px; padding: 14px 20px; border-top: 1px solid var(--border-subtle); }
     .settings-note { font-size: 11px; color: #666666; line-height: 1.6; }
 
+    /* Inline media/link editing on the canvas */
+    .wys-inline-url {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10px;
+      line-height: 1.5;
+      color: #7d9fd0;
+      margin-top: 9px;
+      word-break: break-all;
+      border-bottom: 1px solid transparent;
+    }
+    .wys-inline-url:hover { border-bottom-color: rgba(59, 130, 246, 0.5); }
+    .wys-project-url { margin-top: 16px; }
+    .inspector-media-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .inspector-media-action {
+      padding: 9px 8px;
+      border: 1px solid rgba(59, 130, 246, 0.65);
+      background-color: #2563eb;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .inspector-media-action.secondary { background-color: transparent; color: #bfdbfe; }
+    .inspector-media-action:hover { background-color: #3b82f6; color: #ffffff; }
+    .inspector-existing {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .inspector-existing button {
+      aspect-ratio: 16 / 9;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      background-color: #0b1220;
+    }
+    .inspector-existing button:hover { border-color: #3b82f6; }
+    .inspector-existing img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .inspector-hint { font-size: 10px; color: #6b7280; line-height: 1.5; }
+
+    /* Flat UI: remove rounded corners everywhere */
+    *, *::before, *::after { border-radius: 0 !important; }
+
     @media (max-width: 900px) {
       .wys-page { padding: 42px 26px 0; }
       .wys-about-grid { grid-template-columns: 1fr; gap: 30px; }
@@ -630,7 +704,9 @@
 
     @media (max-width: 640px) {
       .wys-page { padding: 34px 18px 0; }
-      .wys-row-inner.two { grid-template-columns: 1fr; }
+      .wys-row-inner.two, .wys-row-inner.columns { grid-template-columns: 1fr; }
+      .column-add.left { left: -6px; }
+      .column-add.right { right: -6px; }
       .column-resizer { display: none; }
       .align-toolbar { display: none; }
       .wys-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -655,7 +731,7 @@
         <p id="loginError" class="hidden text-xs text-[#e07a7a] mt-3"></p>
         <button id="loginBtn" type="submit" class="btn-primary w-full mt-6 px-6 py-3 rounded-lg text-sm font-semibold">Unlock</button>
       </form>
-      <a href="atharva_muthal_3d_artist_video_editor_portfolio.html" class="inline-block mt-6 text-xs text-[#a0a0a0] hover:text-[#f5f5f5] transition-colors">← Back to portfolio</a>
+      <a href="atharva_muthal_3d_artist_video_editor_portfolio.html" class="inline-flex items-center mt-6 text-xs text-[#a0a0a0] hover:text-[#f5f5f5] transition-colors"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>Back to portfolio</a>
     </div>
   </div>
 
@@ -810,7 +886,7 @@
             </div>
             <div class="flex items-center gap-3">
               <span id="changeStatus" class="text-xs text-[#a0a0a0]">Loading…</span>
-              <button id="addProjectBtn" type="button" class="btn-primary px-5 py-3 rounded-lg text-sm font-semibold">+ Add project</button>
+              <button id="addProjectBtn" type="button" class="btn-primary px-5 py-3 rounded-lg text-sm font-semibold inline-flex items-center"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>Add project</button>
             </div>
           </div>
 
@@ -834,7 +910,7 @@
               <h2 id="editorPageTitle" class="font-heading text-3xl sm:text-4xl font-semibold tracking-tight mt-3">New project</h2>
               <p class="text-sm text-[#a0a0a0] mt-2">Edit the page directly. Click any text to type, hover between sections to insert blocks.</p>
             </div>
-            <button id="editorBackBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium">← Back to projects</button>
+            <button id="editorBackBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium inline-flex items-center"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>Back to projects</button>
           </div>
 
           <section id="editorPanel" class="hidden panel rounded-xl">
@@ -844,7 +920,7 @@
                 <span id="editorTitle" class="wys-toolbar-title">Untitled project</span>
               </div>
               <div class="wys-toolbar-actions">
-                <button id="wysSettingsBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-md text-xs font-medium">⚙ Settings</button>
+                <button id="wysSettingsBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l-2.8 2.8-1.9-.3a1.7 1.7 0 0 0-2 1.3V21H9.2v-.3a1.7 1.7 0 0 0-2-1.3l-1.9.3-2.8-2.8.3-1.9a1.7 1.7 0 0 0-1.3-2H1v-3.8h.5a1.7 1.7 0 0 0 1.3-2l-.3-1.9L5.3 4.5l1.9.3a1.7 1.7 0 0 0 2-1.3V3h3.8v.5a1.7 1.7 0 0 0 2 1.3l1.9-.3 2.8 2.8-.3 1.9a1.7 1.7 0 0 0 1.3 2h.5V15h-.5a1.7 1.7 0 0 0-1.3 0z" /></svg>Settings</button>
                 <button id="wysSaveBtn" type="button" class="btn-primary px-4 py-1.5 rounded-md text-xs font-semibold">Done</button>
                 <button id="closeEditorBtn" type="button" class="icon-btn" aria-label="Discard new project">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
@@ -859,20 +935,14 @@
                   <h1 id="wysTitle" class="wys-title" contenteditable="true" spellcheck="false" data-inline="title" data-placeholder="Project title"></h1>
                   <p id="wysLead" class="wys-lead" contenteditable="true" spellcheck="false" data-inline="lead" data-index="0" data-placeholder="Write the project introduction…"></p>
                   <div id="wysHeroMedia" class="wys-hero-media"></div>
+                  <div id="wysHeroUrl" class="wys-inline-url wys-hero-url" contenteditable="true" spellcheck="false" data-inline="video-url" data-placeholder="Hero video URL — paste a YouTube link"></div>
                 </section>
 
                 <div class="wys-about-grid">
                   <div class="min-w-0">
                     <p class="wys-about-label">About this project</p>
-                    <div class="wys-meta">
-                      <div><p class="wys-meta-label">Category</p><p id="wysMetaCategory" class="wys-meta-value">—</p></div>
-                      <div><p class="wys-meta-label">Format</p><p class="wys-meta-value">3D Animation &amp; Motion</p></div>
-                      <div><p class="wys-meta-label">Credit</p><p class="wys-meta-value">Atharva Muthal</p></div>
-                    </div>
-                  </div>
-                  <div class="min-w-0">
                     <div id="wysDescription" class="wys-description"></div>
-                    <a id="wysVideoLink" href="#" target="_blank" rel="noopener noreferrer" class="wys-video-link hidden">Watch video ↗</a>
+                    <div id="wysVideoUrl" class="wys-inline-url wys-project-url" contenteditable="true" spellcheck="false" data-inline="video-url" data-placeholder="Project video URL — paste a YouTube link or file path"></div>
                   </div>
                 </div>
                 <div id="wysBlocks" class="wys-blocks"></div>
@@ -937,7 +1007,7 @@
                       </div>
                     </div>
                   </form>
-                  <p class="settings-note">Headings and paragraphs are edited directly on the canvas.</p>
+                  <p class="settings-note">Edit copy directly on the canvas. Select text to show bold, font, size, colour and list tools.</p>
                 </div>
                 <div data-settings-panel="media" class="settings-panel hidden">
                   <div class="flex flex-wrap items-end justify-between gap-4">
@@ -945,7 +1015,7 @@
                       <p class="form-label mb-1">Media gallery</p>
                       <p id="mediaCount" class="text-[11px] text-[#666666]">0 items</p>
                     </div>
-                    <button id="addMediaBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-md text-xs font-medium">+ Add media</button>
+                    <button id="addMediaBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>Add media</button>
                   </div>
                   <div id="mediaList" class="media-grid"></div>
                 </div>
@@ -959,14 +1029,14 @@
           <div id="blockPopover" class="block-popover hidden">
             <p class="popover-title">Insert block</p>
             <div class="block-grid">
-              <button type="button" class="block-option" data-block-type="text"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 6h14M5 12h14M5 18h9" /></svg>Text</button>
-              <button type="button" class="block-option" data-block-type="image"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1" /><circle cx="8.5" cy="10" r="1.5" /><path stroke-linecap="round" d="M21 16l-5-5-6 6" /></svg>Image</button>
-              <button type="button" class="block-option" data-block-type="video"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="1" /><path d="M16 10l5-3v10l-5-3z" /></svg>Video</button>
-              <button type="button" class="block-option" data-block-type="photo-grid"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" /><rect x="13" y="3" width="8" height="8" /><rect x="3" y="13" width="8" height="8" /><rect x="13" y="13" width="8" height="8" /></svg>Photo Grid</button>
-              <button type="button" class="block-option" data-block-type="embed"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 8l-4 4 4 4M15 8l4 4-4 4M12 5v14" /></svg>Embed</button>
-              <button type="button" class="block-option" data-block-type="button"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4" /><path stroke-linecap="round" d="M8 12h8" /></svg>Button</button>
+              <button type="button" class="block-option" data-block-type="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9" /></svg>Text</button>
+              <button type="button" class="block-option" data-block-type="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M4 18l5-5 4 4 3-3 4 4" /></svg>Image</button>
+              <button type="button" class="block-option" data-block-type="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" /><path d="M16 10l5-3v10l-5-3z" /></svg>Video</button>
+              <button type="button" class="block-option" data-block-type="photo-grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" /><rect x="13" y="3" width="8" height="8" /><rect x="3" y="13" width="8" height="8" /><rect x="13" y="13" width="8" height="8" /></svg>Photo Grid</button>
+              <button type="button" class="block-option" data-block-type="embed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4" /></svg>Embed</button>
+              <button type="button" class="block-option" data-block-type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" /><path d="M8 12h8" /></svg>Button</button>
             </div>
-            <div class="popover-footer"><button type="button" data-two-column>Two-column row ↔↔</button></div>
+            <div class="popover-footer"><button type="button" data-two-column><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width:13px;height:13px;vertical-align:-2px;margin-right:6px"><path d="M9 5v14M15 5v14M4 5h16M4 19h16" /></svg>Two-column row</button></div>
           </div>
 
           <div id="blockInspector" class="block-inspector hidden">
@@ -979,6 +1049,39 @@
             <div id="blockInspectorFields" class="inspector-fields"></div>
             <button id="blockInspectorDelete" type="button" class="inspector-delete">Delete block</button>
           </div>
+
+          <div id="formatToolbar" class="format-toolbar hidden" role="toolbar" aria-label="Text formatting">
+            <button type="button" data-format="bold" title="Bold" aria-label="Bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h5.5a3.5 3.5 0 0 1 0 7H7zM7 12h6a3.5 3.5 0 0 1 0 7H7z" /></svg></button>
+            <button type="button" data-format="italic" title="Italic" aria-label="Italic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 5h7M7 19h7M14 5l-4 14" /></svg></button>
+            <button type="button" data-format="underline" title="Underline" aria-label="Underline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14" /></svg></button>
+            <button type="button" data-format="strikeThrough" title="Strikethrough" aria-label="Strikethrough"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h14M8 8a4 4 0 0 1 8 0M8 16a4 4 0 0 0 8 0" /></svg></button>
+            <span class="format-sep"></span>
+            <select data-format-style="font-family" title="Font family" aria-label="Font family">
+              <option value="">Font</option>
+              <option value="Inter, Arial, sans-serif">Sans</option>
+              <option value="Georgia, serif">Serif</option>
+              <option value="'Times New Roman', serif">Times</option>
+              <option value="'Courier New', monospace">Mono</option>
+            </select>
+            <select data-format-style="font-size" title="Font size" aria-label="Font size">
+              <option value="">Size</option>
+              <option value="12">12</option><option value="14">14</option><option value="16">16</option>
+              <option value="18">18</option><option value="24">24</option><option value="32">32</option>
+              <option value="40">40</option><option value="48">48</option>
+            </select>
+            <select data-format-style="color" title="Text colour" aria-label="Text colour">
+              <option value="">Colour</option>
+              <option value="#d8b88a">Gold</option>
+              <option value="#ffffff">White</option>
+              <option value="#9ca3af">Muted</option>
+            </select>
+            <span class="format-sep"></span>
+            <button type="button" data-format="insertUnorderedList" title="Bullet list" aria-label="Bullet list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="5" cy="6" r="1" /><circle cx="5" cy="12" r="1" /><circle cx="5" cy="18" r="1" /></svg></button>
+            <button type="button" data-format="insertOrderedList" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10M4 5v4M3 9h2M4 13h2l-2 3h2" /></svg></button>
+            <button type="button" data-format="link" title="Add link" aria-label="Add link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3" /><path d="M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3" /></svg></button>
+            <button type="button" data-format="removeFormat" title="Clear formatting" aria-label="Clear formatting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /><path d="M9 3h9M6 21h9" /></svg></button>
+          </div>
+          <input id="mediaUploadInput" type="file" accept="image/*,video/*" multiple class="hidden" />
         </section>
         <section id="view-security" class="view hidden">
           <div class="mb-8">
@@ -1059,16 +1162,36 @@
     const MEDIA_TYPES = ["image", "video", "youtube"];
     const BLOCK_TYPES = ["text", "image", "video", "photo-grid", "embed", "button"];
     const ICONS = {
-      up: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 15l6-6 6 6" /></svg>',
-      down: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" /></svg>',
-      remove: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>',
-      duplicate: '<svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="1" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>',
-      image: '<svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1" /><circle cx="8.5" cy="10" r="1.5" /><path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-6 6" /></svg>',
-      edit: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z" /></svg>',
-      alignTop: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 5h16M7 10h10M7 15h10M7 20h10" /></svg>',
-      alignCenter: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 4h16M7 9h10M7 15h10M7 20h10" /></svg>',
-      alignBottom: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 19h16M7 5h10M7 10h10M7 15h10" /></svg>',
-      columns: '<svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5v14M15 5v14M5 5h14M5 19h14" /></svg>'
+      up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6" /></svg>',
+      down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6" /></svg>',
+      remove: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>',
+      duplicate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" /><path d="M16 8V5H5v11h3" /></svg>',
+      image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M4 18l5-5 4 4 3-3 4 4" /></svg>',
+      video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" /><path d="M16 10l5-3v10l-5-3z" /></svg>',
+      grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" /><rect x="13" y="3" width="8" height="8" /><rect x="3" y="13" width="8" height="8" /><rect x="13" y="13" width="8" height="8" /></svg>',
+      embed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4" /></svg>',
+      button: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" /><path d="M8 12h8" /></svg>',
+      text: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9" /></svg>',
+      edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z" /></svg>',
+      alignTop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M7 10h10M7 15h10M7 20h10" /></svg>',
+      alignCenter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4h16M7 9.5h10M7 14.5h10M7 20h10" /></svg>',
+      alignBottom: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19h16M7 5h10M7 10h10M7 15h10" /></svg>',
+      columns: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5v14M15 5v14M4 5h16M4 19h16" /></svg>',
+      grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" /></svg>',
+      bold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5h5.5a3.5 3.5 0 0 1 0 7H7zM7 12h6a3.5 3.5 0 0 1 0 7H7z" /></svg>',
+      italic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 5h7M7 19h7M14 5l-4 14" /></svg>',
+      underline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14" /></svg>',
+      strike: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 12h14M8 8a4 4 0 0 1 8 0M8 16a4 4 0 0 0 8 0" /></svg>',
+      list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11" /><circle cx="5" cy="6" r="1" /><circle cx="5" cy="12" r="1" /><circle cx="5" cy="18" r="1" /></svg>',
+      ordered: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10 6h10M10 12h10M10 18h10M4 5v4M3 9h2M4 13h2l-2 3h2" /></svg>',
+      link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3" /><path d="M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3" /></svg>',
+      clear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /><path d="M9 3h9M6 21h9" /></svg>',
+      font: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L10 5h4l5 14M7.5 14h9" /></svg>',
+      size: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 19h9M8.5 5v14M15 19h5M17.5 9v10" /></svg>',
+      color: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14M7 16l5-11 5 11z" /></svg>',
+      plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>',
+      settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.4 7 7.2 4.2l.1.1a1.7 1.7 0 0 0 1.9.3H9.3a1.7 1.7 0 0 0 1-1.6V2.8h4v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1h.2v4h-.2a1.7 1.7 0 0 0-1.6 1z" /></svg>',
+      arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>'
     };
 
     const el = (id) => document.getElementById(id);
@@ -1086,8 +1209,12 @@
     let editorProject = null;
     let isNewProject = false;
     let popoverRowIndex = null;
+    let popoverColumnIndex = null;
     let inspectorTarget = null;
+    let uploadTarget = null;
     let columnDrag = null;
+    let activeFormatTarget = null;
+    let savedFormatRange = null;
     let busy = false;
     let toastTimer = null;
 
@@ -1104,11 +1231,91 @@
         .replaceAll("'", "&#039;");
     }
 
+    const RICH_TAGS = new Set(["b", "strong", "i", "em", "u", "s", "strike", "span", "a", "ul", "ol", "li"]);
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replaceAll("\n", " ");
+    }
+
+    function safeLinkHref(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw || /^\s*(javascript|data|vbscript):/i.test(raw)) return "";
+      try {
+        const parsed = new URL(raw, window.location.href);
+        return ["http:", "https:", "mailto:"].includes(parsed.protocol) ? raw : "";
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function safeStyleValue(value) {
+      return String(value ?? "")
+        .split(";")
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => {
+          const split = part.indexOf(":");
+          if (split < 0) return "";
+          const property = part.slice(0, split).trim().toLowerCase();
+          const propertyValue = part.slice(split + 1).trim();
+          if (!["font-family", "font-size", "color", "text-align"].includes(property)) return "";
+          if (/[{}<>]/.test(propertyValue)) return "";
+          return `${property}:${propertyValue}`;
+        })
+        .filter(Boolean)
+        .join(";");
+    }
+
+    function sanitizeRich(value, singleLine = false) {
+      let source = String(value ?? "");
+      source = source.replace(/<(script|style|iframe|object|embed|link|meta|form|input|button|svg)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+      source = source.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(?:div|p)>/gi, "\n").replace(/<(?:div|p)(?:\s[^>]*)?>/gi, "");
+      source = source.replace(/<\/?([a-z][a-z0-9]*)\b([^>]*)>/gi, (whole, rawTag, attrs = "") => {
+        const tag = rawTag.toLowerCase();
+        if (!RICH_TAGS.has(tag)) return "";
+        if (tag === "br") return "";
+        if (whole.startsWith("</")) return `</${tag}>`;
+        let cleanAttrs = "";
+        if (tag === "a") {
+          const match = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attrs);
+          const href = safeLinkHref(match ? (match[1] || match[2] || match[3]) : "");
+          if (href) cleanAttrs += ` href="${escapeAttr(href)}" rel="noopener noreferrer"`;
+        }
+        const styleMatch = /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+        if (styleMatch) {
+          const style = safeStyleValue(styleMatch[1] || styleMatch[2]);
+          if (style) cleanAttrs += ` style="${escapeAttr(style)}"`;
+        }
+        return `<${tag}${cleanAttrs}>`;
+      });
+      if (singleLine) source = source.replace(/\n+/g, " ").replace(/\s{2,}/g, " ").trim();
+      else source = source.replace(/\n{3,}/g, "\n\n").trim();
+      return source;
+    }
+
+    function richHtml(value) {
+      return sanitizeRich(value).replaceAll("\n", "<br>");
+    }
+
+    function plainText(value) {
+      const host = document.createElement("div");
+      host.innerHTML = sanitizeRich(value);
+      return host.textContent || "";
+    }
+
+    function isRichTarget(target) {
+      if (!target || typeof target.getAttribute !== "function") return false;
+      const inline = target.getAttribute("data-inline");
+      if (inline && ["lead", "paragraph"].includes(inline)) return true;
+      return ["eyebrow", "heading", "body", "caption", "label", "item-caption"].includes(target.getAttribute("data-block-field"));
+    }
+
     function safeUrl(value) {
       const url = String(value ?? "").trim();
       if (!url || url === "#") return "#";
       try {
         const parsed = new URL(url, window.location.href);
+        if (parsed.protocol === "data:" && /^data:(image|video)\//i.test(url)) return url;
         return ["http:", "https:", "blob:"].includes(parsed.protocol) ? url : "#";
       } catch (err) {
         return "#";
@@ -1141,7 +1348,7 @@
 
     function mediaFrameHtml(item) {
       const url = safeUrl(item.url);
-      const label = escapeHtml(item.caption || "Media preview");
+      const label = escapeHtml(plainText(item.caption) || "Media preview");
       if (url === "#") {
         return `<div class="media-placeholder">${ICONS.image}<span>Add a URL to see it on the site</span></div>`;
       }
@@ -1177,8 +1384,12 @@
 
     function heroMediaHtml() {
       if (!editorProject) return "";
-      const url = safeUrl(editorProject.thumbnail);
       const art = escapeHtml(editorProject.artKey || "vfx");
+      const embed = youtubeEmbed(editorProject.videoUrl);
+      if (embed) {
+        return `<iframe src="${escapeHtml(embed)}" title="Project video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      }
+      const url = safeUrl(editorProject.thumbnail);
       return url !== "#"
         ? `<img src="${escapeHtml(url)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="wys-hero-placeholder" style="display:none">${art}</div>`
         : `<div class="wys-hero-placeholder">${art}</div>`;
@@ -1251,8 +1462,8 @@
         if (!title) throw new Error("A project is missing its title.");
         const artKey = field(item.artKey);
         const description = Array.isArray(item.description)
-          ? item.description.map(field).filter(Boolean).slice(0, 50)
-          : String(item.description ?? "").split(/\n\s*\n/).map(field).filter(Boolean).slice(0, 50);
+          ? item.description.map((part) => sanitizeRich(field(part))).filter(Boolean).slice(0, 50)
+          : String(item.description ?? "").split(/\n\s*\n/).map((part) => sanitizeRich(field(part))).filter(Boolean).slice(0, 50);
         const gallery = normalizeGallery(item.gallery, field);
         return {
           id: field(item.id) || slugify(title, index),
@@ -1336,7 +1547,7 @@
                   </div>
                 </div>
               </div>
-              <input id="mediaCaption-${index}" class="media-caption" type="text" maxlength="2000" data-media-field="caption" data-index="${index}" value="${escapeHtml(item.caption)}" placeholder="Caption shown under the media (optional)" aria-label="Media caption ${index + 1}" />
+              <input id="mediaCaption-${index}" class="media-caption" type="text" maxlength="2000" data-media-field="caption" data-index="${index}" value="${escapeHtml(plainText(item.caption))}" placeholder="Caption shown under the media (optional)" aria-label="Media caption ${index + 1}" />
               <div class="media-fields">
                 <div>
                   <label class="form-label" for="mediaType-${index}">Media type</label>
@@ -1397,7 +1608,7 @@
                 <div class="row-thumb">${media}</div>
                 <div class="min-w-0 flex-1">
                   <p class="font-heading text-base font-medium truncate">${escapeHtml(project.title)}</p>
-                  <p class="text-xs text-[#666666] truncate mt-1">${escapeHtml(project.description && project.description[0] ? project.description[0] : "No description yet")}</p>
+                  <p class="text-xs text-[#666666] truncate mt-1">${escapeHtml(project.description && project.description[0] ? plainText(project.description[0]) : "No description yet")}</p>
                   <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-[#666666]">
                     <span>${escapeHtml(project.category)}</span>
                     <span class="w-1 h-1 rounded-full bg-[#3d3d3d]"></span>
@@ -1485,6 +1696,7 @@
       closeSettings();
       closeBlockPopover();
       closeBlockInspector();
+      hideFormatToolbar();
       el("editorPanel").classList.add("hidden");
       renderList();
       setView("projects");
@@ -1536,18 +1748,18 @@
       const items = Array.isArray(source.items)
         ? source.items.slice(0, 12).map((item) => {
             if (!item || typeof item !== "object") return null;
-            return { url: field(item.url ?? item.src), caption: field(item.caption).slice(0, 500) };
+            return { url: field(item.url ?? item.src), caption: sanitizeRich(field(item.caption), true).slice(0, 500) };
           }).filter((item) => item.url)
         : [];
       return {
         id: field(source.id).slice(0, 100) || blockId(),
         type,
-        eyebrow: field(source.eyebrow).slice(0, 120),
-        heading: field(source.heading).slice(0, 300),
-        body: field(source.body).slice(0, 4000),
+        eyebrow: sanitizeRich(field(source.eyebrow), true).slice(0, 120),
+        heading: sanitizeRich(field(source.heading), true).slice(0, 300),
+        body: sanitizeRich(field(source.body)).slice(0, 4000),
         url: field(source.url ?? source.src ?? source.path),
-        caption: field(source.caption).slice(0, 500),
-        label: field(source.label).slice(0, 120),
+        caption: sanitizeRich(field(source.caption), true).slice(0, 500),
+        label: sanitizeRich(field(source.label), true).slice(0, 120),
         href: field(source.href ?? source.url),
         items
       };
@@ -1563,11 +1775,12 @@
           const align = ["top", "center", "bottom"].includes(item.align) ? item.align : "center";
           const split = rowNumber(item.split, 25, 75, 50);
 
-          if (item.type === "two-column") {
-            const source = Array.isArray(item.columns) && item.columns.length === 2 ? item.columns : [[], []];
+          if (item.type === "two-column" || item.type === "columns") {
+            const source = Array.isArray(item.columns) && item.columns.length ? item.columns.slice(0, MAX_COLUMNS) : [[], []];
+            while (source.length < 2) source.push([]);
             return {
               id,
-              type: "two-column",
+              type: source.length === 2 && item.type !== "columns" ? "two-column" : "columns",
               align,
               split,
               blocks: [],
@@ -1648,12 +1861,35 @@
       if (type === "image") return { ...base, url: images[0] || "" };
       if (type === "video") return { ...base, url: images[0] || "", caption: "" };
       if (type === "photo-grid") return { ...base, items: images.slice(0, 3).map((url) => ({ url, caption: "" })) };
-      if (type === "embed") return { ...base, url: "" };
+      if (type === "embed") return { ...base, url: editorProject && youtubeEmbed(editorProject.videoUrl) ? editorProject.videoUrl : "" };
       return { ...base, label: "Learn more", href: "#" };
     }
 
+    const MAX_COLUMNS = 4;
+
+    function isColumnRow(row) {
+      return Boolean(row && (row.type === "two-column" || row.type === "columns"));
+    }
+
+    function columnLists(row) {
+      if (!row) return [];
+      return isColumnRow(row) ? (Array.isArray(row.columns) ? row.columns : []) : [row.blocks || []];
+    }
+
+    function setColumnLists(row, lists) {
+      if (!row) return;
+      if (lists.length === 1 && !isColumnRow(row)) {
+        row.blocks = lists[0] || [];
+        row.columns = [];
+        return;
+      }
+      row.type = lists.length === 2 ? "two-column" : "columns";
+      row.columns = lists;
+      row.blocks = [];
+    }
+
     function makeRow(type) {
-      if (type === "two-column") {
+      if (type === "columns" || type === "two-column") {
         const text = makeBlock("text");
         text.heading = "";
         text.body = "";
@@ -1675,7 +1911,7 @@
     function getBlock(target) {
       const row = rowsDraft[target.rowIndex];
       if (!row) return null;
-      const list = row.type === "two-column" ? (row.columns[target.columnIndex] || []) : row.blocks;
+      const list = columnLists(row)[target.columnIndex] || [];
       return list[target.blockIndex] || null;
     }
 
@@ -1686,7 +1922,11 @@
     function blockHtml(block, rowIndex, columnIndex, blockIndex) {
       const attrs = (field, placeholder, extra = "") => editableAttrs(field, placeholder, rowIndex, columnIndex, blockIndex, extra);
       const coords = `data-row-index="${rowIndex}" data-column-index="${columnIndex}" data-block-index="${blockIndex}"`;
-      const caption = (field, extra = "") => `<div class="wys-caption" ${attrs(field, "Add a caption", extra)}>${escapeHtml(block.caption)}</div>`;
+      const caption = (field, extra = "") => `<div class="wys-caption" ${attrs(field, "Add a caption", extra)}>${richHtml(block.caption)}</div>`;
+      const urlLine = (field, placeholder) => {
+        const value = field === "href" && block.href === "#" ? "" : block[field];
+        return `<div class="wys-inline-url" ${attrs(field, placeholder)}>${escapeHtml(value)}</div>`;
+      };
       const rowAlign = rowsDraft[rowIndex] && rowsDraft[rowIndex].align ? rowsDraft[rowIndex].align : "center";
       const controls = `
         <div class="block-pill">
@@ -1701,9 +1941,9 @@
       if (block.type === "text") {
         return `
           <div class="wys-block wys-text" ${coords}>${controls}
-            <div class="wys-eyebrow" ${attrs("eyebrow", "Eyebrow")}>${escapeHtml(block.eyebrow)}</div>
-            <h2 class="wys-block-heading" ${attrs("heading", "Heading")}>${escapeHtml(block.heading)}</h2>
-            <div class="wys-block-body" ${attrs("body", "Write your copy…")}>${escapeHtml(block.body).replaceAll("\n", "<br>")}</div>
+            <div class="wys-eyebrow" ${attrs("eyebrow", "Eyebrow")}>${richHtml(block.eyebrow)}</div>
+            <h2 class="wys-block-heading" ${attrs("heading", "Heading")}>${richHtml(block.heading)}</h2>
+            <div class="wys-block-body" ${attrs("body", "Write your copy…")}>${richHtml(block.body)}</div>
           </div>`;
       }
 
@@ -1711,14 +1951,14 @@
         const url = safeUrl(block.url);
         const media = url !== "#"
           ? `<img src="${escapeHtml(url)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="wys-media-placeholder" style="display:none">Image could not be loaded</div>`
-          : `<div class="wys-media-placeholder">${ICONS.image}<span>Choose an image in the block settings</span></div>`;
+          : `<div class="wys-media-placeholder">${ICONS.image}<span>Use the edit pill to add from existing or upload</span></div>`;
         return `<figure class="wys-block wys-image" ${coords}>${controls}<div class="wys-media-frame">${media}</div>${caption("caption")}</figure>`;
       }
 
       if (block.type === "video") {
         const url = safeUrl(block.url);
         const embed = youtubeEmbed(url);
-        let media = `<div class="wys-media-placeholder">${ICONS.image}<span>Add a video URL in the block settings</span></div>`;
+        let media = `<div class="wys-media-placeholder">${ICONS.image}<span>Use the edit pill to add from existing or upload</span></div>`;
         if (embed) media = `<iframe src="${escapeHtml(embed)}" title="Video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
         else if (url !== "#") media = `<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`;
         return `<figure class="wys-block wys-video" ${coords}>${controls}<div class="wys-media-frame">${media}</div>${caption("caption")}</figure>`;
@@ -1731,9 +1971,9 @@
               const media = url !== "#"
                 ? `<img src="${escapeHtml(url)}" alt="" loading="lazy" />`
                 : `<div class="wys-media-placeholder">${ICONS.image}</div>`;
-              return `<figure class="wys-photo-item" ${coords}><div class="wys-media-frame">${media}</div><figcaption class="wys-caption" ${attrs("item-caption", "Add a caption", `data-item-index="${itemIndex}"`)}>${escapeHtml(item.caption)}</figcaption></figure>`;
+              return `<figure class="wys-photo-item" ${coords}><div class="wys-media-frame">${media}</div><figcaption class="wys-caption" ${attrs("item-caption", "Add a caption", `data-item-index="${itemIndex}"`)}>${richHtml(item.caption)}</figcaption></figure>`;
             }).join("")
-          : `<div class="wys-media-placeholder">${ICONS.image}<span>Add images in the block settings</span></div>`;
+          : `<div class="wys-media-placeholder">${ICONS.image}<span>Use the edit pill to add from existing or upload</span></div>`;
         const gridClass = block.items.length === 1 ? "one" : block.items.length === 2 ? "two" : "";
         return `<div class="wys-block wys-photo-grid-wrap" ${coords}>${controls}<div class="wys-photo-grid ${gridClass}">${items}</div></div>`;
       }
@@ -1743,44 +1983,54 @@
         const embed = youtubeEmbed(url);
         const media = embed
           ? `<iframe src="${escapeHtml(embed)}" title="Embedded media" loading="lazy" allowfullscreen></iframe>`
-          : `<div class="wys-media-placeholder">${ICONS.columns}<span>Add an embed URL in the block settings</span></div>`;
+          : `<div class="wys-media-placeholder">${ICONS.columns}<span>Use the edit pill to add an embed URL</span></div>`;
         return `<figure class="wys-block wys-embed" ${coords}>${controls}<div class="wys-media-frame">${media}</div>${caption("caption")}</figure>`;
       }
 
       const href = safeUrl(block.href);
-      return `<div class="wys-block wys-button-wrap" ${coords}>${controls}<a class="wys-button" data-editor-link href="${href}" ${attrs("label", "Button label")}>${escapeHtml(block.label)}</a></div>`;
+      return `<div class="wys-block wys-button-wrap" ${coords}>${controls}<a class="wys-button" data-editor-link href="${href}" ${attrs("label", "Button label")}>${richHtml(block.label)}</a>${urlLine("href", "Paste button link")}</div>`;
     }
 
     function insertZoneHtml(index) {
-      return `<div class="insert-zone" data-insert-zone="${index}"><button type="button" class="insert-btn" data-insert-index="${index}" aria-label="Insert block">+</button></div>`;
+      return `<div class="insert-zone" data-insert-zone="${index}"><button type="button" class="insert-btn" data-insert-index="${index}" aria-label="Insert block">${ICONS.plus}</button></div>`;
     }
 
     function rowHtml(row, index) {
-      const columns = row.type === "two-column"
-        ? [row.columns[0] || [], row.columns[1] || []]
-        : [row.blocks || []];
-      const inner = columns.map((blocks, columnIndex) => {
+      const lists = columnLists(row);
+      const isColumns = isColumnRow(row);
+      const inner = lists.map((blocks, columnIndex) => {
         const content = blocks.length
           ? blocks.map((block, blockIndex) => blockHtml(block, index, columnIndex, blockIndex)).join("")
-          : `<div class="wys-media-placeholder">Empty column — click the blue pill to add content</div>`;
-        return `<div class="wys-column">${content}</div>`;
+          : `<div class="wys-media-placeholder">Empty column — add a row below</div>`;
+        const addRow = isColumns
+          ? `<div class="insert-zone" data-column-add-row="${index}" data-column-index="${columnIndex}"><button type="button" class="insert-btn" data-column-add-row="${index}" data-column-index="${columnIndex}" title="Add a row to this column" aria-label="Add a row to this column">${ICONS.plus}</button></div>`
+          : "";
+        return `<div class="wys-column">${content}${addRow}</div>`;
       }).join("");
       const two = row.type === "two-column";
+      const innerClass = two ? "two" : isColumns ? "columns" : "";
       const alignOptions = [
         ["top", ICONS.alignTop, "Align top"],
         ["center", ICONS.alignCenter, "Align centre"],
         ["bottom", ICONS.alignBottom, "Align bottom"]
       ].map(([value, icon, label]) => `<button type="button" data-align="${value}" class="${row.align === value ? "active" : ""}" title="${label}" aria-label="${label}">${icon}</button>`).join("");
+      const sideAdd = isColumns ? `
+        <button type="button" class="column-add left" data-column-add="left" data-row-index="${index}" title="Add column on the left" aria-label="Add column on the left">${ICONS.plus}</button>
+        <button type="button" class="column-add right" data-column-add="right" data-row-index="${index}" title="Add column on the right" aria-label="Add column on the right">${ICONS.plus}</button>` : `
+        <button type="button" class="column-add left" data-column-add="left" data-row-index="${index}" title="Convert to two columns" aria-label="Add column on the left">${ICONS.plus}</button>
+        <button type="button" class="column-add right" data-column-add="right" data-row-index="${index}" title="Convert to two columns" aria-label="Add column on the right">${ICONS.plus}</button>`;
 
       return `
         ${insertZoneHtml(index)}
-        <section class="wys-row ${two ? "two-column" : ""}" data-row-index="${index}" style="align-items:${row.align};--split:${row.split}%">
+        <section class="wys-row ${two ? "two-column" : ""} ${isColumns && !two ? "columns" : ""}" data-row-index="${index}" draggable="true" style="align-items:${row.align};--split:${row.split}%;--columns:${lists.length}">
+          ${sideAdd}
+          <div class="row-drag-handle" draggable="true" data-row-drag="${index}" role="button" tabindex="0" title="Drag to reorder" aria-label="Drag to reorder">${ICONS.grip}</div>
           <div class="block-pill">
             <button type="button" data-row-control="edit" title="Edit block" aria-label="Edit block">${ICONS.edit}</button>
             <button type="button" data-row-control="delete" title="Delete row" aria-label="Delete row">${ICONS.remove}</button>
           </div>
           <div class="align-toolbar">${alignOptions}</div>
-          <div class="wys-row-inner ${two ? "two" : ""}">${inner}</div>
+          <div class="wys-row-inner ${innerClass}">${inner}</div>
           ${two ? `<button type="button" class="column-resizer" data-row-control="resize" title="Drag to resize columns" aria-label="Resize columns">${ICONS.columns}</button>` : ""}
         </section>`;
     }
@@ -1790,46 +2040,82 @@
       if (!paragraphs.length) paragraphs.push("");
       return paragraphs.map((paragraph, offset) => {
         const index = offset + 1;
-        return `<p class="wys-paragraph" contenteditable="true" spellcheck="false" data-inline="paragraph" data-index="${index}" data-placeholder="Write another paragraph…">${escapeHtml(paragraph)}</p>`;
+        return `<div class="wys-paragraph" contenteditable="true" spellcheck="false" data-inline="paragraph" data-index="${index}" data-placeholder="Write another paragraph…">${richHtml(paragraph)}</div>`;
       }).join("");
     }
 
     function renderWysCanvas() {
       if (!editorProject) return;
+      hideFormatToolbar();
       const description = Array.isArray(editorProject.description) ? editorProject.description : [];
       el("wysTitle").textContent = editorProject.title || "";
       el("wysCategory").textContent = editorProject.category || "";
-      el("wysMetaCategory").textContent = editorProject.category || "—";
-      el("wysLead").textContent = description[0] || "";
+      el("wysLead").innerHTML = richHtml(description[0] || "");
       el("wysDescription").innerHTML = descriptionHtml();
       updateHeroMedia();
-      const video = safeUrl(editorProject.videoUrl);
-      const link = el("wysVideoLink");
-      link.classList.toggle("hidden", video === "#");
-      if (video !== "#") link.href = video;
+      const videoText = editorProject.videoUrl && editorProject.videoUrl !== "#" ? editorProject.videoUrl : "";
+      el("wysVideoUrl").textContent = videoText;
+      el("wysHeroUrl").textContent = videoText;
       el("wysBlocks").innerHTML = rowsDraft.map(rowHtml).join("") + insertZoneHtml(rowsDraft.length);
       const title = editorProject.title || "Untitled project";
       el("editorTitle").textContent = title;
       el("editorPageTitle").textContent = isNewProject ? "New project" : "Edit project";
     }
 
+    function rerenderBlocks() {
+      hideFormatToolbar();
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      el("wysBlocks").innerHTML = rowsDraft.map(rowHtml).join("") + insertZoneHtml(rowsDraft.length);
+      window.scrollTo(0, scrollY);
+    }
+
     function insertRow(index, type) {
-      const row = makeRow(type);
-      rowsDraft.splice(index, 0, row);
+      rowsDraft.splice(index, 0, makeRow(type));
       closeBlockPopover();
-      renderWysCanvas();
+      rerenderBlocks();
       syncEditorProject();
-      setTimeout(() => {
-        const section = el("wysBlocks").querySelector(`.wys-row[data-row-index="${index}"]`);
-        if (section) section.scrollIntoView({ behavior: "smooth", block: "center" });
-        focusFirstEditable(index);
-      }, 40);
+      setTimeout(() => focusFirstEditable(index), 0);
+    }
+
+    function addColumn(index, side) {
+      const row = rowsDraft[index];
+      if (!row) return;
+      const lists = columnLists(row).map((list) => [...(list || [])]);
+      if (lists.length >= MAX_COLUMNS) {
+        showToast(`A section can have up to ${MAX_COLUMNS} columns.`, true);
+        return;
+      }
+      if (side === "left") lists.unshift([]);
+      else lists.push([]);
+      setColumnLists(row, lists);
+      closeBlockPopover();
+      rerenderBlocks();
+      syncEditorProject();
+    }
+
+    function insertBlockIntoColumn(rowIndex, columnIndex, type) {
+      const row = rowsDraft[rowIndex];
+      if (!row) return;
+      const lists = columnLists(row).map((list) => [...(list || [])]);
+      while (lists.length <= columnIndex) lists.push([]);
+      lists[columnIndex].push(makeBlock(type));
+      setColumnLists(row, lists);
+      closeBlockPopover();
+      rerenderBlocks();
+      syncEditorProject();
+      setTimeout(() => focusBlock(rowIndex, columnIndex, lists[columnIndex].length - 1), 0);
     }
 
     function focusFirstEditable(index) {
       const section = el("wysBlocks").querySelector(`.wys-row[data-row-index="${index}"]`);
       const editable = section && section.querySelector('[contenteditable="true"]');
-      if (editable) editable.focus();
+      if (editable) editable.focus({ preventScroll: true });
+    }
+
+    function focusBlock(rowIndex, columnIndex, blockIndex) {
+      const block = el("wysBlocks").querySelector(`.wys-block[data-row-index="${rowIndex}"][data-column-index="${columnIndex}"][data-block-index="${blockIndex}"]`);
+      const editable = block && block.querySelector('[contenteditable="true"]');
+      if (editable) editable.focus({ preventScroll: true });
     }
 
     function deleteRow(index) {
@@ -1842,7 +2128,7 @@
     function deleteBlock(target) {
       const row = rowsDraft[target.rowIndex];
       if (!row) return;
-      const list = row.type === "two-column" ? row.columns[target.columnIndex] : row.blocks;
+      const list = columnLists(row)[target.columnIndex];
       if (!list) return;
       list.splice(target.blockIndex, 1);
       closeBlockInspector();
@@ -1894,11 +2180,14 @@
         } else if (inline === "category") {
           editorProject.category = value;
           el("formCategory").value = value;
-          el("wysMetaCategory").textContent = value || "—";
+        } else if (inline === "video-url") {
+          editorProject.videoUrl = value || "#";
+          el("formVideoUrl").value = value;
+          updateVideoFields();
         } else {
           const index = Number(target.getAttribute("data-index"));
           if (!Array.isArray(editorProject.description)) editorProject.description = [];
-          editorProject.description[index] = value;
+          editorProject.description[index] = isRichTarget(target) ? sanitizeRich(target.innerHTML) : value;
         }
         syncEditorProject();
         return;
@@ -1909,10 +2198,11 @@
       const coords = getBlockTarget(target);
       const block = coords && getBlock(coords);
       if (!block) return;
-      const value = cleanInline(target.innerText, !["body"].includes(field));
-      if (field === "item-caption") {
+      const singleLine = !["body"].includes(field);
+      const value = isRichTarget(target) ? sanitizeRich(target.innerHTML, singleLine) : cleanInline(target.innerText, singleLine);
+      if (field === "item-caption" || field === "item-url") {
         const item = block.items[Number(target.getAttribute("data-item-index"))];
-        if (item) item.caption = value;
+        if (item) item[field === "item-url" ? "url" : "caption"] = value;
       } else {
         block[field] = value;
       }
@@ -2131,10 +2421,128 @@
       panel.style.top = `${top}px`;
     }
 
-    function openBlockPopover(button, index) {
+    function hideFormatToolbar() {
+      el("formatToolbar").classList.add("hidden");
+      activeFormatTarget = null;
+      savedFormatRange = null;
+    }
+
+    function positionFormatToolbar() {
+      if (!activeFormatTarget) return;
+      const panel = el("formatToolbar");
+      let rect = null;
+      try {
+        const selection = window.getSelection();
+        if (selection && selection.rangeCount) rect = selection.getRangeAt(0).getBoundingClientRect();
+      } catch (err) { /* selection may be unavailable */ }
+      if (!rect || (!rect.width && !rect.height)) rect = activeFormatTarget.getBoundingClientRect();
+      const width = panel.offsetWidth || 420;
+      const height = panel.offsetHeight || 44;
+      const left = Math.min(Math.max(12, rect.left), Math.max(12, window.innerWidth - width - 12));
+      let top = rect.top - height - 10;
+      if (top < 12) top = rect.bottom + 10;
+      if (top + height > window.innerHeight - 12) top = Math.max(12, window.innerHeight - height - 12);
+      panel.style.left = `${left}px`;
+      panel.style.top = `${top}px`;
+    }
+
+    function showFormatToolbar(target) {
+      activeFormatTarget = target;
+      el("formatToolbar").classList.remove("hidden");
+      updateFormatStates();
+      positionFormatToolbar();
+    }
+
+    function rememberFormatRange() {
+      if (!activeFormatTarget) return;
+      const selection = window.getSelection();
+      if (!selection || !selection.rangeCount) return;
+      const range = selection.getRangeAt(0);
+      try {
+        if (activeFormatTarget.contains(range.commonAncestorContainer)) savedFormatRange = range.cloneRange();
+      } catch (err) { /* detached node */ }
+    }
+
+    function restoreFormatRange() {
+      if (!activeFormatTarget || !document.contains(activeFormatTarget)) {
+        hideFormatToolbar();
+        return false;
+      }
+      activeFormatTarget.focus({ preventScroll: true });
+      if (savedFormatRange) {
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(savedFormatRange);
+      }
+      return true;
+    }
+
+    function updateFormatStates() {
+      el("formatToolbar").querySelectorAll("[data-format]").forEach((button) => {
+        const command = button.getAttribute("data-format");
+        let state = false;
+        if (["bold", "italic", "underline", "strikeThrough", "insertUnorderedList", "insertOrderedList"].includes(command)) {
+          try { state = document.queryCommandState(command); } catch (err) { /* unsupported command */ }
+        }
+        button.classList.toggle("active", state);
+      });
+    }
+
+    function afterFormatApplied() {
+      rememberFormatRange();
+      updateFormatStates();
+      if (activeFormatTarget) applyInlineEdit(activeFormatTarget);
+    }
+
+    function applyFormatCommand(command) {
+      if (!restoreFormatRange()) return;
+      if (command === "link") {
+        const url = window.prompt("Link URL", "https://");
+        if (!url) return;
+        const safe = safeLinkHref(url);
+        if (!safe) {
+          showToast("Enter a valid http, https, or mailto link.", true);
+          return;
+        }
+        document.execCommand("createLink", false, safe);
+      } else {
+        try { document.execCommand("styleWithCSS", false, false); } catch (err) { /* unsupported */ }
+        document.execCommand(command, false, null);
+      }
+      afterFormatApplied();
+    }
+
+    function applyFormatStyle(property, value) {
+      if (!restoreFormatRange()) return;
+      const selection = window.getSelection();
+      if (!selection || !selection.rangeCount || selection.isCollapsed) {
+        showToast("Select text first, then choose a style.", true);
+        return;
+      }
+      const range = selection.getRangeAt(0);
+      const host = document.createElement("div");
+      host.appendChild(range.cloneContents());
+      const inner = sanitizeRich(host.innerHTML).replaceAll("\n", "<br>");
+      const styleValue = escapeAttr(property === "font-size" ? `${Number(value)}px` : value);
+      const token = `fmt-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      document.execCommand("insertHTML", false, `<span data-format-token="${token}" style="${property}:${styleValue}">${inner}</span>`);
+      afterFormatApplied();
+      const inserted = activeFormatTarget.querySelector(`[data-format-token="${token}"]`);
+      if (inserted) {
+        const nextRange = document.createRange();
+        nextRange.selectNodeContents(inserted);
+        selection.removeAllRanges();
+        selection.addRange(nextRange);
+        rememberFormatRange();
+      }
+    }
+
+    function openBlockPopover(button, index, columnIndex = null) {
       popoverRowIndex = index;
+      popoverColumnIndex = columnIndex;
       el("wysBlocks").querySelectorAll(".insert-zone.open").forEach((zone) => zone.classList.remove("open"));
-      button.closest(".insert-zone").classList.add("open");
+      const zone = button.closest(".insert-zone");
+      if (zone) zone.classList.add("open");
       el("blockPopover").classList.remove("hidden");
       positionFloating(el("blockPopover"), button);
     }
@@ -2142,15 +2550,61 @@
     function closeBlockPopover() {
       el("blockPopover").classList.add("hidden");
       popoverRowIndex = null;
+      popoverColumnIndex = null;
       el("wysBlocks").querySelectorAll(".insert-zone.open").forEach((zone) => zone.classList.remove("open"));
     }
 
     function inspectorField(label, field, value, options = {}) {
       const type = options.type || "text";
+      const shown = plainText(value);
       const control = type === "textarea"
-        ? `<textarea class="form-input" rows="4" data-inspector-field="${field}">${escapeHtml(value)}</textarea>`
-        : `<input class="form-input" type="${type}" data-inspector-field="${field}" value="${escapeHtml(value)}" />`;
+        ? `<textarea class="form-input" rows="4" data-inspector-field="${field}">${escapeHtml(shown)}</textarea>`
+        : `<input class="form-input" type="${type}" data-inspector-field="${field}" value="${escapeHtml(shown)}" />`;
       return `<div><label class="form-label">${label}</label>${control}</div>`;
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error || new Error("Could not read file"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function existingMediaUrls() {
+      const found = [];
+      const add = (url, label) => {
+        const safe = safeUrl(url);
+        if (safe === "#" || found.some((item) => item.url === safe)) return;
+        found.push({ url: safe, label: label || "Media" });
+      };
+      if (editorProject) add(editorProject.thumbnail, "Thumbnail");
+      mediaDraft.forEach((item, index) => add(item.url, plainText(item.caption) || `Gallery ${index + 1}`));
+      rowsDraft.forEach((row, rowIndex) => {
+        columnLists(row).forEach((list) => (list || []).forEach((block) => {
+          add(block.url, plainText(block.caption) || plainText(block.heading) || `${block.type} ${rowIndex + 1}`);
+          (block.items || []).forEach((item) => add(item.url, plainText(item.caption) || "Grid image"));
+        }));
+      });
+      return found;
+    }
+
+    function mediaButtonsHtml() {
+      const existing = existingMediaUrls();
+      const picker = existing.length
+        ? `<div id="inspectorExisting" class="inspector-existing hidden">${existing.map((item) => `
+            <button type="button" data-inspector-existing="${escapeHtml(item.url)}" title="${escapeHtml(item.label)}">
+              <img src="${escapeHtml(safeUrl(item.url))}" alt="${escapeHtml(item.label)}" />
+            </button>`).join("")}</div>`
+        : `<div id="inspectorExisting" class="inspector-hint hidden">No existing media yet.</div>`;
+      return `
+        <div class="inspector-media-actions">
+          <button type="button" class="inspector-media-action secondary" data-inspector-action="choose-existing">Add from existing</button>
+          <button type="button" class="inspector-media-action" data-inspector-action="upload-new">Upload new</button>
+        </div>
+        ${picker}
+        <p class="inspector-hint">Use the edit pill on the canvas to change media and rich text.</p>`;
     }
 
     function renderBlockInspector() {
@@ -2164,10 +2618,8 @@
         "photo-grid": "Photo grid", embed: "Embed", button: "Button"
       };
       el("blockInspectorTitle").textContent = `${names[block.type] || "Block"} settings`;
-      const gallery = galleryImageUrls();
-      const galleryPicker = gallery.length
-        ? `<div><label class="form-label">From gallery</label><div class="inspector-gallery">${gallery.map((url) => `<button type="button" data-inspector-gallery="${escapeHtml(url)}" title="Use this image"><img src="${escapeHtml(safeUrl(url))}" alt="" /></button>`).join("")}</div></div>`
-        : "";
+      const mediaTypes = ["image", "video", "photo-grid", "embed"];
+      const mediaButtons = mediaTypes.includes(block.type) ? mediaButtonsHtml() : "";
 
       let fields = "";
       if (block.type === "text") {
@@ -2177,21 +2629,24 @@
           inspectorField("Body", "body", block.body, { type: "textarea" })
         ].join("");
       } else if (block.type === "photo-grid") {
-        fields = block.items.map((item, index) => `
+        fields = mediaButtons + block.items.map((item, index) => `
           <div class="border-t border-[#1f2937] pt-2">
             <label class="form-label">Image ${index + 1}</label>
             <input class="form-input" type="text" data-inspector-field="item-url" data-item-index="${index}" value="${escapeHtml(item.url)}" placeholder="Image URL" />
-            <input class="form-input mt-2" type="text" data-inspector-field="item-caption" data-item-index="${index}" value="${escapeHtml(item.caption)}" placeholder="Caption" />
+            <input class="form-input mt-2" type="text" data-inspector-field="item-caption" data-item-index="${index}" value="${escapeHtml(plainText(item.caption))}" placeholder="Caption" />
             <button type="button" class="inspector-delete mt-2" data-inspector-action="remove-item" data-item-index="${index}">Remove image</button>
           </div>`).join("") + `
-          <button type="button" class="popover-footer" data-inspector-action="add-item" style="border-top:0;margin-top:0">+ Add image</button>` + galleryPicker;
+          <button type="button" class="popover-footer inline-flex items-center justify-center" data-inspector-action="add-item" style="border-top:0;margin-top:0">${ICONS.plus}Add image</button>`;
       } else if (block.type === "button") {
         fields = [
           inspectorField("Label", "label", block.label),
           inspectorField("Link", "href", block.href)
         ].join("");
       } else {
-        fields = [inspectorField("URL", "url", block.url), inspectorField("Caption", "caption", block.caption)].join("") + galleryPicker;
+        fields = mediaButtons + [
+          inspectorField("URL", "url", block.url),
+          inspectorField("Caption", "caption", block.caption)
+        ].join("");
       }
       el("blockInspectorFields").innerHTML = fields;
     }
@@ -2216,19 +2671,19 @@
       const target = inspectorTarget;
       const row = rowsDraft[target.rowIndex];
       if (!row) return;
-      const list = row.type === "two-column" ? row.columns[target.columnIndex] : row.blocks;
+      const list = columnLists(row)[target.columnIndex];
       if (list) list.splice(target.blockIndex, 1);
       closeBlockInspector();
       renderWysCanvas();
       syncEditorProject();
     }
 
-    function updateVideoLink() {
+    function updateVideoFields() {
       if (!editorProject) return;
-      const url = safeUrl(editorProject.videoUrl);
-      const link = el("wysVideoLink");
-      link.classList.toggle("hidden", url === "#");
-      if (url !== "#") link.href = url;
+      const text = editorProject.videoUrl && editorProject.videoUrl !== "#" ? editorProject.videoUrl : "";
+      el("wysHeroUrl").textContent = text;
+      el("wysVideoUrl").textContent = text;
+      updateHeroMedia();
     }
 
     el("addMediaBtn").addEventListener("click", addMediaItem);
@@ -2243,7 +2698,6 @@
       if (!editorProject) return;
       editorProject.category = event.target.value.trim();
       el("wysCategory").textContent = event.target.value;
-      el("wysMetaCategory").textContent = event.target.value || "—";
       syncEditorProject();
     });
     el("formArtKey").addEventListener("change", (event) => {
@@ -2261,7 +2715,7 @@
     el("formVideoUrl").addEventListener("input", (event) => {
       if (!editorProject) return;
       editorProject.videoUrl = event.target.value.trim();
-      updateVideoLink();
+      updateVideoFields();
       syncEditorProject();
     });
     el("projectSettingsForm").addEventListener("submit", (event) => event.preventDefault());
@@ -2323,9 +2777,62 @@
       syncEditorProject();
     });
 
+    el("wysCanvas").addEventListener("focusin", (event) => {
+      const editable = event.target.closest("[contenteditable]");
+      if (editable && isRichTarget(editable)) {
+        showFormatToolbar(editable);
+        rememberFormatRange();
+      } else {
+        hideFormatToolbar();
+      }
+    });
+
+    el("wysCanvas").addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (!next || !next.closest || (!next.closest("#formatToolbar") && !next.closest("#wysCanvas [contenteditable]"))) hideFormatToolbar();
+    });
+
+    document.addEventListener("selectionchange", () => {
+      if (!activeFormatTarget || el("formatToolbar").classList.contains("hidden")) return;
+      rememberFormatRange();
+      updateFormatStates();
+      positionFormatToolbar();
+    });
+
+    el("formatToolbar").addEventListener("mousedown", (event) => {
+      if (event.target.closest("button")) event.preventDefault();
+    });
+    el("formatToolbar").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-format]");
+      if (button) applyFormatCommand(button.getAttribute("data-format"));
+    });
+    el("formatToolbar").addEventListener("change", (event) => {
+      const select = event.target.closest("[data-format-style]");
+      if (!select || !select.value) return;
+      applyFormatStyle(select.getAttribute("data-format-style"), select.value);
+      select.selectedIndex = 0;
+    });
+
     el("wysCanvas").addEventListener("input", (event) => {
       if (!event.target.closest("[contenteditable]")) return;
       applyInlineEdit(event.target);
+      if (isRichTarget(event.target)) {
+        rememberFormatRange();
+        updateFormatStates();
+      }
+    });
+
+    el("wysCanvas").addEventListener("paste", (event) => {
+      const editable = event.target.closest("[contenteditable]");
+      if (!editable || !isRichTarget(editable)) return;
+      event.preventDefault();
+      const clipboard = event.clipboardData;
+      const html = clipboard ? clipboard.getData("text/html") : "";
+      const text = clipboard ? clipboard.getData("text/plain") : "";
+      if (html) document.execCommand("insertHTML", false, richHtml(html));
+      else document.execCommand("insertText", false, text);
+      applyInlineEdit(editable);
+      rememberFormatRange();
     });
 
     el("wysCanvas").addEventListener("keydown", (event) => {
@@ -2343,6 +2850,20 @@
         openBlockPopover(insert, Number(insert.getAttribute("data-insert-index")));
         return;
       }
+      const columnAdd = event.target.closest("[data-column-add]");
+      if (columnAdd) {
+        addColumn(Number(columnAdd.getAttribute("data-row-index")), columnAdd.getAttribute("data-column-add"));
+        return;
+      }
+      const columnRowAdd = event.target.closest("[data-column-add-row]");
+      if (columnRowAdd) {
+        openBlockPopover(
+          columnRowAdd,
+          Number(columnRowAdd.getAttribute("data-column-add-row")),
+          Number(columnRowAdd.getAttribute("data-column-index"))
+        );
+        return;
+      }
       const blockControl = event.target.closest("[data-block-control]");
       if (blockControl) {
         const target = getBlockTarget(blockControl);
@@ -2358,7 +2879,7 @@
         if (action === "delete") deleteRow(index);
         else if (action === "edit") {
           const row = rowsDraft[index];
-          if (row && (row.blocks.length || row.type === "two-column")) {
+          if (row && (row.blocks.length || isColumnRow(row))) {
             openBlockInspector(control, { rowIndex: index, columnIndex: 0, blockIndex: 0 });
           }
         }
@@ -2413,6 +2934,22 @@
     el("wysCanvas").addEventListener("pointerup", endColumnDrag);
     el("wysCanvas").addEventListener("pointercancel", endColumnDrag);
 
+    const clearColumnEdgeHints = () => {
+      el("wysBlocks").querySelectorAll(".wys-row.near-left, .wys-row.near-right").forEach((row) => {
+        row.classList.remove("near-left", "near-right");
+      });
+    };
+    el("wysCanvas").addEventListener("pointermove", (event) => {
+      const activeRow = event.target && event.target.closest ? event.target.closest(".wys-row") : null;
+      clearColumnEdgeHints();
+      if (!activeRow || !Number.isFinite(event.clientX)) return;
+      const rect = activeRow.getBoundingClientRect();
+      const threshold = 30;
+      if (Math.abs(event.clientX - rect.left) <= threshold) activeRow.classList.add("near-left");
+      if (Math.abs(event.clientX - rect.right) <= threshold) activeRow.classList.add("near-right");
+    });
+    el("wysCanvas").addEventListener("pointerleave", clearColumnEdgeHints);
+
     el("wysCanvas").addEventListener("dragstart", (event) => {
       if (event.target.closest("[contenteditable], button, input, textarea, select")) {
         event.preventDefault();
@@ -2450,10 +2987,12 @@
     el("blockPopover").addEventListener("click", (event) => {
       const type = event.target.closest("[data-block-type]");
       if (type && popoverRowIndex !== null) {
-        insertRow(popoverRowIndex, type.getAttribute("data-block-type"));
+        const blockType = type.getAttribute("data-block-type");
+        if (popoverColumnIndex !== null) insertBlockIntoColumn(popoverRowIndex, popoverColumnIndex, blockType);
+        else insertRow(popoverRowIndex, blockType);
         return;
       }
-      if (event.target.closest("[data-two-column]") && popoverRowIndex !== null) {
+      if (event.target.closest("[data-two-column]") && popoverRowIndex !== null && popoverColumnIndex === null) {
         insertRow(popoverRowIndex, "two-column");
       }
     });
@@ -2475,20 +3014,36 @@
     });
 
     el("blockInspector").addEventListener("click", (event) => {
-      const gallery = event.target.closest("[data-inspector-gallery]");
-      if (gallery && inspectorTarget) {
+      const existing = event.target.closest("[data-inspector-existing]");
+      if (existing && inspectorTarget) {
         const block = getBlock(inspectorTarget);
-        if (block) block.url = gallery.getAttribute("data-inspector-gallery");
-        syncEditorProject();
-        renderWysCanvas();
-        renderBlockInspector();
+        const url = existing.getAttribute("data-inspector-existing");
+        if (block) {
+          if (block.type === "photo-grid") block.items.push({ url, caption: "" });
+          else block.url = url;
+          syncEditorProject();
+          renderWysCanvas();
+          renderBlockInspector();
+          showToast("Media added from existing project media.");
+        }
         return;
       }
       const action = event.target.closest("[data-inspector-action]");
       if (!action || !inspectorTarget) return;
+      const name = action.getAttribute("data-inspector-action");
       const block = getBlock(inspectorTarget);
       if (!block) return;
-      if (action.getAttribute("data-inspector-action") === "add-item") {
+      if (name === "choose-existing") {
+        const panel = el("inspectorExisting");
+        if (panel) panel.classList.toggle("hidden");
+        return;
+      }
+      if (name === "upload-new") {
+        uploadTarget = { ...inspectorTarget };
+        el("mediaUploadInput").click();
+        return;
+      }
+      if (name === "add-item") {
         block.items.push({ url: "", caption: "" });
       } else {
         block.items.splice(Number(action.getAttribute("data-item-index")), 1);
@@ -2497,15 +3052,50 @@
       renderWysCanvas();
       renderBlockInspector();
     });
+
+    el("mediaUploadInput").addEventListener("change", async (event) => {
+      const files = Array.from(event.target.files || []);
+      if (!files.length || !uploadTarget) return;
+      const block = getBlock(uploadTarget);
+      if (!block) return;
+      let added = 0;
+      for (const file of files) {
+        if (!/^image\//i.test(file.type) && !/^video\//i.test(file.type)) continue;
+        try {
+          const url = await readFileAsDataUrl(file);
+          const label = file.name.replace(/\.[^.]+$/, "");
+          if (block.type === "photo-grid") block.items.push({ url, caption: label });
+          else {
+            block.url = url;
+            block.caption = block.caption || label;
+          }
+          mediaDraft.push({ type: /^video\//i.test(file.type) ? "video" : "image", url, caption: label });
+          added += 1;
+        } catch (err) {
+          showToast(`Could not read ${file.name}`, true);
+        }
+      }
+      syncEditorProject();
+      renderWysCanvas();
+      renderBlockInspector();
+      renderMediaEditor();
+      showToast(added ? `Added ${added} uploaded file(s).` : "No files were added.", !added);
+      event.target.value = "";
+      uploadTarget = null;
+    });
+
     el("blockInspectorClose").addEventListener("click", closeBlockInspector);
     el("blockInspectorDelete").addEventListener("click", deleteInspectorBlock);
 
     document.addEventListener("pointerdown", (event) => {
-      if (!el("blockPopover").classList.contains("hidden") && !el("blockPopover").contains(event.target) && !event.target.closest("[data-insert-index]")) {
+      if (!el("blockPopover").classList.contains("hidden") && !el("blockPopover").contains(event.target) && !event.target.closest("[data-insert-index], [data-column-add-row], [data-column-add], #formatToolbar")) {
         closeBlockPopover();
       }
-      if (!el("blockInspector").classList.contains("hidden") && !el("blockInspector").contains(event.target) && !event.target.closest('[data-row-control="edit"], [data-block-control="edit"]')) {
+      if (!el("blockInspector").classList.contains("hidden") && !el("blockInspector").contains(event.target) && !event.target.closest('[data-row-control="edit"], [data-block-control="edit"], #formatToolbar')) {
         closeBlockInspector();
+      }
+      if (activeFormatTarget && !event.target.closest("#formatToolbar") && !event.target.closest("#wysCanvas [contenteditable]")) {
+        hideFormatToolbar();
       }
     });
 

@@ -47,7 +47,7 @@
       background-color: var(--bg-surface);
     }
 
-    .hero-media img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-media img, .hero-media iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
 
     .gallery-item {
       overflow: hidden;
@@ -109,8 +109,8 @@
     .row-eyebrow { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
     .row-heading { font-family: var(--font-heading); font-size: 1.75rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; margin-top: 0.75rem; }
     .row-body { margin-top: 1rem; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.85; }
-    .row-body p { white-space: pre-line; }
-    .row-body p + p { margin-top: 1.4rem; }
+    .row-body > div { white-space: pre-line; }
+    .row-body > div + div { margin-top: 1.4rem; }
     .row-media { border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; background-color: var(--bg-surface); }
     .row-media a { display: block; }
     .row-media img,
@@ -143,6 +143,7 @@
     }
     .row-button:hover { background-color: #e8cfa9; transform: translateY(-1px); }
     .row-two-column { grid-template-columns: var(--row-split, 50%) minmax(0, 1fr); align-items: var(--row-align, center); }
+    .row-columns { grid-template-columns: repeat(var(--row-columns, 3), minmax(0, 1fr)); align-items: var(--row-align, center); }
     .row-column { display: grid; gap: 1.5rem; min-width: 0; }
 
     @media (min-width: 640px) {
@@ -154,7 +155,7 @@
     }
 
     @media (max-width: 639px) {
-      .row-two-column { grid-template-columns: minmax(0, 1fr); }
+      .row-two-column, .row-columns { grid-template-columns: minmax(0, 1fr); }
     }
 
     ::-webkit-scrollbar { width: 9px; }
@@ -185,15 +186,9 @@
 
       <div id="heroMedia" class="hero-media mt-10"></div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 mt-14">
-        <div class="lg:col-span-4">
-          <h2 class="font-heading text-xs uppercase tracking-[0.16em] text-[#666666] font-medium">About this project</h2>
-          <div id="projectMeta" class="mt-6 space-y-4 text-sm"></div>
-        </div>
-        <div class="lg:col-span-8 prose-copy">
-          <div id="projectDescription"></div>
-          <a id="videoLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn-primary inline-flex items-center gap-2 mt-9 px-6 py-3 rounded-lg text-sm font-semibold">Watch video ↗</a>
-        </div>
+      <div class="mt-14 max-w-3xl">
+        <h2 class="font-heading text-xs uppercase tracking-[0.16em] text-[#666666] font-medium">About this project</h2>
+        <div id="projectDescription" class="prose-copy mt-6"></div>
       </div>
 
       <section id="rowsSection" class="row-section mt-20 hidden" aria-label="Project layout"></section>
@@ -233,11 +228,80 @@
         .replaceAll("'", "&#039;");
     }
 
+    const RICH_TAGS = new Set(["b", "strong", "i", "em", "u", "s", "strike", "span", "a", "ul", "ol", "li"]);
+
+    function safeLinkHref(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw || /^\s*(javascript|data|vbscript):/i.test(raw)) return "";
+      try {
+        const parsed = new URL(raw, window.location.href);
+        return ["http:", "https:", "mailto:"].includes(parsed.protocol) ? raw : "";
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function safeStyleValue(value) {
+      return String(value ?? "")
+        .split(";")
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => {
+          const split = part.indexOf(":");
+          if (split < 0) return "";
+          const property = part.slice(0, split).trim().toLowerCase();
+          const propertyValue = part.slice(split + 1).trim();
+          if (!["font-family", "font-size", "color", "text-align"].includes(property)) return "";
+          if (/[{}<>]/.test(propertyValue)) return "";
+          return `${property}:${propertyValue}`;
+        })
+        .filter(Boolean)
+        .join(";");
+    }
+
+    function sanitizeRich(value, singleLine = false) {
+      let source = String(value ?? "");
+      source = source.replace(/<(script|style|iframe|object|embed|link|meta|form|input|button|svg)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+      source = source.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(?:div|p)>/gi, "\n").replace(/<(?:div|p)(?:\s[^>]*)?>/gi, "");
+      source = source.replace(/<\/?([a-z][a-z0-9]*)\b([^>]*)>/gi, (whole, rawTag, attrs = "") => {
+        const tag = rawTag.toLowerCase();
+        if (!RICH_TAGS.has(tag)) return "";
+        if (tag === "br") return "";
+        if (whole.startsWith("</")) return `</${tag}>`;
+        let cleanAttrs = "";
+        if (tag === "a") {
+          const match = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attrs);
+          const href = safeLinkHref(match ? (match[1] || match[2] || match[3]) : "");
+          if (href) cleanAttrs += ` href="${escapeHtml(href)}" rel="noopener noreferrer"`;
+        }
+        const styleMatch = /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+        if (styleMatch) {
+          const style = safeStyleValue(styleMatch[1] || styleMatch[2]);
+          if (style) cleanAttrs += ` style="${escapeHtml(style)}"`;
+        }
+        return `<${tag}${cleanAttrs}>`;
+      });
+      if (singleLine) source = source.replace(/\n+/g, " ").replace(/\s{2,}/g, " ").trim();
+      else source = source.replace(/\n{3,}/g, "\n\n").trim();
+      return source;
+    }
+
+    function richHtml(value) {
+      return sanitizeRich(value).replaceAll("\n", "<br>");
+    }
+
+    function plainText(value) {
+      const host = document.createElement("div");
+      host.innerHTML = sanitizeRich(value);
+      return host.textContent || "";
+    }
+
     function safeUrl(value) {
       const url = String(value ?? "").trim();
       if (!url || url === "#") return "#";
       try {
         const parsed = new URL(url, window.location.href);
+        if (parsed.protocol === "data:" && /^data:(image|video)\//i.test(url)) return url;
         return ["http:", "https:", "blob:"].includes(parsed.protocol) ? url : "#";
       } catch (err) {
         return "#";
@@ -253,7 +317,7 @@
           return {
             type: ["image", "video", "youtube"].includes(item.type) ? item.type : "image",
             url: String(item.url ?? item.src ?? item.path ?? "").trim(),
-            caption: String(item.caption ?? "").trim()
+            caption: sanitizeRich(String(item.caption ?? ""), true)
           };
         })
         .filter((item) => {
@@ -284,7 +348,9 @@
       }
     }
 
-    const ROW_TYPES = ["text", "image", "video", "photo-grid", "embed", "button", "two-column"];
+    const MAX_COLUMNS = 4;
+    const COLUMN_ROW_TYPES = ["two-column", "columns"];
+    const ROW_TYPES = ["text", "image", "video", "photo-grid", "embed", "button", "two-column", "columns"];
     const BLOCK_TYPES = ["text", "image", "video", "photo-grid", "embed", "button"];
     const LEGACY_ROW_TYPES = ["text", "image", "text-image", "image-text", "three-images", "two-images"];
 
@@ -294,8 +360,8 @@
 
     function rowParagraphs(value) {
       const parts = Array.isArray(value)
-        ? value.map((part) => String(part ?? "").trim()).filter(Boolean)
-        : String(value ?? "").split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+        ? value.map((part) => sanitizeRich(String(part ?? ""))).filter(Boolean)
+        : String(value ?? "").split(/\n\s*\n/).map((part) => sanitizeRich(part)).filter(Boolean);
       return parts.slice(0, 50).join("\n\n");
     }
 
@@ -310,18 +376,18 @@
             if (!item || typeof item !== "object" || Array.isArray(item)) return null;
             const url = String(item.url ?? item.src ?? item.path ?? "").trim();
             if (!url) return null;
-            return { url, caption: String(item.caption ?? "").trim() };
+            return { url, caption: sanitizeRich(String(item.caption ?? ""), true) };
           }).filter(Boolean)
         : [];
       return {
         id: rowId(source.id, "block"),
         type,
-        eyebrow: String(source.eyebrow ?? "").trim(),
-        heading: String(source.heading ?? "").trim(),
+        eyebrow: sanitizeRich(String(source.eyebrow ?? ""), true),
+        heading: sanitizeRich(String(source.heading ?? ""), true),
         body: rowParagraphs(source.body),
         url: String(source.url ?? source.src ?? source.path ?? "").trim(),
-        caption: String(source.caption ?? "").trim(),
-        label: String(source.label ?? "").trim(),
+        caption: sanitizeRich(String(source.caption ?? ""), true),
+        label: sanitizeRich(String(source.label ?? ""), true),
         href: String(source.href ?? "").trim(),
         items
       };
@@ -395,34 +461,39 @@
         }
 
         const type = ROW_TYPES.includes(item.type) ? item.type : "text";
+        const isColumnType = COLUMN_ROW_TYPES.includes(type);
         const blocks = Array.isArray(item.blocks)
           ? item.blocks.slice(0, 100).map((entry) => rowBlock(entry, type))
           : [];
-        const columns = (Array.isArray(item.columns) ? item.columns.slice(0, 2) : []).map((column) =>
+        const columns = (Array.isArray(item.columns) ? item.columns.slice(0, MAX_COLUMNS) : []).map((column) =>
           Array.isArray(column) ? column.slice(0, 100).map((entry) => rowBlock(entry)) : []
         );
         while (columns.length < 2) columns.push([]);
-        if (type === "two-column" && !columns.some((column) => column.length) && blocks.length) {
-          const midpoint = Math.ceil(blocks.length / 2);
-          columns[0] = blocks.slice(0, midpoint);
-          columns[1] = blocks.slice(midpoint);
+        if (isColumnType && !columns.some((column) => column.length) && blocks.length) {
+          const perColumn = Math.ceil(blocks.length / columns.length);
+          for (let index = 0; index < columns.length; index += 1) {
+            columns[index] = blocks.slice(index * perColumn, (index + 1) * perColumn);
+          }
         }
+        const columnType = isColumnType
+          ? (columns.length === 2 && type === "two-column" ? "two-column" : "columns")
+          : type;
         return {
           id,
-          type,
+          type: columnType,
           align,
           split,
-          blocks: type === "two-column" ? [] : blocks,
-          columns: type === "two-column" ? columns : []
+          blocks: isColumnType ? [] : blocks,
+          columns: isColumnType ? columns : []
         };
       }).filter(Boolean);
     }
 
     function rowCopyHtml(block) {
-      const eyebrow = block.eyebrow ? `<p class="row-eyebrow">${escapeHtml(block.eyebrow)}</p>` : "";
-      const heading = block.heading ? `<h3 class="row-heading">${escapeHtml(block.heading)}</h3>` : "";
+      const eyebrow = block.eyebrow ? `<p class="row-eyebrow">${richHtml(block.eyebrow)}</p>` : "";
+      const heading = block.heading ? `<h3 class="row-heading">${richHtml(block.heading)}</h3>` : "";
       const body = block.body
-        ? `<div class="row-body">${block.body.split(/\n\s*\n/).map((part) => `<p>${escapeHtml(part.trim())}</p>`).join("")}</div>`
+        ? `<div class="row-body">${block.body.split(/\n\s*\n/).map((part) => `<div>${richHtml(part)}</div>`).join("")}</div>`
         : "";
       return `${eyebrow}${heading}${body}` ? `<div class="row-copy">${eyebrow}${heading}${body}</div>` : "";
     }
@@ -430,7 +501,7 @@
     function rowMediaHtml(block, index, title) {
       const url = safeUrl(block.url);
       if (url === "#") return "";
-      const label = block.caption || block.heading || `${title} media ${index + 1}`;
+      const label = plainText(block.caption) || plainText(block.heading) || `${title} media ${index + 1}`;
       let media = "";
       if (block.type === "video" || block.type === "embed") {
         const embed = youtubeEmbed(url);
@@ -444,7 +515,7 @@
       } else {
         media = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(url)}" alt="${escapeHtml(label)}" loading="lazy" /></a>`;
       }
-      const caption = block.caption ? `<figcaption class="gallery-caption">${escapeHtml(block.caption)}</figcaption>` : "";
+      const caption = block.caption ? `<figcaption class="gallery-caption">${richHtml(block.caption)}</figcaption>` : "";
       return `<figure class="row-media">${media}${caption}</figure>`;
     }
 
@@ -453,8 +524,8 @@
       if (!items.length) return "";
       return `<div class="row-photo-grid">${items.map((item, index) => {
         const url = safeUrl(item.url);
-        const alt = item.caption || `${title} image ${index + 1}`;
-        const caption = item.caption ? `<figcaption class="gallery-caption">${escapeHtml(item.caption)}</figcaption>` : "";
+        const alt = plainText(item.caption) || `${title} image ${index + 1}`;
+        const caption = item.caption ? `<figcaption class="gallery-caption">${richHtml(item.caption)}</figcaption>` : "";
         return `<figure class="row-grid-item"><img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" />${caption}</figure>`;
       }).join("")}</div>`;
     }
@@ -462,11 +533,11 @@
     function rowButtonHtml(block) {
       if (!block.href) return "";
       const href = safeUrl(block.href);
-      return `<a class="row-button" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.label || "View more")}</a>`;
+      return `<a class="row-button" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${richHtml(block.label || "View more")}</a>`;
     }
 
     function rowBlockHtml(block, index, title) {
-      const copy = rowCopyHtml(block);
+      const copy = block.type === "text" ? rowCopyHtml(block) : "";
       let content = "";
       if (block.type === "photo-grid") content = rowGridHtml(block, title);
       else if (block.type === "button") content = rowButtonHtml(block);
@@ -477,13 +548,16 @@
     function renderRows(value, title) {
       return normalizeRows(value).map((row) => {
         const align = { top: "start", center: "center", bottom: "end" }[row.align] || "center";
-        if (row.type === "two-column") {
+        if (COLUMN_ROW_TYPES.includes(row.type)) {
           const columns = row.columns.map((column) =>
             column.map((block, index) => rowBlockHtml(block, index, title)).filter(Boolean).join("")
           );
           if (!columns.some(Boolean)) return "";
-          const style = `--row-split:${row.split}%;--row-align:${align}`;
-          return `<div class="project-row row-two-column" style="${escapeHtml(style)}">${columns.map((html) => `<div class="row-column">${html}</div>`).join("")}</div>`;
+          const style = row.type === "two-column"
+            ? `--row-split:${row.split}%;--row-align:${align}`
+            : `--row-columns:${row.columns.length};--row-align:${align}`;
+          const className = row.type === "two-column" ? "row-two-column" : "row-columns";
+          return `<div class="project-row ${className}" style="${escapeHtml(style)}">${columns.map((html) => `<div class="row-column">${html}</div>`).join("")}</div>`;
         }
         const blocks = row.blocks.map((block, index) => rowBlockHtml(block, index, title)).join("");
         return blocks ? `<div class="project-row row-single">${blocks}</div>` : "";
@@ -513,28 +587,19 @@
           ? project.description.split(/\n\s*\n/).filter(Boolean)
           : [];
 
-      el("projectLead").textContent = paragraphs[0] || "";
+      el("projectLead").innerHTML = richHtml(paragraphs[0] || "");
       el("projectDescription").innerHTML = paragraphs
         .slice(1)
-        .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
+        .map((paragraph) => `<p>${richHtml(paragraph)}</p>`)
         .join("");
 
       const thumbnail = safeUrl(project.thumbnail);
-      el("heroMedia").innerHTML = thumbnail !== "#"
-        ? `<img src="${thumbnail}" alt="${escapeHtml(project.title)}" />`
-        : placeholder(project.artKey);
-
-      el("projectMeta").innerHTML = [
-        `<div><p class="text-[10px] uppercase tracking-[0.16em] text-[#666666]">Category</p><p class="mt-1.5">${escapeHtml(project.category || "—")}</p></div>`,
-        `<div><p class="text-[10px] uppercase tracking-[0.16em] text-[#666666]">Format</p><p class="mt-1.5">3D Animation &amp; Motion</p></div>`,
-        `<div><p class="text-[10px] uppercase tracking-[0.16em] text-[#666666]">Credit</p><p class="mt-1.5">Atharva Muthal</p></div>`
-      ].join("");
-
-      const video = safeUrl(project.videoUrl);
-      if (video !== "#") {
-        el("videoLink").href = video;
-        el("videoLink").classList.remove("hidden");
-      }
+      const heroEmbed = youtubeEmbed(safeUrl(project.videoUrl));
+      el("heroMedia").innerHTML = heroEmbed
+        ? `<iframe src="${escapeHtml(heroEmbed)}" title="${escapeHtml(project.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+        : thumbnail !== "#"
+          ? `<img src="${thumbnail}" alt="${escapeHtml(project.title)}" />`
+          : placeholder(project.artKey);
 
       let rowsHtml = "";
       try {
@@ -555,16 +620,17 @@
           .map((item, index) => {
             const url = safeUrl(item.url);
             const embed = item.type === "youtube" ? youtubeEmbed(url) : "";
+            const label = plainText(item.caption) || `${project.title} media ${index + 1}`;
             let media = "";
             if (item.type === "youtube" && embed) {
-              media = `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(item.caption || `${project.title} video ${index + 1}`)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+              media = `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
             } else if (item.type === "video") {
-              media = `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${escapeHtml(item.caption || `${project.title} video ${index + 1}`)}"></video>`;
+              media = `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${escapeHtml(label)}"></video>`;
             } else {
-              media = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(url)}" alt="${escapeHtml(item.caption || `${project.title} still ${index + 1}`)}" loading="lazy" /></a>`;
+              media = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(url)}" alt="${escapeHtml(label)}" loading="lazy" /></a>`;
             }
             const caption = item.caption
-              ? `<div class="gallery-caption">${escapeHtml(item.caption)}</div>`
+              ? `<div class="gallery-caption">${richHtml(item.caption)}</div>`
               : "";
             return `<div class="gallery-item">${media}${caption}</div>`;
           })

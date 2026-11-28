@@ -14,10 +14,76 @@ const MAX_FIELD_LENGTH = 2000;
 const MAX_PARAGRAPHS = 50;
 const MAX_MEDIA_ITEMS = 100;
 const MAX_ROWS = 50;
-const ROW_TYPES = ["text", "image", "video", "photo-grid", "embed", "button", "two-column"];
+const MAX_COLUMNS = 4;
+const COLUMN_ROW_TYPES = ["two-column", "columns"];
+const ROW_TYPES = ["text", "image", "video", "photo-grid", "embed", "button", "two-column", "columns"];
 const BLOCK_TYPES = ["text", "image", "video", "photo-grid", "embed", "button"];
 const LEGACY_ROW_TYPES = ["text", "image", "text-image", "image-text", "three-images", "two-images"];
 const ROW_ALIGNS = ["top", "center", "bottom"];
+const RICH_TAGS = new Set(["b", "strong", "i", "em", "u", "s", "strike", "span", "a", "ul", "ol", "li"]);
+
+function escapeRichAttr(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;")
+    .replaceAll("\n", " ");
+}
+
+function safeRichHref(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw || /^\s*(javascript|data|vbscript):/i.test(raw)) return "";
+  if (/^(https?:|mailto:)/i.test(raw)) return raw;
+  if (/^(\/|\.\/|\.\.\/|#)/.test(raw)) return raw;
+  return "";
+}
+
+function safeRichStyle(value) {
+  return String(value ?? "")
+    .split(";")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const split = part.indexOf(":");
+      if (split < 0) return "";
+      const property = part.slice(0, split).trim().toLowerCase();
+      const propertyValue = part.slice(split + 1).trim();
+      if (!["font-family", "font-size", "color", "text-align"].includes(property)) return "";
+      if (/[{}<>]/.test(propertyValue)) return "";
+      return `${property}:${propertyValue}`;
+    })
+    .filter(Boolean)
+    .join(";");
+}
+
+function sanitizeRich(value, singleLine = false) {
+  let source = String(value ?? "");
+  source = source.replace(/<(script|style|iframe|object|embed|link|meta|form|input|button|svg)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+  source = source.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(?:div|p)>/gi, "\n").replace(/<(?:div|p)(?:\s[^>]*)?>/gi, "");
+  source = source.replace(/<\/?([a-z][a-z0-9]*)\b([^>]*)>/gi, (whole, rawTag, attrs = "") => {
+    const tag = rawTag.toLowerCase();
+    if (!RICH_TAGS.has(tag)) return "";
+    if (tag === "br") return "";
+    if (whole.startsWith("</")) return `</${tag}>`;
+    let cleanAttrs = "";
+    if (tag === "a") {
+      const match = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attrs);
+      const href = safeRichHref(match ? (match[1] || match[2] || match[3]) : "");
+      if (href) cleanAttrs += ` href="${escapeRichAttr(href)}" rel="noopener noreferrer"`;
+    }
+    const styleMatch = /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    if (styleMatch) {
+      const style = safeRichStyle(styleMatch[1] || styleMatch[2]);
+      if (style) cleanAttrs += ` style="${escapeRichAttr(style)}"`;
+    }
+    return `<${tag}${cleanAttrs}>`;
+  });
+  if (singleLine) source = source.replace(/\n+/g, " ").replace(/\s{2,}/g, " ").trim();
+  else source = source.replace(/\n{3,}/g, "\n\n").trim();
+  return source;
+}
 
 function slugify(value, index) {
   const slug = String(value)
@@ -37,7 +103,7 @@ function normalizeMedia(value, field) {
       const url = field(item.url ?? item.src ?? item.path);
       if (!url) return null;
       const type = ["image", "video", "youtube"].includes(item.type) ? item.type : "image";
-      return { type, url, caption: field(item.caption) };
+      return { type, url, caption: sanitizeRich(field(item.caption), true) };
     })
     .filter((item) => item && item.url)
     .slice(0, MAX_MEDIA_ITEMS);
@@ -47,11 +113,13 @@ function normalizeRows(value, field) {
   if (!Array.isArray(value)) return [];
 
   const makeId = (raw, prefix) => field(raw).slice(0, 100) || `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+  const richShort = (raw, max, singleLine = true) =>
+    sanitizeRich(sanitizeRich(field(raw), singleLine).slice(0, max), singleLine);
   const body = (raw) => {
     const parts = Array.isArray(raw)
-      ? raw.map(field).filter(Boolean)
-      : String(raw ?? "").split(/\n\s*\n/).map(field).filter(Boolean);
-    return parts.slice(0, MAX_PARAGRAPHS).join("\n\n").slice(0, 4000);
+      ? raw.map((part) => sanitizeRich(field(part))).filter(Boolean)
+      : String(raw ?? "").split(/\n\s*\n/).map((part) => sanitizeRich(field(part))).filter(Boolean);
+    return sanitizeRich(parts.slice(0, MAX_PARAGRAPHS).join("\n\n").slice(0, 4000));
   };
   const align = (raw) => ROW_ALIGNS.includes(raw) ? raw : "center";
   const split = (raw) => {
@@ -73,19 +141,19 @@ function normalizeRows(value, field) {
             if (!item || typeof item !== "object" || Array.isArray(item)) return null;
             const url = field(item.url ?? item.src ?? item.path);
             if (!url) return null;
-            return { url, caption: field(item.caption) };
+            return { url, caption: sanitizeRich(field(item.caption), true) };
           })
           .filter(Boolean)
       : [];
     return {
       id: makeId(source.id, prefix),
       type,
-      eyebrow: field(source.eyebrow).slice(0, 120),
-      heading: field(source.heading).slice(0, 300),
+      eyebrow: richShort(source.eyebrow, 120),
+      heading: richShort(source.heading, 300),
       body: body(source.body),
       url: field(source.url ?? source.src ?? source.path),
-      caption: field(source.caption),
-      label: field(source.label).slice(0, 120),
+      caption: sanitizeRich(field(source.caption), true),
+      label: richShort(source.label, 120),
       href: field(source.href),
       items
     };
@@ -149,25 +217,30 @@ function normalizeRows(value, field) {
       }
 
       const type = ROW_TYPES.includes(item.type) ? item.type : "text";
+      const isColumnType = COLUMN_ROW_TYPES.includes(type);
       const blocks = Array.isArray(item.blocks)
         ? item.blocks.slice(0, MAX_MEDIA_ITEMS).map((entry) => block(entry, type, "block"))
         : [];
-      const columns = (Array.isArray(item.columns) ? item.columns.slice(0, 2) : []).map((column) =>
+      const columns = (Array.isArray(item.columns) ? item.columns.slice(0, MAX_COLUMNS) : []).map((column) =>
         Array.isArray(column) ? column.slice(0, MAX_MEDIA_ITEMS).map((entry) => block(entry, "text", "block")) : []
       );
       while (columns.length < 2) columns.push([]);
-      if (type === "two-column" && !columns.some((column) => column.length) && blocks.length) {
-        const midpoint = Math.ceil(blocks.length / 2);
-        columns[0] = blocks.slice(0, midpoint);
-        columns[1] = blocks.slice(midpoint);
+      if (isColumnType && !columns.some((column) => column.length) && blocks.length) {
+        const perColumn = Math.ceil(blocks.length / columns.length);
+        for (let index = 0; index < columns.length; index += 1) {
+          columns[index] = blocks.slice(index * perColumn, (index + 1) * perColumn);
+        }
       }
+      const columnType = isColumnType
+        ? (columns.length === 2 && type === "two-column" ? "two-column" : "columns")
+        : type;
       return {
         id,
-        type,
+        type: columnType,
         align: align(item.align),
         split: split(item.split),
-        blocks: type === "two-column" ? [] : blocks,
-        columns: type === "two-column" ? columns : []
+        blocks: isColumnType ? [] : blocks,
+        columns: isColumnType ? columns : []
       };
     })
     .filter(Boolean);
@@ -184,8 +257,8 @@ function normalizeProjects(input) {
     if (!title) return null;
 
     const description = Array.isArray(item.description)
-      ? item.description.map(field).filter(Boolean).slice(0, MAX_PARAGRAPHS)
-      : String(item.description ?? "").split(/\n\s*\n/).map(field).filter(Boolean).slice(0, MAX_PARAGRAPHS);
+      ? item.description.map((part) => sanitizeRich(field(part))).filter(Boolean).slice(0, MAX_PARAGRAPHS)
+      : String(item.description ?? "").split(/\n\s*\n/).map((part) => sanitizeRich(field(part))).filter(Boolean).slice(0, MAX_PARAGRAPHS);
 
     return {
       id: field(item.id) || slugify(title, index),
