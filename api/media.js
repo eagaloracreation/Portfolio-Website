@@ -172,7 +172,8 @@ module.exports = async function handler(req, res) {
   if (!config) return;
 
   try {
-    if (!(await authorize(req, res, config))) return;
+    // Listing repository files is read-only; only uploads and deletes need the admin password.
+    if (req.method !== "GET" && !(await authorize(req, res, config))) return;
 
     if (req.method === "GET") {
       await listFiles(req, res, config);
