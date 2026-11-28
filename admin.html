@@ -848,6 +848,22 @@
     .media-picker-foot button { padding: 8px 16px; border: 1px solid rgba(59, 130, 246, 0.7); background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 600; }
     .media-picker-foot button:disabled { opacity: 0.4; cursor: not-allowed; }
 
+    /* GitHub media library */
+    .media-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .media-library-card { overflow: hidden; border: 1px solid var(--border-subtle); background-color: #101010; }
+    .media-library-preview { position: relative; aspect-ratio: 4 / 3; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #0b1220; color: #666666; }
+    .media-library-preview img, .media-library-preview video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-library-badge { position: absolute; top: 8px; left: 8px; padding: 3px 6px; background-color: rgba(13, 13, 13, 0.88); border: 1px solid rgba(255, 255, 255, 0.14); color: #bfdbfe; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; }
+    .media-library-body { padding: 10px 12px 12px; }
+    .media-library-name { overflow: hidden; color: #e5e7eb; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .media-library-path { overflow: hidden; margin-top: 3px; color: #777777; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .media-library-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; color: #777777; font-size: 9px; }
+    .media-library-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .media-library-actions button, .media-library-actions a { flex: 1 1 auto; padding: 6px 7px; border: 1px solid var(--border-subtle); background-color: rgba(255, 255, 255, 0.03); color: #bfdbfe; font-size: 9px; font-weight: 600; text-align: center; text-decoration: none; }
+    .media-library-actions button:hover, .media-library-actions a:hover { border-color: #3b82f6; background-color: rgba(37, 99, 235, 0.15); }
+    .media-library-actions button.danger { color: #fca5a5; border-color: rgba(224, 122, 122, 0.4); }
+    .media-library-actions button.danger:hover { background-color: rgba(224, 122, 122, 0.12); border-color: #e07a7a; }
+
     /* Flat UI: remove rounded corners everywhere */
     *, *::before, *::after { border-radius: 0 !important; }
 
@@ -917,6 +933,11 @@
           <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h10" /></svg>
           Projects
           <span id="sidebarProjectCount" class="nav-count">0</span>
+        </button>
+        <button type="button" class="nav-item" data-nav="media">
+          <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" /><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M8 15h8" /></svg>
+          Uploaded files
+          <span id="sidebarMediaCount" class="nav-count">0</span>
         </button>
         <button type="button" class="nav-item" data-nav="editor">
           <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
@@ -1073,6 +1094,47 @@
           <div id="projectList" class="grid gap-3"></div>
         </section>
 
+        <section id="view-media" class="view hidden">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Library</p>
+              <h2 class="font-heading text-3xl sm:text-4xl font-semibold tracking-tight mt-3">Uploaded files</h2>
+              <p class="text-sm text-[#a0a0a0] mt-2">Images and videos stored in this GitHub repository. Uploads are committed directly to the site.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="mediaLibraryStatus" class="text-xs text-[#a0a0a0]">Loading…</span>
+              <a id="mediaRepoLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium hidden">Open on GitHub</a>
+              <button id="mediaRefreshBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium">Refresh</button>
+              <button id="mediaLibraryUploadBtn" type="button" class="btn-primary px-5 py-3 rounded-lg text-sm font-semibold inline-flex items-center"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 16V4M8 8l4-4 4 4M5 20h14" /></svg>Upload files</button>
+            </div>
+          </div>
+
+          <div class="panel rounded-xl p-4 sm:p-5 mb-6">
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="mediaSearch" type="search" placeholder="Search file names or folders" class="form-input flex-1 min-w-[220px]" />
+              <select id="mediaFolderFilter" class="form-input w-auto">
+                <option value="">All folders</option>
+                <option value="Projecs">Projecs</option>
+                <option value="Logo">Logo</option>
+                <option value="root">Root</option>
+              </select>
+              <label class="flex items-center gap-2 text-xs text-[#a0a0a0]"><input id="mediaOnlyImages" type="checkbox" /> Images only</label>
+              <label class="flex items-center gap-2 text-xs text-[#a0a0a0] ml-auto">
+                <span class="text-[10px] uppercase tracking-[0.14em]">Upload to</span>
+                <select id="mediaUploadFolder" class="form-input w-auto py-1.5">
+                  <option value="Projecs">Projecs</option>
+                  <option value="Logo">Logo</option>
+                </select>
+                <input id="mediaUploadSubfolder" type="text" placeholder="Subfolder (optional)" class="form-input w-40 py-1.5" />
+              </label>
+            </div>
+            <p class="settings-note mt-3">Images are compressed before upload. Each file must be under 3 MB; use a hosted video link for larger videos. Deleting a file here removes it from GitHub immediately.</p>
+          </div>
+
+          <div id="mediaLibraryGrid" class="media-library-grid"></div>
+          <input id="mediaLibraryUploadInput" type="file" accept="image/*,video/*" multiple class="hidden" />
+        </section>
+
         <section id="view-editor" class="view hidden">
           <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
@@ -1216,7 +1278,7 @@
               </button>
               <button type="button" class="media-option" data-block-type="video">
                 <span class="media-option-art art-video" aria-hidden="true"><i class="art-play"></i></span>
-                <span class="media-option-copy"><strong>Video</strong><small>Upload or YouTube link</small></span>
+                <span class="media-option-copy"><strong>Video</strong><small>YouTube or hosted link</small></span>
                 <span class="media-option-arrow" aria-hidden="true">›</span>
               </button>
               <button type="button" class="media-option" data-block-type="image">
@@ -1297,7 +1359,7 @@
             <button type="button" data-format="link" title="Add link" aria-label="Add link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3" /><path d="M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3" /></svg></button>
             <button type="button" data-format="removeFormat" title="Clear formatting" aria-label="Clear formatting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /><path d="M9 3h9M6 21h9" /></svg></button>
           </div>
-          <input id="mediaUploadInput" type="file" accept="image/*,video/*" multiple class="hidden" />
+          <input id="mediaUploadInput" type="file" accept="image/*" multiple class="hidden" />
         </section>
         <section id="view-site" class="view hidden">
           <div class="mb-8">
@@ -1570,6 +1632,7 @@
   <script>
     const API_URL = "/api/projects";
     const SETTINGS_URL = "/api/settings";
+    const MEDIA_URL = "/api/media";
     const AUTH_URL = "/api/auth";
     const PASSWORD_KEY = "atharvaAdminPassword";
     // TEMPORARY: skip the login screen. Set back to false to restore password login.
@@ -1578,6 +1641,55 @@
     const MEDIA_TYPES = ["image", "video", "youtube"];
     const BLOCK_TYPES = ["text", "image", "video", "photo-grid", "embed", "button"];
     const MAX_GRID_ITEMS = 12;
+    const MAX_PUBLISH_BYTES = 4 * 1024 * 1024; // Vercel allows 4.5 MB per request; leave headroom.
+    const MAX_INLINE_IMAGE_BYTES = 1.2 * 1024 * 1024;
+    const MAX_MEDIA_UPLOAD_BYTES = 3 * 1024 * 1024;
+    const IMAGE_MAX_EDGE = 1600;
+
+    function utf8ByteLength(value) {
+      return new TextEncoder().encode(value).length;
+    }
+
+    function loadImage(url) {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error("Could not read that image."));
+        image.src = url;
+      });
+    }
+
+    async function readImageAsInlineUrl(file, maxEdge = IMAGE_MAX_EDGE, maxBytes = MAX_INLINE_IMAGE_BYTES) {
+      if (!/^image\//i.test(file.type)) throw new Error(`${file.name} is not an image.`);
+      if (file.type === "image/svg+xml" || file.type === "image/gif") {
+        if (file.size > maxBytes) throw new Error(`${file.name} is too large to publish inline.`);
+        return readFileAsDataUrl(file);
+      }
+      const objectUrl = URL.createObjectURL(file);
+      try {
+        const image = await loadImage(objectUrl);
+        const width = image.naturalWidth || image.width;
+        const height = image.naturalHeight || image.height;
+        if (!width || !height) throw new Error(`Could not read ${file.name}.`);
+        let edge = Math.min(maxEdge, Math.max(width, height));
+        for (let attempt = 0; attempt < 6; attempt += 1) {
+          const scale = edge / Math.max(width, height);
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(width * scale));
+          canvas.height = Math.max(1, Math.round(height * scale));
+          canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+          const quality = Math.max(0.45, 0.82 - attempt * 0.08);
+          let dataUrl = canvas.toDataURL("image/webp", quality);
+          if (!dataUrl.startsWith("data:image/webp")) dataUrl = canvas.toDataURL("image/jpeg", quality);
+          if (dataUrl.length <= maxBytes) return dataUrl;
+          edge = Math.round(edge * 0.75);
+        }
+        throw new Error(`${file.name} is too large even after compression.`);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+
     const ICONS = {
       up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6" /></svg>',
       down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6" /></svg>',
@@ -1631,6 +1743,8 @@
     let draggingId = null;
     let confirmAction = null;
     let mediaDraft = [];
+    let repoMedia = [];
+    let mediaLibraryLoaded = false;
     let rowsDraft = [];
     let rowDragIndex = null;
     let gridDragIndex = null;
@@ -2029,6 +2143,7 @@
       const titles = {
         overview: "Overview",
         projects: "Projects",
+        media: "Uploaded files",
         editor: editingId ? "Edit project" : "New project",
         site: "Site settings",
         security: "Security",
@@ -2043,6 +2158,7 @@
       const title = titles[name] || "Overview";
       el("topbarTitle").textContent = title;
       el("topbarBreadcrumb").textContent = title;
+      if (name === "media") loadRepoMedia();
       closeSidebar();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -2968,6 +3084,162 @@
       renderList();
     }
 
+    function mediaTypeFromPath(path) {
+      return /\.(mp4|webm|mov|m4v|ogg)$/i.test(String(path || "")) ? "video" : "image";
+    }
+
+    function formatFileSize(bytes) {
+      const value = Number(bytes) || 0;
+      if (value < 1024) return `${value} B`;
+      if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
+      return `${(value / 1024 / 1024).toFixed(1)} MB`;
+    }
+
+    function mediaPreviewHtml(item) {
+      const path = String(item.path || "");
+      const src = encodeURI(path);
+      if (item.type === "video") return `<video src="${escapeHtml(src)}" muted preload="metadata"></video>`;
+      if (/\.(svg|png|jpe?g|gif|webp)$/i.test(path)) {
+        return `<img src="${escapeHtml(src)}" alt="${escapeHtml(item.name || path)}" loading="lazy" />`;
+      }
+      return ICONS.image;
+    }
+
+    function renderMediaLibrary() {
+      const grid = el("mediaLibraryGrid");
+      if (!grid) return;
+      const query = String(el("mediaSearch").value || "").trim().toLowerCase();
+      const folder = el("mediaFolderFilter").value;
+      const imagesOnly = el("mediaOnlyImages").checked;
+      const visible = repoMedia.filter((item) => {
+        if (imagesOnly && item.type !== "image") return false;
+        if (folder === "root" && item.folder !== "root") return false;
+        if (folder && folder !== "root" && item.folder !== folder && !String(item.folder || "").startsWith(`${folder}/`)) return false;
+        if (query && !`${item.path} ${item.name}`.toLowerCase().includes(query)) return false;
+        return true;
+      });
+      el("sidebarMediaCount").textContent = String(repoMedia.length);
+      el("mediaLibraryStatus").textContent = `${visible.length} of ${repoMedia.length} files`;
+      if (!visible.length) {
+        grid.innerHTML = `<div class="panel rounded-xl p-8 text-center text-xs text-[#777777]" style="grid-column:1/-1">${repoMedia.length ? "No files match these filters." : "No media files found in the repository yet."}</div>`;
+        return;
+      }
+      grid.innerHTML = visible.map((item) => {
+        const path = String(item.path || "");
+        const encoded = encodeURI(path);
+        return `<article class="media-library-card">
+          <div class="media-library-preview">${mediaPreviewHtml(item)}<span class="media-library-badge">${escapeHtml(item.type || "file")}</span></div>
+          <div class="media-library-body">
+            <p class="media-library-name" title="${escapeHtml(path)}">${escapeHtml(item.name || path)}</p>
+            <p class="media-library-path" title="${escapeHtml(path)}">${escapeHtml(path)}</p>
+            <div class="media-library-meta"><span>${escapeHtml(item.folder || "root")}</span><span>${formatFileSize(item.size)}</span></div>
+            <div class="media-library-actions">
+              <button type="button" data-media-action="copy-path" data-media-path="${escapeHtml(path)}">Copy path</button>
+              <button type="button" data-media-action="open" data-media-path="${escapeHtml(encoded)}">Open</button>
+              <button type="button" class="danger" data-media-action="delete" data-media-path="${escapeHtml(path)}" data-media-sha="${escapeHtml(item.sha || "")}">Delete</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    }
+
+    async function loadRepoMedia(force = false) {
+      if (mediaLibraryLoaded && !force) return;
+      el("mediaLibraryStatus").textContent = "Loading…";
+      try {
+        const response = await fetch(MEDIA_URL, { cache: "no-store" });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `Could not load files (HTTP ${response.status}).`);
+        repoMedia = Array.isArray(data.files) ? data.files : [];
+        mediaLibraryLoaded = true;
+        const repoLink = el("mediaRepoLink");
+        if (repoLink && data.repoUrl) {
+          repoLink.href = data.repoUrl;
+          repoLink.classList.remove("hidden");
+        }
+        if (data.truncated) showToast("GitHub returned a truncated file list. Some files may be missing.", true);
+        renderMediaLibrary();
+      } catch (err) {
+        mediaLibraryLoaded = false;
+        el("mediaLibraryStatus").textContent = err.message;
+        showToast(err.message, true);
+      }
+    }
+
+    function uniqueMediaPath(path) {
+      if (!repoMedia.some((item) => item.path === path)) return path;
+      const dot = path.lastIndexOf(".");
+      const stem = dot > 0 ? path.slice(0, dot) : path;
+      const ext = dot > 0 ? path.slice(dot) : "";
+      for (let index = 2; index < 1000; index += 1) {
+        const candidate = `${stem}-${index}${ext}`;
+        if (!repoMedia.some((item) => item.path === candidate)) return candidate;
+      }
+      return path;
+    }
+
+    async function uploadRepoFiles(files) {
+      let uploaded = 0;
+      const rootFolder = el("mediaUploadFolder").value === "Logo" ? "Logo" : "Projecs";
+      const subfolder = String(el("mediaUploadSubfolder").value || "")
+        .trim().replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9 _-]/gi, "-");
+      const folder = subfolder ? `${rootFolder}/${subfolder}` : rootFolder;
+      for (const file of files) {
+        try {
+          let content = "";
+          if (/^image\//i.test(file.type)) {
+            const dataUrl = await readImageAsInlineUrl(file, 1600, MAX_MEDIA_UPLOAD_BYTES);
+            content = dataUrl.split(",")[1] || "";
+          } else if (/^video\//i.test(file.type)) {
+            if (file.size > MAX_MEDIA_UPLOAD_BYTES) throw new Error(`${file.name} is over 3 MB. Use a hosted video link instead.`);
+            const dataUrl = await readFileAsDataUrl(file);
+            content = dataUrl.split(",")[1] || "";
+          } else {
+            throw new Error(`${file.name} is not an image or video.`);
+          }
+          if (!content) throw new Error(`Could not read ${file.name}.`);
+          const cleanName = file.name.replace(/[^a-z0-9._ -]/gi, "-");
+          const path = uniqueMediaPath(`${folder}/${cleanName}`);
+          const response = await fetch(MEDIA_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+            body: JSON.stringify({ path, content })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(response.status === 413 ? "Upload too large. Files must be under 3 MB." : (data.error || `HTTP ${response.status}`));
+          repoMedia.push({
+            path,
+            name: path.slice(path.lastIndexOf("/") + 1),
+            folder,
+            type: mediaTypeFromPath(path),
+            size: file.size,
+            sha: data.sha || "",
+            url: path
+          });
+          uploaded += 1;
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+      if (uploaded) {
+        showToast(`Uploaded ${uploaded} file(s) to GitHub.`);
+        renderMediaLibrary();
+      }
+    }
+
+    async function deleteRepoFile(path, sha) {
+      const response = await fetch(MEDIA_URL, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+        body: JSON.stringify({ path, sha })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+      repoMedia = repoMedia.filter((item) => item.path !== path);
+      renderMediaLibrary();
+      showToast(`Deleted ${path} from GitHub.`);
+    }
+
     function moveProject(id, delta) {
       const from = projects.findIndex((item) => item.id === id);
       const to = from + delta;
@@ -2997,23 +3269,33 @@
       el("topbarPublishBtn").textContent = "Publishing…";
       try {
         const settingsChanged = siteSettingsDirty();
+        const settingsBody = settingsChanged ? JSON.stringify(settingsDraft) : "";
+        const projectsBody = JSON.stringify(projects);
+        const publishBytes = utf8ByteLength(settingsBody) + utf8ByteLength(projectsBody);
+        if (publishBytes > MAX_PUBLISH_BYTES) {
+          throw new Error(`Draft is ${(publishBytes / 1024 / 1024).toFixed(1)} MB, over the ${(MAX_PUBLISH_BYTES / 1024 / 1024).toFixed(1)} MB publish limit. Replace uploaded media with hosted image or video links.`);
+        }
+        const payloadError = (response, data) => response.status === 413
+          ? new Error("Payload too large. Replace uploaded media with hosted links or smaller images.")
+          : new Error(data.error || `HTTP ${response.status}`);
+
         if (settingsChanged) {
           const settingsResponse = await fetch(SETTINGS_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
-            body: JSON.stringify(settingsDraft)
+            body: settingsBody
           });
           const settingsData = await settingsResponse.json().catch(() => ({}));
-          if (!settingsResponse.ok) throw new Error(settingsData.error || `HTTP ${settingsResponse.status}`);
+          if (!settingsResponse.ok) throw payloadError(settingsResponse, settingsData);
         }
 
         const response = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
-          body: JSON.stringify(projects)
+          body: projectsBody
         });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+        if (!response.ok) throw payloadError(response, data);
         savedProjects = clone(projects);
         if (settingsChanged) savedSettings = clone(settingsDraft);
         updateStatus();
@@ -3325,15 +3607,6 @@
       return `<div><label class="form-label">${label}</label>${control}</div>`;
     }
 
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = () => reject(reader.error || new Error("Could not read file"));
-        reader.readAsDataURL(file);
-      });
-    }
-
     function existingMediaUrls() {
       const found = [];
       const add = (url, label, type = "image") => {
@@ -3341,6 +3614,7 @@
         if (safe === "#" || found.some((item) => item.url === safe)) return;
         found.push({ url: safe, label: label || "Media", type });
       };
+      repoMedia.forEach((item) => add(item.url || item.path, item.name || item.path, item.type || "image"));
       if (editorProject) add(editorProject.thumbnail, "Thumbnail", "image");
       mediaDraft.forEach((item, index) => add(item.url, plainText(item.caption) || `Gallery ${index + 1}`, item.type || "image"));
       rowsDraft.forEach((row, rowIndex) => {
@@ -3349,6 +3623,22 @@
           add(block.url, plainText(block.caption) || plainText(block.heading) || `${block.type} ${rowIndex + 1}`, type);
           (block.items || []).forEach((item) => add(item.url, plainText(item.caption) || "Grid image", "image"));
         }));
+      });
+      savedProjects.forEach((project) => {
+        const name = plainText(project.title) || "Project";
+        add(project.thumbnail, `${name} thumbnail`, "image");
+        add(project.videoUrl, `${name} video`, "video");
+        (Array.isArray(project.gallery) ? project.gallery : []).forEach((item, index) => {
+          add(item.url, `${name} gallery ${index + 1}`, item.type || "image");
+        });
+        (Array.isArray(project.rows) ? project.rows : []).forEach((row, rowIndex) => {
+          columnLists(row).forEach((list, columnIndex) => (list || []).forEach((block, blockIndex) => {
+            const label = `${name} row ${rowIndex + 1}${columnIndex ? ` col ${columnIndex + 1}` : ""} ${blockIndex + 1}`;
+            const type = block.type === "video" ? "video" : block.type === "embed" ? "embed" : "image";
+            add(block.url, label, type);
+            (block.items || []).forEach((item, itemIndex) => add(item.url, `${label} image ${itemIndex + 1}`, "image"));
+          }));
+        });
       });
       return found;
     }
@@ -4276,7 +4566,11 @@
       for (const file of files) {
         if (!/^image\//i.test(file.type) && !/^video\//i.test(file.type)) continue;
         try {
-          const url = await readFileAsDataUrl(file);
+          if (/^video\//i.test(file.type)) {
+            showToast(`${file.name}: use a hosted video link — video files are too large to publish inline.`, true);
+            continue;
+          }
+          const url = await readImageAsInlineUrl(file);
           const label = file.name.replace(/\.[^.]+$/, "");
           if (block.type === "photo-grid") {
             if (replaceIndex !== null && block.items[replaceIndex]) {
@@ -4290,10 +4584,10 @@
             block.url = url;
             block.caption = block.caption || label;
           }
-          mediaDraft.push({ type: /^video\//i.test(file.type) ? "video" : "image", url, caption: label });
+          mediaDraft.push({ type: "image", url, caption: label });
           added += 1;
         } catch (err) {
-          showToast(`Could not read ${file.name}`, true);
+          showToast(err.message || `Could not read ${file.name}`, true);
         }
       }
       syncEditorProject();
@@ -4331,10 +4625,10 @@
       for (const file of files) {
         if (!/^image\//i.test(file.type)) continue;
         try {
-          const url = await readFileAsDataUrl(file);
+          const url = await readImageAsInlineUrl(file);
           entries.push({ url, caption: file.name.replace(/\.[^.]+$/, "") });
         } catch (err) {
-          showToast(`Could not read ${file.name}`, true);
+          showToast(err.message || `Could not read ${file.name}`, true);
         }
       }
       if (!entries.length) {
@@ -4382,6 +4676,35 @@
         if (view === "editor") openEditor();
         else setView(view);
       });
+    });
+
+    el("mediaRefreshBtn").addEventListener("click", () => loadRepoMedia(true));
+    el("mediaLibraryUploadBtn").addEventListener("click", () => el("mediaLibraryUploadInput").click());
+    el("mediaLibraryUploadInput").addEventListener("change", async (event) => {
+      const files = Array.from(event.target.files || []);
+      event.target.value = "";
+      if (files.length) await uploadRepoFiles(files);
+    });
+    el("mediaSearch").addEventListener("input", renderMediaLibrary);
+    el("mediaFolderFilter").addEventListener("change", renderMediaLibrary);
+    el("mediaOnlyImages").addEventListener("change", renderMediaLibrary);
+    el("mediaLibraryGrid").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-media-action]");
+      if (!button) return;
+      const action = button.getAttribute("data-media-action");
+      const path = button.getAttribute("data-media-path") || "";
+      if (action === "copy-path") {
+        navigator.clipboard.writeText(path)
+          .then(() => showToast("Path copied."))
+          .catch(() => showToast("Could not copy the path.", true));
+      } else if (action === "open") {
+        window.open(path, "_blank", "noopener");
+      } else if (action === "delete") {
+        const sha = button.getAttribute("data-media-sha") || "";
+        openConfirm("Delete media file?", `${path} will be removed from GitHub immediately. Projects using it will break until they are updated.`, () => {
+          deleteRepoFile(path, sha).catch((err) => showToast(err.message, true));
+        });
+      }
     });
 
     el("view-site").addEventListener("input", (event) => {
@@ -4440,14 +4763,9 @@
           input.value = "";
           return;
         }
-        if (file.size > 1200000) {
-          showToast("Logo images must be under 1.2 MB.", true);
-          input.value = "";
-          return;
-        }
         try {
           const key = input.getAttribute("data-logo-file");
-          settingsDraft[key] = await readFileAsDataUrl(file);
+          settingsDraft[key] = await readImageAsInlineUrl(file, 512);
           renderSiteSettings();
           noteHistory();
           showToast("Image added. Publish to save it.");
@@ -4593,6 +4911,7 @@
         try {
           await loadProjects();
           await loadSiteSettings();
+          loadRepoMedia();
           updateSecurityPanel();
           resetHistory();
         } catch (err) {
@@ -4610,6 +4929,7 @@
           authConfigured = Boolean(data.configured);
           await loadProjects();
           await loadSiteSettings();
+          loadRepoMedia();
           updateSecurityPanel();
           resetHistory();
         } catch (err) {

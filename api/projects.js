@@ -11,6 +11,7 @@ const {
 const FILE_PATH = "projects.json";
 const MAX_PROJECTS = 200;
 const MAX_FIELD_LENGTH = 2000;
+const MAX_MEDIA_LENGTH = 2000000;
 const MAX_PARAGRAPHS = 50;
 const MAX_MEDIA_ITEMS = 100;
 const MAX_ROWS = 50;
@@ -38,6 +39,17 @@ function safeRichHref(value) {
   if (/^(https?:|mailto:)/i.test(raw)) return raw;
   if (/^(\/|\.\/|\.\.\/|#)/.test(raw)) return raw;
   return "";
+}
+
+function safeMediaUrl(value) {
+  const raw = String(value ?? "").trim().slice(0, MAX_MEDIA_LENGTH);
+  if (!raw) return "";
+  if (/^data:(?:image\/(?:png|jpe?g|gif|webp|svg\+xml)|video\/(?:mp4|webm|ogg));base64,[a-z0-9+/=\s]+$/i.test(raw)) {
+    return raw.replace(/\s+/g, "");
+  }
+  if (/^(?:https?:)?\/\//i.test(raw)) return raw;
+  if (/^[a-z][a-z\d+.-]*:/i.test(raw)) return "";
+  return raw;
 }
 
 function safeRichStyle(value) {
@@ -98,9 +110,9 @@ function normalizeMedia(value, field) {
   if (!Array.isArray(value)) return [];
   return value
     .map((item) => {
-      if (typeof item === "string") return { type: "image", url: field(item), caption: "" };
+      if (typeof item === "string") return { type: "image", url: safeMediaUrl(item), caption: "" };
       if (!item || typeof item !== "object" || Array.isArray(item)) return null;
-      const url = field(item.url ?? item.src ?? item.path);
+      const url = safeMediaUrl(item.url ?? item.src ?? item.path);
       if (!url) return null;
       const type = ["image", "video", "youtube"].includes(item.type) ? item.type : "image";
       return { type, url, caption: sanitizeRich(field(item.caption), true) };
@@ -137,9 +149,9 @@ function normalizeRows(value, field) {
       ? source.items
           .slice(0, MAX_MEDIA_ITEMS)
           .map((item) => {
-            if (typeof item === "string") return { url: field(item), caption: "" };
+            if (typeof item === "string") return { url: safeMediaUrl(item), caption: "" };
             if (!item || typeof item !== "object" || Array.isArray(item)) return null;
-            const url = field(item.url ?? item.src ?? item.path);
+            const url = safeMediaUrl(item.url ?? item.src ?? item.path);
             if (!url) return null;
             return { url, caption: sanitizeRich(field(item.caption), true) };
           })
@@ -151,7 +163,7 @@ function normalizeRows(value, field) {
       eyebrow: richShort(source.eyebrow, 120),
       heading: richShort(source.heading, 300),
       body: body(source.body),
-      url: field(source.url ?? source.src ?? source.path),
+      url: safeMediaUrl(source.url ?? source.src ?? source.path),
       caption: sanitizeRich(field(source.caption), true),
       label: richShort(source.label, 120),
       href: field(source.href),
@@ -160,7 +172,7 @@ function normalizeRows(value, field) {
   };
 
   const legacyImages = (raw) => Array.isArray(raw.imageUrls)
-    ? raw.imageUrls.slice(0, 3).map(field).filter(Boolean)
+    ? raw.imageUrls.slice(0, 3).map(safeMediaUrl).filter(Boolean)
     : [];
   const textBlock = (raw) => block({
     id: `${field(raw.id)}-text`,
@@ -264,8 +276,8 @@ function normalizeProjects(input) {
       id: field(item.id) || slugify(title, index),
       title,
       category: field(item.category) || "Other",
-      thumbnail: field(item.thumbnail),
-      videoUrl: field(item.videoUrl),
+      thumbnail: safeMediaUrl(item.thumbnail),
+      videoUrl: safeMediaUrl(item.videoUrl),
       artKey: field(item.artKey),
       description,
       gallery: normalizeMedia(item.gallery, field),

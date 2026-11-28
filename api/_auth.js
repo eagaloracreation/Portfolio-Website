@@ -38,7 +38,7 @@ function getConfig(res) {
 }
 
 function fileUrl(config, path) {
-  return `https://api.github.com/repos/${config.repo}/contents/${path}?ref=${encodeURIComponent(config.branch)}`;
+  return `https://api.github.com/repos/${config.repo}/contents/${encodeURI(path)}?ref=${encodeURIComponent(config.branch)}`;
 }
 
 function githubHeaders(config) {
@@ -113,7 +113,9 @@ module.exports = {
   AUTH_FILE,
   AUTH_DISABLED,
   cors,
+  fileUrl,
   getConfig,
+  githubHeaders,
   passwordHash,
   readAuth,
   readJsonFile,
