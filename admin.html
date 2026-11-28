@@ -84,25 +84,31 @@
     select.form-input { appearance: none; cursor: pointer; }
 
     .password-field { position: relative; }
-    .password-field .form-input { padding-right: 7.5rem; }
+    .password-field .form-input { padding-right: 3rem; }
     .password-toggle {
       position: absolute;
-      right: 0.75rem;
+      right: 0.5rem;
       top: 50%;
       transform: translateY(-50%);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
       color: var(--text-secondary);
-      font-size: 11px;
       cursor: pointer;
-      user-select: none;
+      transition: color 0.2s var(--ease-out);
     }
-    .password-toggle input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-    .password-toggle svg { width: 15px; height: 15px; flex: none; }
+    .password-toggle:hover { color: var(--text-primary); }
+    .password-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .password-toggle svg { width: 17px; height: 17px; flex: none; }
     .password-toggle .eye-closed { display: none; }
-    .password-toggle input:checked ~ .eye-open { display: none; }
-    .password-toggle input:checked ~ .eye-closed { display: block; }
+    .password-toggle.is-visible .eye-open { display: none; }
+    .password-toggle.is-visible .eye-closed { display: block; }
 
     .btn-primary {
       background-color: var(--accent);
@@ -932,12 +938,10 @@
         <label class="form-label" for="passwordInput">Admin password</label>
         <div class="password-field">
           <input id="passwordInput" type="password" autocomplete="current-password" class="form-input" placeholder="••••••••••" required />
-          <label class="password-toggle" title="Show password">
-            <input type="checkbox" data-password-toggle="passwordInput" aria-label="Show password" />
+          <button type="button" class="password-toggle" data-password-toggle="passwordInput" aria-label="Show password" aria-pressed="false" title="Show password">
             <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" /><circle cx="12" cy="12" r="3" /></svg>
             <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18" /><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.4 0 10 6 10 6a16 16 0 0 1-2.2 2.9M6.2 6.9A16 16 0 0 0 2 12s3.6 6 10 6a9.7 9.7 0 0 0 3.1-.5" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
-            <span>Show</span>
-          </label>
+          </button>
         </div>
         <p id="loginError" class="hidden text-xs text-[#e07a7a] mt-3"></p>
         <button id="loginBtn" type="submit" class="btn-primary w-full mt-6 px-6 py-3 rounded-lg text-sm font-semibold">Unlock</button>
@@ -1609,36 +1613,30 @@
                 <label class="form-label" for="currentPassword">Current password</label>
                 <div class="password-field">
                   <input id="currentPassword" class="form-input" type="password" autocomplete="current-password" required />
-                  <label class="password-toggle" title="Show password">
-                    <input type="checkbox" data-password-toggle="currentPassword" aria-label="Show password" />
+                  <button type="button" class="password-toggle" data-password-toggle="currentPassword" aria-label="Show password" aria-pressed="false" title="Show password">
                     <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" /><circle cx="12" cy="12" r="3" /></svg>
                     <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18" /><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.4 0 10 6 10 6a16 16 0 0 1-2.2 2.9M6.2 6.9A16 16 0 0 0 2 12s3.6 6 10 6a9.7 9.7 0 0 0 3.1-.5" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
-                    <span>Show</span>
-                  </label>
+                  </button>
                 </div>
               </div>
               <div>
                 <label class="form-label" for="newPassword">New password</label>
                 <div class="password-field">
                   <input id="newPassword" class="form-input" type="password" autocomplete="new-password" minlength="8" required />
-                  <label class="password-toggle" title="Show password">
-                    <input type="checkbox" data-password-toggle="newPassword" aria-label="Show password" />
+                  <button type="button" class="password-toggle" data-password-toggle="newPassword" aria-label="Show password" aria-pressed="false" title="Show password">
                     <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" /><circle cx="12" cy="12" r="3" /></svg>
                     <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18" /><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.4 0 10 6 10 6a16 16 0 0 1-2.2 2.9M6.2 6.9A16 16 0 0 0 2 12s3.6 6 10 6a9.7 9.7 0 0 0 3.1-.5" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
-                    <span>Show</span>
-                  </label>
+                  </button>
                 </div>
               </div>
               <div>
                 <label class="form-label" for="confirmPassword">Confirm new password</label>
                 <div class="password-field">
                   <input id="confirmPassword" class="form-input" type="password" autocomplete="new-password" minlength="8" required />
-                  <label class="password-toggle" title="Show password">
-                    <input type="checkbox" data-password-toggle="confirmPassword" aria-label="Show password" />
+                  <button type="button" class="password-toggle" data-password-toggle="confirmPassword" aria-label="Show password" aria-pressed="false" title="Show password">
                     <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" /><circle cx="12" cy="12" r="3" /></svg>
                     <svg class="eye-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18" /><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6.4 0 10 6 10 6a16 16 0 0 1-2.2 2.9M6.2 6.9A16 16 0 0 0 2 12s3.6 6 10 6a9.7 9.7 0 0 0 3.1-.5" /><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg>
-                    <span>Show</span>
-                  </label>
+                  </button>
                 </div>
               </div>
               <button type="submit" id="passwordSubmit" class="btn-primary px-6 py-3 rounded-lg text-sm font-semibold">Save password</button>
@@ -1784,18 +1782,23 @@
 
     const el = (id) => document.getElementById(id);
 
-    function resetPasswordToggles() {
-      document.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
-        toggle.checked = false;
-        const input = el(toggle.getAttribute("data-password-toggle"));
-        if (input) input.type = "password";
-      });
+    function setPasswordToggle(button, visible) {
+      button.classList.toggle("is-visible", visible);
+      button.setAttribute("aria-pressed", String(visible));
+      button.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+      button.title = visible ? "Hide password" : "Show password";
+      const input = el(button.getAttribute("data-password-toggle"));
+      if (input) input.type = visible ? "text" : "password";
     }
 
-    document.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
-      toggle.addEventListener("change", () => {
-        const input = el(toggle.getAttribute("data-password-toggle"));
-        if (input) input.type = toggle.checked ? "text" : "password";
+    function resetPasswordToggles() {
+      document.querySelectorAll("[data-password-toggle]").forEach((button) => setPasswordToggle(button, false));
+    }
+
+    document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const input = el(button.getAttribute("data-password-toggle"));
+        if (input) setPasswordToggle(button, input.type === "password");
       });
     });
 
