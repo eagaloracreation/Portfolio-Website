@@ -1,0 +1,40 @@
+/* Shared paper-like texture and fluid page spacing for public pages. */
+
+:root {
+  --page-gutter: clamp(1.25rem, 3.2vw, 3.75rem);
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--bg-primary, #0d0d0d);
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 12% -8%, rgba(216, 184, 138, 0.045), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 88% 0%, rgba(255, 255, 255, 0.018), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.007) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 7px);
+  background-attachment: fixed;
+}
+
+/* Fine paper grain sits above every section, including cards and media. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.7'/%3E%3C/svg%3E");
+  background-size: 190px 190px;
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+}
+
+/* Width that grows with the viewport instead of stopping at 1152px. */
+.page-container {
+  width: 100%;
+  margin-inline: 0;
+  padding-inline: var(--page-gutter);
+}
