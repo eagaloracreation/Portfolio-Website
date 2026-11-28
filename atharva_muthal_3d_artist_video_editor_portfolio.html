@@ -94,23 +94,16 @@
 
     .hero-network-path {
       fill: none;
-      stroke: rgba(155, 155, 155, 0.28);
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .hero-network-fade {
-      fill: none;
-      stroke-width: 1.8;
+      stroke: rgba(155, 155, 155, 0.22);
+      stroke-width: 1.4;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
     .hero-network-pulse {
       fill: none;
-      stroke: rgba(255, 214, 150, 1);
-      stroke-width: 3.2;
+      stroke: rgba(255, 214, 150, 0.95);
+      stroke-width: 2.4;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
@@ -138,6 +131,7 @@
       letter-spacing: 0.005em;
       white-space: nowrap;
       will-change: left, top;
+      opacity: 0.72;
     }
 
     .hero-node-bar {
@@ -1319,33 +1313,46 @@
       pulseFilter.appendChild(blur); pulseFilter.appendChild(merge);
       defs.appendChild(pulseFilter);
 
-      // Gradient for fading input/output tails
-      const fadeGrad = document.createElementNS(ns, "linearGradient");
-      fadeGrad.setAttribute("id", "heroFadeGrad");
-      fadeGrad.setAttribute("gradientUnits", "userSpaceOnUse");
-      const stop0 = document.createElementNS(ns, "stop"); stop0.setAttribute("offset", "0%"); stop0.setAttribute("stop-color", "rgba(155,155,155,0)");
-      const stop1 = document.createElementNS(ns, "stop"); stop1.setAttribute("offset", "20%"); stop1.setAttribute("stop-color", "rgba(155,155,155,0.28)");
-      const stop2 = document.createElementNS(ns, "stop"); stop2.setAttribute("offset", "80%"); stop2.setAttribute("stop-color", "rgba(155,155,155,0.28)");
-      const stop3 = document.createElementNS(ns, "stop"); stop3.setAttribute("offset", "100%"); stop3.setAttribute("stop-color", "rgba(155,155,155,0)");
-      fadeGrad.append(stop0, stop1, stop2, stop3);
-      defs.appendChild(fadeGrad);
+      // Gradients for fading input/output tails on individual segments
+      const fadeGradIn = document.createElementNS(ns, "linearGradient");
+      fadeGradIn.setAttribute("id", "heroFadeGradIn");
+      fadeGradIn.setAttribute("gradientUnits", "userSpaceOnUse");
+      [["0%","rgba(155,155,155,0)"],["100%","rgba(155,155,155,0.24)"]].forEach(([o,c]) => {
+        const s = document.createElementNS(ns, "stop"); s.setAttribute("offset", o); s.setAttribute("stop-color", c); fadeGradIn.appendChild(s);
+      });
+      defs.appendChild(fadeGradIn);
+
+      const fadeGradOut = document.createElementNS(ns, "linearGradient");
+      fadeGradOut.setAttribute("id", "heroFadeGradOut");
+      fadeGradOut.setAttribute("gradientUnits", "userSpaceOnUse");
+      [["0%","rgba(155,155,155,0.24)"],["100%","rgba(155,155,155,0)"]].forEach(([o,c]) => {
+        const s = document.createElementNS(ns, "stop"); s.setAttribute("offset", o); s.setAttribute("stop-color", c); fadeGradOut.appendChild(s);
+      });
+      defs.appendChild(fadeGradOut);
       svg.appendChild(defs);
 
-      const path = document.createElementNS(ns, "path");
-      path.setAttribute("class", "hero-network-path");
-      path.setAttribute("vector-effect", "non-scaling-stroke");
-      svg.appendChild(path);
+      // One path/pulse/dot per connection to avoid clutter
+      const segmentCount = layout.length + 1; // lead + between nodes + tail
+      const segments = [];
+      for (let i = 0; i < segmentCount; i++) {
+        const segPath = document.createElementNS(ns, "path");
+        segPath.setAttribute("class", "hero-network-path");
+        segPath.setAttribute("vector-effect", "non-scaling-stroke");
+        svg.appendChild(segPath);
 
-      const pulse = document.createElementNS(ns, "path");
-      pulse.setAttribute("class", "hero-network-pulse");
-      pulse.setAttribute("vector-effect", "non-scaling-stroke");
-      pulse.setAttribute("filter", "url(#heroPulseGlow)");
-      svg.appendChild(pulse);
+        const segPulse = document.createElementNS(ns, "path");
+        segPulse.setAttribute("class", "hero-network-pulse");
+        segPulse.setAttribute("vector-effect", "non-scaling-stroke");
+        segPulse.setAttribute("filter", "url(#heroPulseGlow)");
+        svg.appendChild(segPulse);
 
-      const pulseDot = document.createElementNS(ns, "circle");
-      pulseDot.setAttribute("class", "hero-pulse-dot");
-      pulseDot.setAttribute("r", isMobile ? "1.5" : "1.8");
-      svg.appendChild(pulseDot);
+        const segDot = document.createElementNS(ns, "circle");
+        segDot.setAttribute("class", "hero-pulse-dot");
+        segDot.setAttribute("r", isMobile ? "1.4" : "1.7");
+        svg.appendChild(segDot);
+
+        segments.push({ path: segPath, pulse: segPulse, dot: segDot });
+      }
 
       // Helper to map node center to pin positions in SVG coords (approximate; refined each frame)
       const nodeEls = layout.map((node) => {
@@ -1411,40 +1418,37 @@
         const handle = Math.min(22, Math.max(8, dist * 0.45));
         const c1 = { x: a.x + dirA.x * handle, y: a.y + dirA.y * handle };
         const c2 = { x: b.x + dirB.x * handle, y: b.y + dirB.y * handle };
-        return `C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)}, ${c2.x.toFixed(2)} ${c2.y.toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
+        return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)}, ${c2.x.toFixed(2)} ${c2.y.toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
       }
 
-      function buildPath(pinPts) {
+      function buildSegments(pinPts) {
         const firstIn = pinPts[0].in;
+        const last = pinPts[pinPts.length - 1];
         const leadStart = { x: Math.max(-10, firstIn.x - 18), y: firstIn.y - 2 };
+        const tailFrom = { pt: last.outRight, dir: { x: 1, y: 0 } };
+        const tailEnd = { x: Math.min(110, tailFrom.pt.x + 18), y: tailFrom.pt.y + 2 };
 
-        let d = `M ${leadStart.x.toFixed(2)} ${leadStart.y.toFixed(2)}`;
-        d += ` ${bezierSmart(leadStart, firstIn, {x:1,y:0}, {x:-1,y:0})}`;
-
-        let lastOut = null;
+        const segs = [];
+        segs.push({ d: bezierSmart(leadStart, firstIn, {x:1,y:0}, {x:-1,y:0}), fade: "in", a: leadStart, b: firstIn });
         for (let i = 0; i < pinPts.length - 1; i++) {
           const from = pinPts[i];
           const to = pinPts[i + 1];
           const nextTo = pinPts[i + 2];
           const out = chooseOutPin(from, to, nextTo);
-          lastOut = out;
-          d += ` ${bezierSmart(out.pt, to.in, out.dir, {x:-1,y:0})}`;
+          segs.push({ d: bezierSmart(out.pt, to.in, out.dir, {x:-1,y:0}), fade: "none", a: out.pt, b: to.in });
         }
+        segs.push({ d: bezierSmart(tailFrom.pt, tailEnd, tailFrom.dir, {x:-1,y:0}), fade: "out", a: tailFrom.pt, b: tailEnd });
 
-        const last = pinPts[pinPts.length - 1];
-        const tailFrom = (function () {
-          // pick a natural exit for last node
-          return { pt: last.outRight, dir: { x: 1, y: 0 } };
-        })();
-        const tailEnd = { x: Math.min(110, tailFrom.pt.x + 18), y: tailFrom.pt.y + 2 };
-        d += ` ${bezierSmart(tailFrom.pt, tailEnd, tailFrom.dir, {x:-1,y:0})}`;
-
-        fadeGrad.setAttribute("x1", leadStart.x.toFixed(2));
-        fadeGrad.setAttribute("y1", leadStart.y.toFixed(2));
-        fadeGrad.setAttribute("x2", tailEnd.x.toFixed(2));
-        fadeGrad.setAttribute("y2", tailEnd.y.toFixed(2));
-
-        return d;
+        // Position per-segment fade gradients
+        fadeGradIn.setAttribute("x1", leadStart.x.toFixed(2));
+        fadeGradIn.setAttribute("y1", leadStart.y.toFixed(2));
+        fadeGradIn.setAttribute("x2", firstIn.x.toFixed(2));
+        fadeGradIn.setAttribute("y2", firstIn.y.toFixed(2));
+        fadeGradOut.setAttribute("x1", tailFrom.pt.x.toFixed(2));
+        fadeGradOut.setAttribute("y1", tailFrom.pt.y.toFixed(2));
+        fadeGradOut.setAttribute("x2", tailEnd.x.toFixed(2));
+        fadeGradOut.setAttribute("y2", tailEnd.y.toFixed(2));
+        return segs;
       }
 
       let raf = 0;
@@ -1467,30 +1471,43 @@
         });
 
         const pinPts = getNodePins();
-        const d = buildPath(pinPts);
-        path.setAttribute("d", d);
-        path.setAttribute("stroke", "url(#heroFadeGrad)");
-        pulse.setAttribute("d", d);
+        const segs = buildSegments(pinPts);
 
-        const total = path.getTotalLength();
-        if (total > 0) {
-          if (!reduceMotion) {
-            const progress = (t % pulseDuration) / pulseDuration;
-            const dash = Math.max(8, total * (pulseLength / 100));
-            pulse.style.opacity = "1";
-            pulse.setAttribute("stroke-dasharray", `${dash.toFixed(2)} ${(total - dash).toFixed(2)}`);
-            pulse.setAttribute("stroke-dashoffset", String(total * (1 - progress)));
-            const pt = path.getPointAtLength(total * progress);
-            pulseDot.setAttribute("cx", pt.x.toFixed(2));
-            pulseDot.setAttribute("cy", pt.y.toFixed(2));
-            pulseDot.style.opacity = progress < 0.03 || progress > 0.97 ? "0.35" : "1";
-          } else {
-            pulse.setAttribute("stroke-dasharray", `${total}`);
-            pulse.setAttribute("stroke-dashoffset", "0");
-            pulse.style.opacity = "0.22";
-            pulseDot.style.opacity = "0";
+        segs.forEach((seg, i) => {
+          const s = segments[i];
+          if (!s) return;
+          s.path.setAttribute("d", seg.d);
+          s.pulse.setAttribute("d", seg.d);
+          if (seg.fade === "in") s.path.setAttribute("stroke", "url(#heroFadeGradIn)");
+          else if (seg.fade === "out") s.path.setAttribute("stroke", "url(#heroFadeGradOut)");
+          else s.path.setAttribute("stroke", "rgba(155,155,155,0.22)");
+
+          const total = s.path.getTotalLength();
+          if (total <= 0) {
+            s.dot.style.opacity = "0";
+            return;
           }
-        }
+
+          if (!reduceMotion) {
+            const progress = ((t / pulseDuration) - (i * 0.085)) % 1;
+            const p = progress < 0 ? progress + 1 : progress;
+            const dash = Math.max(6, total * 0.28);
+            s.pulse.style.opacity = "0.95";
+            s.pulse.setAttribute("stroke-dasharray", `${dash.toFixed(2)} ${(total - dash).toFixed(2)}`);
+            s.pulse.setAttribute("stroke-dashoffset", String(total * (1 - p)));
+            const pt = s.path.getPointAtLength(total * p);
+            s.dot.setAttribute("cx", pt.x.toFixed(2));
+            s.dot.setAttribute("cy", pt.y.toFixed(2));
+            const edgeFade = (p < 0.06 || p > 0.94) ? 0.3 : 1;
+            s.dot.style.opacity = String(edgeFade);
+            s.pulse.style.opacity = String(0.45 + edgeFade * 0.55);
+          } else {
+            s.pulse.setAttribute("stroke-dasharray", `${total}`);
+            s.pulse.setAttribute("stroke-dashoffset", "0");
+            s.pulse.style.opacity = "0.18";
+            s.dot.style.opacity = "0";
+          }
+        });
 
         if (!reduceMotion) raf = requestAnimationFrame(frame);
       }
