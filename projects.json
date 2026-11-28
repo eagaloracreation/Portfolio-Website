@@ -125,40 +125,57 @@
     "rows": []
   },
   {
-    "id": "product-showreel",
-    "title": "3D Product Showreel",
-    "category": "Product Animation",
-    "thumbnail": "projects/3D Product Showreel/Thumbnail.png",
-    "videoUrl": "#",
+    "id": "untitled-project",
+    "title": "Rigid Body Simulation",
+    "category": "3D Animation",
+    "thumbnail": "projects/3D Product Showreel/Still 2025-08-04 130436_1.17.1.png",
+    "videoUrl": "https://drive.google.com/file/d/1yhQ2c4JDg5Blev576A-UMtV3xYIZDJcx/view?usp=sharing",
     "artKey": "vfx",
     "description": [
-      "A visual archive of product animation work built around minimalist design, precise motion, and careful lighting. Each segment is structured to highlight form, function, and emotional resonance.",
-      "Tools used: Blender and DaVinci Resolve. Focus areas: consumer electronics, modular hardware, and lifestyle products.",
-      "The reel treats products as experiences rather than objects — useful for brands looking for visual storytelling or designers exploring motion aesthetics."
+      "Rigid Body Simulation with Procedural Shader"
     ],
-    "gallery": [
+    "gallery": [],
+    "rows": [
       {
-        "type": "image",
-        "url": "projects/3D Product Showreel/Instagram thumbnail horizontal.png",
-        "caption": ""
-      },
-      {
-        "type": "image",
-        "url": "projects/3D Product Showreel/Still 2025-08-04 130436_1.19.1_c.png",
-        "caption": ""
-      },
-      {
-        "type": "image",
-        "url": "projects/3D Product Showreel/Still 2025-08-04 130436_1.8.1_c.png",
-        "caption": ""
-      },
-      {
-        "type": "image",
-        "url": "projects/3D Product Showreel/Still 2025-08-04 130436_1.9.1_c.png",
-        "caption": ""
+        "id": "row-mx0ofsih-8w7nf",
+        "type": "photo-grid",
+        "align": "center",
+        "split": 50,
+        "gridColumns": 2,
+        "blocks": [
+          {
+            "id": "blk-mx0ofsih-3kmv7",
+            "type": "photo-grid",
+            "eyebrow": "",
+            "heading": "",
+            "body": "",
+            "url": "",
+            "caption": "",
+            "label": "",
+            "href": "#",
+            "items": [
+              {
+                "url": "projects/Rigid Body Balls/Still 2025-08-04 130436_1.17.1.png",
+                "caption": "Static Shot 1"
+              },
+              {
+                "url": "projects/Rigid Body Balls/RenderImage.png",
+                "caption": "Static Shot 2"
+              },
+              {
+                "url": "projects/Rigid Body Balls/RenderImage1.png",
+                "caption": "Static Shot 3"
+              },
+              {
+                "url": "projects/Rigid Body Balls/Screenshot 2026-11-28 224626.png",
+                "caption": "Shader Nodes"
+              }
+            ]
+          }
+        ],
+        "columns": []
       }
-    ],
-    "rows": []
+    ]
   },
   {
     "id": "gold-simulation",
@@ -219,37 +236,39 @@
     ]
   },
   {
-    "id": "untitled-project",
-    "title": "Rigid Body Simulation",
-    "category": "3D Animation",
-    "thumbnail": "projects/3D Product Showreel/Still 2025-08-04 130436_1.17.1.png",
-    "videoUrl": "https://drive.google.com/file/d/1yhQ2c4JDg5Blev576A-UMtV3xYIZDJcx/view?usp=sharing",
+    "id": "product-showreel",
+    "title": "3D Product Showreel",
+    "category": "Product Animation",
+    "thumbnail": "projects/3D Product Showreel/Thumbnail.png",
+    "videoUrl": "#",
     "artKey": "vfx",
-    "description": [],
-    "gallery": [],
-    "rows": [
+    "description": [
+      "A visual archive of product animation work built around minimalist design, precise motion, and careful lighting. Each segment is structured to highlight form, function, and emotional resonance.",
+      "Tools used: Blender and DaVinci Resolve. Focus areas: consumer electronics, modular hardware, and lifestyle products.",
+      "The reel treats products as experiences rather than objects — useful for brands looking for visual storytelling or designers exploring motion aesthetics."
+    ],
+    "gallery": [
       {
-        "id": "row-mx0fv4q1-ncnwu",
         "type": "image",
-        "align": "center",
-        "split": 50,
-        "gridColumns": 3,
-        "blocks": [
-          {
-            "id": "blk-mx0fv4q1-66t9c",
-            "type": "image",
-            "eyebrow": "",
-            "heading": "",
-            "body": "",
-            "url": "projects/3D Product Showreel/Still 2025-08-04 130436_1.17.1.png",
-            "caption": "",
-            "label": "",
-            "href": "#",
-            "items": []
-          }
-        ],
-        "columns": []
+        "url": "projects/3D Product Showreel/Instagram thumbnail horizontal.png",
+        "caption": ""
+      },
+      {
+        "type": "image",
+        "url": "projects/3D Product Showreel/Still 2025-08-04 130436_1.19.1_c.png",
+        "caption": ""
+      },
+      {
+        "type": "image",
+        "url": "projects/3D Product Showreel/Still 2025-08-04 130436_1.8.1_c.png",
+        "caption": ""
+      },
+      {
+        "type": "image",
+        "url": "projects/3D Product Showreel/Still 2025-08-04 130436_1.9.1_c.png",
+        "caption": ""
       }
-    ]
+    ],
+    "rows": []
   }
 ]
