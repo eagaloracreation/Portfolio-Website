@@ -173,5 +173,38 @@
     ],
     "gallery": [],
     "rows": []
+  },
+  {
+    "id": "untitled-project",
+    "title": "Rigid Body Simulation",
+    "category": "3D Animation",
+    "thumbnail": "",
+    "videoUrl": "#",
+    "artKey": "vfx",
+    "description": [],
+    "gallery": [],
+    "rows": [
+      {
+        "id": "row-mx0fv4q1-ncnwu",
+        "type": "image",
+        "align": "center",
+        "split": 50,
+        "blocks": [
+          {
+            "id": "blk-mx0fv4q1-66t9c",
+            "type": "image",
+            "eyebrow": "",
+            "heading": "",
+            "body": "",
+            "url": "projects/3D Product Showreel/Still 2025-08-04 130436_1.17.1.png",
+            "caption": "",
+            "label": "",
+            "href": "#",
+            "items": []
+          }
+        ],
+        "columns": []
+      }
+    ]
   }
 ]
