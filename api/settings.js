@@ -38,6 +38,51 @@ function safeMedia(value) {
   return safeUrl(raw);
 }
 
+const DEFAULT_HERO_SKILLS = ["3D Modelling", "Shading & Texturing", "3D Animation", "3D Tracking", "Lighting", "Rendering", "Compositing", "Sound Design"];
+const DEFAULT_HERO_SOFTWARE = [{ name: "Blender", detail: "3D & Animation" }, { name: "DaVinci Resolve", detail: "Color & Editing" }];
+const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true };
+
+function hexOrRgba(value, fallback) {
+  const raw = field(value, 40);
+  if (/^#[0-9a-f]{6}$/i.test(raw)) return raw;
+  if (/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i.test(raw)) return raw;
+  return fallback;
+}
+
+function normalizeHeroSkills(value) {
+  const src = Array.isArray(value) ? value : DEFAULT_HERO_SKILLS;
+  const items = src.map((s) => field(s, 60)).filter(Boolean).slice(0, 20);
+  return items.length ? items : DEFAULT_HERO_SKILLS.slice();
+}
+
+function normalizeHeroSoftware(value) {
+  const src = Array.isArray(value) ? value : DEFAULT_HERO_SOFTWARE;
+  const items = src.map((s) => {
+    if (typeof s === "string") return { name: field(s, 60), detail: "" };
+    if (!s || typeof s !== "object") return null;
+    return { name: field(s.name, 60), detail: field(s.detail, 60) };
+  }).filter((s) => s && s.name).slice(0, 20);
+  return items.length ? items : DEFAULT_HERO_SOFTWARE.map((s) => ({ ...s }));
+}
+
+function normalizeHeroPipeline(value) {
+  const p = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const d = DEFAULT_HERO_PIPELINE;
+  const opacity = Number(p.nodeOpacity);
+  return {
+    enabled: p.enabled !== false,
+    bgColor: hexOrRgba(p.bgColor, d.bgColor),
+    nodeColor: hexOrRgba(p.nodeColor, d.nodeColor),
+    nodeBorderColor: hexOrRgba(p.nodeBorderColor, d.nodeBorderColor),
+    nodeTextColor: hexOrRgba(p.nodeTextColor, d.nodeTextColor),
+    nodeBarColor: hexOrRgba(p.nodeBarColor, d.nodeBarColor),
+    nodeOpacity: Number.isFinite(opacity) ? Math.min(1, Math.max(0.1, opacity)) : d.nodeOpacity,
+    pathColor: hexOrRgba(p.pathColor, d.pathColor),
+    pulseColor: hexOrRgba(p.pulseColor, d.pulseColor),
+    pulseEnabled: p.pulseEnabled !== false
+  };
+}
+
 function hexToRgb(hex) {
   const value = hex.slice(1);
   return {
@@ -95,7 +140,10 @@ function normalizeSettings(source = {}) {
     resumeUrl: safeUrl(input.resumeUrl),
     copyright: field(input.copyright, 200),
     seoTitle: field(input.seoTitle, 180),
-    seoDescription: field(input.seoDescription, 320)
+    seoDescription: field(input.seoDescription, 320),
+    heroSkills: normalizeHeroSkills(input.heroSkills),
+    heroSoftware: normalizeHeroSoftware(input.heroSoftware),
+    heroPipeline: normalizeHeroPipeline(input.heroPipeline)
   };
 }
 

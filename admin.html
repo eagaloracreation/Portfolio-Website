@@ -1629,6 +1629,74 @@
               </div>
             </details>
 
+            <details class="panel rounded-xl xl:col-span-2" open>
+              <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
+                <span>Hero pipeline &amp; skills</span>
+                <span class="text-xs text-[#666666] font-normal">Home hero</span>
+              </summary>
+              <div class="px-6 pb-6 pt-5 border-t border-[#262626] space-y-6">
+                <div class="flex items-center justify-between gap-3">
+                  <p class="text-xs text-[#a0a0a0]">Edit the floating Fusion-style pipeline shown in the home hero. Skills appear as nodes in order.</p>
+                  <label class="inline-flex items-center gap-2 text-xs text-[#a0a0a0]"><input id="heroPipelineEnabled" type="checkbox" data-hero-setting="enabled" /> Enabled</label>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <label class="form-label mb-0">Skills (pipeline nodes)</label>
+                    <button type="button" id="addHeroSkillBtn" class="btn-secondary px-3 py-1.5 text-xs">Add skill</button>
+                  </div>
+                  <div id="heroSkillsRows" class="space-y-2"></div>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <label class="form-label mb-0">Software</label>
+                    <button type="button" id="addHeroSoftwareBtn" class="btn-secondary px-3 py-1.5 text-xs">Add software</button>
+                  </div>
+                  <div id="heroSoftwareRows" class="space-y-2"></div>
+                </div>
+
+                <div class="site-fields">
+                  <div>
+                    <label class="form-label" for="heroBgColor">Pipeline background</label>
+                    <input id="heroBgColor" class="form-input" type="text" data-hero-setting="bgColor" placeholder="transparent or rgba(...)" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="heroNodeOpacity">Node opacity</label>
+                    <input id="heroNodeOpacity" class="form-input" type="number" min="0.1" max="1" step="0.05" data-hero-setting="nodeOpacity" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="heroNodeColor">Node background</label>
+                    <input id="heroNodeColor" class="form-input" type="color" data-hero-setting="nodeColor" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="heroNodeBorderColor">Node border</label>
+                    <input id="heroNodeBorderColor" class="form-input" type="color" data-hero-setting="nodeBorderColor" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="heroNodeTextColor">Node text</label>
+                    <input id="heroNodeTextColor" class="form-input" type="color" data-hero-setting="nodeTextColor" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="heroNodeBarColor">Node bar/accent</label>
+                    <input id="heroNodeBarColor" class="form-input" type="color" data-hero-setting="nodeBarColor" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="heroPathColor">String color</label>
+                    <input id="heroPathColor" class="form-input" type="text" data-hero-setting="pathColor" placeholder="rgba(155,155,155,0.22)" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="heroPulseColor">Pulse color</label>
+                    <input id="heroPulseColor" class="form-input" type="text" data-hero-setting="pulseColor" placeholder="rgba(255,214,150,0.95)" />
+                  </div>
+                  <div class="flex items-end">
+                    <label class="inline-flex items-center gap-2 text-xs text-[#a0a0a0] pb-3"><input id="heroPulseEnabled" type="checkbox" data-hero-setting="pulseEnabled" /> Pulse enabled</label>
+                  </div>
+                </div>
+                <p class="settings-note">Colors accept hex (#rrggbb) or rgba(). Node shadow is removed by design to blend with background.</p>
+              </div>
+            </details>
+
             <details class="panel rounded-xl xl:col-span-2">
               <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
                 <span>Search &amp; sharing</span>
@@ -2088,6 +2156,48 @@
       return Number.isFinite(parsed) ? Math.min(4, Math.max(1, Math.round(parsed))) : 3;
     }
 
+    const DEFAULT_HERO_SKILLS = ["3D Modelling", "Shading & Texturing", "3D Animation", "3D Tracking", "Lighting", "Rendering", "Compositing", "Sound Design"];
+    const DEFAULT_HERO_SOFTWARE = [{ name: "Blender", detail: "3D & Animation" }, { name: "DaVinci Resolve", detail: "Color & Editing" }];
+    const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true };
+
+    function hexOrRgba(value, fallback) {
+      const raw = String(value ?? "").trim();
+      if (/^#[0-9a-f]{6}$/i.test(raw)) return raw;
+      if (/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i.test(raw)) return raw;
+      return fallback;
+    }
+    function normalizeHeroSkills(value) {
+      const src = Array.isArray(value) ? value : DEFAULT_HERO_SKILLS;
+      const items = src.map((s) => String(s ?? "").trim().slice(0, 60)).filter(Boolean).slice(0, 20);
+      return items.length ? items : DEFAULT_HERO_SKILLS.slice();
+    }
+    function normalizeHeroSoftware(value) {
+      const src = Array.isArray(value) ? value : DEFAULT_HERO_SOFTWARE;
+      const items = src.map((s) => {
+        if (typeof s === "string") return { name: s.trim().slice(0, 60), detail: "" };
+        if (!s || typeof s !== "object") return null;
+        return { name: String(s.name ?? "").trim().slice(0, 60), detail: String(s.detail ?? "").trim().slice(0, 60) };
+      }).filter((s) => s && s.name).slice(0, 20);
+      return items.length ? items : DEFAULT_HERO_SOFTWARE.map((s) => ({ ...s }));
+    }
+    function normalizeHeroPipeline(value) {
+      const p = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+      const d = DEFAULT_HERO_PIPELINE;
+      const opacity = Number(p.nodeOpacity);
+      return {
+        enabled: p.enabled !== false,
+        bgColor: hexOrRgba(p.bgColor, d.bgColor),
+        nodeColor: hexOrRgba(p.nodeColor, d.nodeColor),
+        nodeBorderColor: hexOrRgba(p.nodeBorderColor, d.nodeBorderColor),
+        nodeTextColor: hexOrRgba(p.nodeTextColor, d.nodeTextColor),
+        nodeBarColor: hexOrRgba(p.nodeBarColor, d.nodeBarColor),
+        nodeOpacity: Number.isFinite(opacity) ? Math.min(1, Math.max(0.1, opacity)) : d.nodeOpacity,
+        pathColor: hexOrRgba(p.pathColor, d.pathColor),
+        pulseColor: hexOrRgba(p.pulseColor, d.pulseColor),
+        pulseEnabled: p.pulseEnabled !== false
+      };
+    }
+
     function normalizeSiteSettings(raw) {
       const input = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
       const accent = /^#[0-9a-f]{6}$/i.test(String(input.accent || "").trim()) ? String(input.accent).trim() : "#d8b88a";
@@ -2116,7 +2226,10 @@
         resumeUrl: safeSettingUrl(input.resumeUrl),
         copyright: String(input.copyright ?? "").trim().slice(0, 200),
         seoTitle: String(input.seoTitle ?? "").trim().slice(0, 180),
-        seoDescription: String(input.seoDescription ?? "").trim().slice(0, 320)
+        seoDescription: String(input.seoDescription ?? "").trim().slice(0, 320),
+        heroSkills: normalizeHeroSkills(input.heroSkills),
+        heroSoftware: normalizeHeroSoftware(input.heroSoftware),
+        heroPipeline: normalizeHeroPipeline(input.heroPipeline)
       };
     }
 
@@ -3198,6 +3311,42 @@
         .join("");
     }
 
+    function renderHeroSettingsRows() {
+      if (!settingsDraft) return;
+      const skills = settingsDraft.heroSkills || [];
+      const software = settingsDraft.heroSoftware || [];
+      const skillHolder = el("heroSkillsRows");
+      const swHolder = el("heroSoftwareRows");
+      if (skillHolder) {
+        skillHolder.innerHTML = skills.map((skill, i) => `
+          <div class="custom-social-row" style="grid-template-columns:minmax(0,1fr) auto;">
+            <input class="form-input" type="text" maxlength="60" data-hero-skill="${i}" value="${escapeAttr(skill)}" placeholder="Skill name" />
+            <button type="button" class="icon-btn" data-hero-skill-remove="${i}" title="Remove skill" aria-label="Remove skill">${ICONS.remove}</button>
+          </div>`).join("");
+      }
+      if (swHolder) {
+        swHolder.innerHTML = software.map((sw, i) => `
+          <div class="custom-social-row">
+            <input class="form-input" type="text" maxlength="60" data-hero-sw-name="${i}" value="${escapeAttr(sw.name)}" placeholder="Software name" />
+            <input class="form-input" type="text" maxlength="60" data-hero-sw-detail="${i}" value="${escapeAttr(sw.detail || "")}" placeholder="Detail (optional)" />
+            <button type="button" class="icon-btn" data-hero-sw-remove="${i}" title="Remove software" aria-label="Remove software">${ICONS.remove}</button>
+          </div>`).join("");
+      }
+
+      const p = settingsDraft.heroPipeline || {};
+      const setVal = (id, val) => { const n = el(id); if (n) n.type === "checkbox" ? (n.checked = !!val) : (n.value = val ?? ""); };
+      setVal("heroPipelineEnabled", p.enabled);
+      setVal("heroBgColor", p.bgColor);
+      setVal("heroNodeOpacity", p.nodeOpacity);
+      setVal("heroNodeColor", p.nodeColor);
+      setVal("heroNodeBorderColor", p.nodeBorderColor);
+      setVal("heroNodeTextColor", p.nodeTextColor);
+      setVal("heroNodeBarColor", p.nodeBarColor);
+      setVal("heroPathColor", p.pathColor);
+      setVal("heroPulseColor", p.pulseColor);
+      setVal("heroPulseEnabled", p.pulseEnabled);
+    }
+
     function renderSiteSettings() {
       if (!settingsDraft) return;
       document.querySelectorAll("[data-setting]").forEach((input) => {
@@ -3209,6 +3358,7 @@
         input.value = settingsDraft.socials?.[key] || "";
       });
       renderCustomSocialRows();
+      renderHeroSettingsRows();
       document.querySelectorAll("[data-accent]").forEach((button) => {
         button.classList.toggle("active", button.getAttribute("data-accent").toLowerCase() === settingsDraft.accent.toLowerCase());
       });
@@ -3237,6 +3387,31 @@
           url: String(row.querySelector("[data-custom-social-url]")?.value || "")
         }));
       }
+
+      // Hero skills
+      const skillHolder = el("heroSkillsRows");
+      if (skillHolder) {
+        settingsDraft.heroSkills = [...skillHolder.querySelectorAll("[data-hero-skill]")]
+          .map((i) => String(i.value || "").trim().slice(0, 60)).filter(Boolean);
+      }
+      // Hero software
+      const swHolder = el("heroSoftwareRows");
+      if (swHolder) {
+        settingsDraft.heroSoftware = [...swHolder.querySelectorAll("[data-hero-sw-name]")].map((nameInput) => {
+          const i = nameInput.getAttribute("data-hero-sw-name");
+          const detail = swHolder.querySelector(`[data-hero-sw-detail="${i}"]`);
+          return { name: String(nameInput.value || "").trim().slice(0, 60), detail: String(detail?.value || "").trim().slice(0, 60) };
+        }).filter((s) => s.name);
+      }
+      // Hero pipeline
+      settingsDraft.heroPipeline = settingsDraft.heroPipeline || {};
+      document.querySelectorAll("[data-hero-setting]").forEach((input) => {
+        const key = input.getAttribute("data-hero-setting");
+        if (input.type === "checkbox") settingsDraft.heroPipeline[key] = input.checked;
+        else if (input.type === "number") settingsDraft.heroPipeline[key] = parseFloat(input.value);
+        else settingsDraft.heroPipeline[key] = input.value;
+      });
+
       applySiteAccent(settingsDraft.accent);
       if (el("accentPreview")) el("accentPreview").style.color = settingsDraft.accent;
       renderSiteLogoPreview();
@@ -5098,11 +5273,10 @@
       syncSiteSettingsFromForm();
     });
     el("view-site").addEventListener("input", (event) => {
-      if (!event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url]")) return;
-      syncSiteSettingsFromForm();
+      if (event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url], [data-hero-setting], [data-hero-skill], [data-hero-sw-name], [data-hero-sw-detail]")) syncSiteSettingsFromForm();
     });
     el("view-site").addEventListener("change", (event) => {
-      if (event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url]")) syncSiteSettingsFromForm();
+      if (event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url], [data-hero-setting], [data-hero-skill], [data-hero-sw-name], [data-hero-sw-detail]")) syncSiteSettingsFromForm();
     });
     el("addSocialLinkBtn").addEventListener("click", (event) => {
       event.preventDefault();
@@ -5128,6 +5302,33 @@
       renderSiteSettings();
       updateStatus();
       noteHistory();
+    });
+
+    el("addHeroSkillBtn").addEventListener("click", () => {
+      if (!settingsDraft) return; syncSiteSettingsFromForm();
+      settingsDraft.heroSkills = settingsDraft.heroSkills || [];
+      settingsDraft.heroSkills.push("New Skill");
+      renderSiteSettings(); noteHistory();
+    });
+    el("addHeroSoftwareBtn").addEventListener("click", () => {
+      if (!settingsDraft) return; syncSiteSettingsFromForm();
+      settingsDraft.heroSoftware = settingsDraft.heroSoftware || [];
+      settingsDraft.heroSoftware.push({ name: "New Software", detail: "" });
+      renderSiteSettings(); noteHistory();
+    });
+    el("heroSkillsRows").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-hero-skill-remove]");
+      if (!btn || !settingsDraft) return;
+      syncSiteSettingsFromForm();
+      settingsDraft.heroSkills.splice(Number(btn.getAttribute("data-hero-skill-remove")), 1);
+      renderSiteSettings(); noteHistory();
+    });
+    el("heroSoftwareRows").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-hero-sw-remove]");
+      if (!btn || !settingsDraft) return;
+      syncSiteSettingsFromForm();
+      settingsDraft.heroSoftware.splice(Number(btn.getAttribute("data-hero-sw-remove")), 1);
+      renderSiteSettings(); noteHistory();
     });
     document.querySelectorAll("[data-accent]").forEach((button) => {
       button.addEventListener("click", () => {

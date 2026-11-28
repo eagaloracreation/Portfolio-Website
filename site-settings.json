@@ -28,5 +28,31 @@
   "resumeUrl": "",
   "copyright": "© {year} Atharva Muthal. All rights reserved.",
   "seoTitle": "Atharva Muthal — 3D Artist & Video Editor",
-  "seoDescription": "Portfolio of Atharva Muthal, a 3D artist and video editor creating cinematic animation, product visuals and post-production work."
+  "seoDescription": "Portfolio of Atharva Muthal, a 3D artist and video editor creating cinematic animation, product visuals and post-production work.",
+  "heroSkills": [
+    "3D Modelling",
+    "Shading & Texturing",
+    "3D Animation",
+    "3D Tracking",
+    "Lighting",
+    "Rendering",
+    "Compositing",
+    "Sound Design"
+  ],
+  "heroSoftware": [
+    { "name": "Blender", "detail": "3D & Animation" },
+    { "name": "DaVinci Resolve", "detail": "Color & Editing" }
+  ],
+  "heroPipeline": {
+    "enabled": true,
+    "bgColor": "rgba(0,0,0,0)",
+    "nodeColor": "#3a3a3a",
+    "nodeBorderColor": "#5a5a5a",
+    "nodeTextColor": "#efefef",
+    "nodeBarColor": "#d8b88a",
+    "nodeOpacity": 0.72,
+    "pathColor": "rgba(155,155,155,0.22)",
+    "pulseColor": "rgba(255,214,150,0.95)",
+    "pulseEnabled": true
+  }
 }

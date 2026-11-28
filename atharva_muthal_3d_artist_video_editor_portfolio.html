@@ -82,6 +82,7 @@
       z-index: 0;
       pointer-events: none;
       overflow: visible;
+      background: var(--hero-network-bg, transparent);
     }
 
     .hero-network-svg {
@@ -122,23 +123,22 @@
       min-width: 156px;
       height: 38px;
       border-radius: 4px;
-      border: 1px solid #5a5a5a;
-      background: linear-gradient(180deg, #454545 0%, #323232 45%, #2a2a2a 100%);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 0 -1px 0 rgba(0,0,0,0.35);
-      color: #efefef;
+      border: 1px solid var(--hero-node-border, #5a5a5a);
+      background: var(--hero-node-bg, #3a3a3a);
+      box-shadow: none;
+      color: var(--hero-node-text, #efefef);
       font-size: 14px;
       font-weight: 500;
       letter-spacing: 0.005em;
       white-space: nowrap;
       will-change: left, top;
-      opacity: 0.72;
+      opacity: var(--hero-node-opacity, 0.72);
     }
 
     .hero-node-bar {
       width: 6px;
       border-radius: 3px 0 0 3px;
-      background: var(--node-color, #7a8a99);
-      box-shadow: inset -1px 0 0 rgba(0,0,0,0.3), inset 1px 0 0 rgba(255,255,255,0.08);
+      background: var(--node-color, var(--hero-node-bar, #7a8a99));
       flex-shrink: 0;
     }
 
@@ -555,16 +555,10 @@
             </a>
           </div>
 
-          <div class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-[#a0a0a0]">
+          <div id="heroSoftwareList" class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-[#a0a0a0]">
             <span class="font-heading uppercase tracking-[0.14em] text-[#666666]">Software</span>
-            <span class="inline-flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#d8b88a]/70"></span>
-              Blender
-            </span>
-            <span class="inline-flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#f5f5f5]/35"></span>
-              DaVinci Resolve
-            </span>
+            <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#d8b88a]/70"></span>Blender</span>
+            <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#f5f5f5]/35"></span>DaVinci Resolve</span>
           </div>
         </div>
       </div>
@@ -1252,28 +1246,22 @@
       const isMobile = window.matchMedia("(max-width: 767px)").matches;
       const ns = "http://www.w3.org/2000/svg";
 
-      // Real production order. Free-form layout (not strictly vertical/S) with randomness.
-      const base = isMobile
-        ? [
-            { label: "3D Modelling",        x: 20, y: 14, color: "#7a8a99" },
-            { label: "Shading & Texturing", x: 62, y: 18, color: "#8b7a99" },
-            { label: "3D Animation",        x: 78, y: 34, color: "#7a9984" },
-            { label: "3D Tracking",         x: 44, y: 42, color: "#998d7a" },
-            { label: "Lighting",            x: 24, y: 58, color: "#997a7a" },
-            { label: "Rendering",           x: 66, y: 62, color: "#7a9499" },
-            { label: "Compositing",         x: 46, y: 78, color: "#8a7a99" },
-            { label: "Sound Design",        x: 76, y: 90, color: "#99907a" }
-          ]
-        : [
-            { label: "3D Modelling",        x: 28, y: 14, color: "#7a8a99" },
-            { label: "Shading & Texturing", x: 56, y: 20, color: "#8b7a99" },
-            { label: "3D Animation",        x: 80, y: 30, color: "#7a9984" },
-            { label: "3D Tracking",         x: 62, y: 44, color: "#998d7a" },
-            { label: "Lighting",            x: 34, y: 54, color: "#997a7a" },
-            { label: "Rendering",           x: 72, y: 62, color: "#7a9499" },
-            { label: "Compositing",         x: 46, y: 76, color: "#8a7a99" },
-            { label: "Sound Design",        x: 78, y: 88, color: "#99907a" }
-          ];
+      const hs = (window.siteSettings && window.siteSettings.heroSettings) || {};
+      const pipeline = hs.pipeline || {};
+      const skills = Array.isArray(hs.skills) && hs.skills.length
+        ? hs.skills
+        : ["3D Modelling","Shading & Texturing","3D Animation","3D Tracking","Lighting","Rendering","Compositing","Sound Design"];
+      const nodeBar = pipeline.nodeBarColor || "#d8b88a";
+      const basePos = isMobile
+        ? [{x:20,y:14},{x:62,y:18},{x:78,y:34},{x:44,y:42},{x:24,y:58},{x:66,y:62},{x:46,y:78},{x:76,y:90}]
+        : [{x:28,y:14},{x:56,y:20},{x:80,y:30},{x:62,y:44},{x:34,y:54},{x:72,y:62},{x:46,y:76},{x:78,y:88}];
+      const base = skills.map((label, i) => {
+        const p = basePos[i % basePos.length];
+        // Spread extras around if more than 8
+        const extraY = i >= basePos.length ? (10 + ((i - basePos.length) * 10)) % 80 + 10 : p.y;
+        const extraX = i >= basePos.length ? 20 + ((i * 17) % 60) : p.x;
+        return { label, x: extraX, y: extraY, color: nodeBar };
+      });
 
       const jitterX = isMobile ? 12 : 14;
       const jitterY = isMobile ? 6 : 7;
@@ -1295,40 +1283,29 @@
       svg.setAttribute("preserveAspectRatio", "none");
 
       const defs = document.createElementNS(ns, "defs");
+      const pathColor = pipeline.pathColor || "rgba(155,155,155,0.22)";
+      const pulseColor = pipeline.pulseColor || "rgba(255,214,150,0.95)";
+      const pulseEnabled = pipeline.pulseEnabled !== false;
 
-      // Glow filter for pulse
       const pulseFilter = document.createElementNS(ns, "filter");
       pulseFilter.setAttribute("id", "heroPulseGlow");
-      pulseFilter.setAttribute("x", "-50%");
-      pulseFilter.setAttribute("y", "-50%");
-      pulseFilter.setAttribute("width", "200%");
-      pulseFilter.setAttribute("height", "200%");
+      pulseFilter.setAttribute("x", "-50%"); pulseFilter.setAttribute("y", "-50%");
+      pulseFilter.setAttribute("width", "200%"); pulseFilter.setAttribute("height", "200%");
       const blur = document.createElementNS(ns, "feGaussianBlur");
-      blur.setAttribute("stdDeviation", "1.4");
-      blur.setAttribute("result", "blur");
+      blur.setAttribute("stdDeviation", "1.4"); blur.setAttribute("result", "blur");
       const merge = document.createElementNS(ns, "feMerge");
       const m1 = document.createElementNS(ns, "feMergeNode"); m1.setAttribute("in", "blur");
       const m2 = document.createElementNS(ns, "feMergeNode"); m2.setAttribute("in", "SourceGraphic");
-      merge.appendChild(m1); merge.appendChild(m2);
-      pulseFilter.appendChild(blur); pulseFilter.appendChild(merge);
-      defs.appendChild(pulseFilter);
+      merge.append(m1, m2); pulseFilter.append(blur, merge); defs.appendChild(pulseFilter);
 
-      // Gradients for fading input/output tails on individual segments
-      const fadeGradIn = document.createElementNS(ns, "linearGradient");
-      fadeGradIn.setAttribute("id", "heroFadeGradIn");
-      fadeGradIn.setAttribute("gradientUnits", "userSpaceOnUse");
-      [["0%","rgba(155,155,155,0)"],["100%","rgba(155,155,155,0.24)"]].forEach(([o,c]) => {
-        const s = document.createElementNS(ns, "stop"); s.setAttribute("offset", o); s.setAttribute("stop-color", c); fadeGradIn.appendChild(s);
-      });
-      defs.appendChild(fadeGradIn);
-
-      const fadeGradOut = document.createElementNS(ns, "linearGradient");
-      fadeGradOut.setAttribute("id", "heroFadeGradOut");
-      fadeGradOut.setAttribute("gradientUnits", "userSpaceOnUse");
-      [["0%","rgba(155,155,155,0.24)"],["100%","rgba(155,155,155,0)"]].forEach(([o,c]) => {
-        const s = document.createElementNS(ns, "stop"); s.setAttribute("offset", o); s.setAttribute("stop-color", c); fadeGradOut.appendChild(s);
-      });
-      defs.appendChild(fadeGradOut);
+      const mkGrad = (id, stops) => {
+        const g = document.createElementNS(ns, "linearGradient");
+        g.setAttribute("id", id); g.setAttribute("gradientUnits", "userSpaceOnUse");
+        stops.forEach(([o,c]) => { const s = document.createElementNS(ns, "stop"); s.setAttribute("offset",o); s.setAttribute("stop-color",c); g.appendChild(s); });
+        defs.appendChild(g); return g;
+      };
+      const fadeGradIn = mkGrad("heroFadeGradIn", [["0%","rgba(155,155,155,0)"],["100%", pathColor]]);
+      const fadeGradOut = mkGrad("heroFadeGradOut", [["0%", pathColor],["100%","rgba(155,155,155,0)"]]);
       svg.appendChild(defs);
 
       // One path/pulse/dot per connection to avoid clutter
@@ -1344,11 +1321,13 @@
         segPulse.setAttribute("class", "hero-network-pulse");
         segPulse.setAttribute("vector-effect", "non-scaling-stroke");
         segPulse.setAttribute("filter", "url(#heroPulseGlow)");
+        segPulse.setAttribute("stroke", pulseColor);
         svg.appendChild(segPulse);
 
         const segDot = document.createElementNS(ns, "circle");
         segDot.setAttribute("class", "hero-pulse-dot");
         segDot.setAttribute("r", isMobile ? "1.4" : "1.7");
+        segDot.setAttribute("fill", pulseColor);
         svg.appendChild(segDot);
 
         segments.push({ path: segPath, pulse: segPulse, dot: segDot });
@@ -1453,7 +1432,6 @@
 
       let raf = 0;
       const pulseDuration = 5000;
-      const pulseLength = 16; // path-length units
 
       function frame(t) {
         const pts = layout.map((n) => {
@@ -1480,19 +1458,17 @@
           s.pulse.setAttribute("d", seg.d);
           if (seg.fade === "in") s.path.setAttribute("stroke", "url(#heroFadeGradIn)");
           else if (seg.fade === "out") s.path.setAttribute("stroke", "url(#heroFadeGradOut)");
-          else s.path.setAttribute("stroke", "rgba(155,155,155,0.22)");
+          else s.path.setAttribute("stroke", pathColor);
 
           const total = s.path.getTotalLength();
-          if (total <= 0) {
-            s.dot.style.opacity = "0";
-            return;
-          }
+          if (total <= 0) { s.dot.style.opacity = "0"; return; }
 
-          if (!reduceMotion) {
+          if (!reduceMotion && pulseEnabled) {
             const progress = ((t / pulseDuration) - (i * 0.085)) % 1;
             const p = progress < 0 ? progress + 1 : progress;
             const dash = Math.max(6, total * 0.28);
-            s.pulse.style.opacity = "0.95";
+            s.pulse.style.display = "";
+            s.dot.style.display = "";
             s.pulse.setAttribute("stroke-dasharray", `${dash.toFixed(2)} ${(total - dash).toFixed(2)}`);
             s.pulse.setAttribute("stroke-dashoffset", String(total * (1 - p)));
             const pt = s.path.getPointAtLength(total * p);
@@ -1502,9 +1478,7 @@
             s.dot.style.opacity = String(edgeFade);
             s.pulse.style.opacity = String(0.45 + edgeFade * 0.55);
           } else {
-            s.pulse.setAttribute("stroke-dasharray", `${total}`);
-            s.pulse.setAttribute("stroke-dashoffset", "0");
-            s.pulse.style.opacity = "0.18";
+            s.pulse.style.opacity = "0";
             s.dot.style.opacity = "0";
           }
         });
@@ -1516,10 +1490,31 @@
       window.__heroNetworkCleanup = () => { if (raf) cancelAnimationFrame(raf); };
     }
 
+    function applyHeroSettings() {
+      const hs = (window.siteSettings && window.siteSettings.heroSettings) || {};
+      const pipeline = hs.pipeline || {};
+      const root = document.documentElement.style;
+      root.setProperty("--hero-network-bg", pipeline.bgColor || "transparent");
+      root.setProperty("--hero-node-bg", pipeline.nodeColor || "#3a3a3a");
+      root.setProperty("--hero-node-border", pipeline.nodeBorderColor || "#5a5a5a");
+      root.setProperty("--hero-node-text", pipeline.nodeTextColor || "#efefef");
+      root.setProperty("--hero-node-bar", pipeline.nodeBarColor || "#d8b88a");
+      root.setProperty("--hero-node-opacity", String(pipeline.nodeOpacity ?? 0.72));
+
+      const sw = Array.isArray(hs.software) ? hs.software.filter(s => s && s.name) : [];
+      const swEl = document.getElementById("heroSoftwareList");
+      if (swEl && sw.length) {
+        swEl.innerHTML = `<span class="font-heading uppercase tracking-[0.14em] text-[#666666]">Software</span>` +
+          sw.map((s, i) => `<span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full" style="background:${i===0?'var(--hero-node-bar, #d8b88a)':'rgba(245,245,245,0.35)'}"></span>${escapeHtml(s.name)}</span>`).join("");
+      }
+      initHeroNetwork();
+    }
+
     // ==================== INITIALIZE ====================
     document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("yearSpan").textContent = new Date().getFullYear();
-      initHeroNetwork();
+      applyHeroSettings();
+      window.addEventListener("siteSettingsApplied", applyHeroSettings);
       let heroResizeTimer;
       window.addEventListener("resize", () => {
         clearTimeout(heroResizeTimer);

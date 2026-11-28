@@ -29,7 +29,21 @@
     resumeUrl: "",
     copyright: "© {year} Atharva Muthal. All rights reserved.",
     seoTitle: "Atharva Muthal — 3D Artist & Video Editor",
-    seoDescription: "Portfolio of Atharva Muthal, a 3D artist and video editor creating cinematic animation, product visuals and post-production work."
+    seoDescription: "Portfolio of Atharva Muthal, a 3D artist and video editor creating cinematic animation, product visuals and post-production work.",
+    heroSkills: ["3D Modelling", "Shading & Texturing", "3D Animation", "3D Tracking", "Lighting", "Rendering", "Compositing", "Sound Design"],
+    heroSoftware: [{ name: "Blender", detail: "3D & Animation" }, { name: "DaVinci Resolve", detail: "Color & Editing" }],
+    heroPipeline: {
+      enabled: true,
+      bgColor: "rgba(0,0,0,0)",
+      nodeColor: "#3a3a3a",
+      nodeBorderColor: "#5a5a5a",
+      nodeTextColor: "#efefef",
+      nodeBarColor: "#d8b88a",
+      nodeOpacity: 0.72,
+      pathColor: "rgba(155,155,155,0.22)",
+      pulseColor: "rgba(255,214,150,0.95)",
+      pulseEnabled: true
+    }
   };
 
   window.siteSettings = Object.assign({}, DEFAULTS, { socials: Object.assign({}, DEFAULTS.socials) });
@@ -74,6 +88,47 @@
     return Number.isFinite(parsed) ? Math.min(4, Math.max(1, Math.round(parsed))) : 3;
   }
 
+  function normalizeHeroSkills(value) {
+    const src = Array.isArray(value) ? value : DEFAULTS.heroSkills;
+    const items = src.map((s) => String(s ?? "").trim().slice(0, 60)).filter(Boolean).slice(0, 20);
+    return items.length ? items : DEFAULTS.heroSkills.slice();
+  }
+
+  function normalizeHeroSoftware(value) {
+    const src = Array.isArray(value) ? value : DEFAULTS.heroSoftware;
+    const items = src.map((s) => {
+      if (typeof s === "string") return { name: s.trim().slice(0, 60), detail: "" };
+      if (!s || typeof s !== "object") return null;
+      return { name: String(s.name ?? "").trim().slice(0, 60), detail: String(s.detail ?? "").trim().slice(0, 60) };
+    }).filter((s) => s && s.name).slice(0, 20);
+    return items.length ? items : DEFAULTS.heroSoftware.map((s) => ({ ...s }));
+  }
+
+  function hexOrRgba(value, fallback) {
+    const raw = String(value ?? "").trim();
+    if (/^#[0-9a-f]{6}$/i.test(raw)) return raw;
+    if (/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i.test(raw)) return raw;
+    return fallback;
+  }
+
+  function normalizeHeroPipeline(value) {
+    const p = value && typeof value === "object" ? value : {};
+    const d = DEFAULTS.heroPipeline;
+    const opacity = Number(p.nodeOpacity);
+    return {
+      enabled: p.enabled !== false,
+      bgColor: hexOrRgba(p.bgColor, d.bgColor),
+      nodeColor: hexOrRgba(p.nodeColor, d.nodeColor),
+      nodeBorderColor: hexOrRgba(p.nodeBorderColor, d.nodeBorderColor),
+      nodeTextColor: hexOrRgba(p.nodeTextColor, d.nodeTextColor),
+      nodeBarColor: hexOrRgba(p.nodeBarColor, d.nodeBarColor),
+      nodeOpacity: Number.isFinite(opacity) ? Math.min(1, Math.max(0.1, opacity)) : d.nodeOpacity,
+      pathColor: hexOrRgba(p.pathColor, d.pathColor),
+      pulseColor: hexOrRgba(p.pulseColor, d.pulseColor),
+      pulseEnabled: p.pulseEnabled !== false
+    };
+  }
+
   function applyGridSettings(settings) {
     const values = {
       home: gridColumns(settings.homeProjectsPerRow),
@@ -113,7 +168,13 @@
   }
 
   function apply(settings) {
-    const next = Object.assign({}, DEFAULTS, settings || {}, { socials: Object.assign({}, DEFAULTS.socials, (settings && settings.socials) || {}) });
+    const src = settings || {};
+    const next = Object.assign({}, DEFAULTS, src, { socials: Object.assign({}, DEFAULTS.socials, src.socials || {}) });
+    next.heroSkills = normalizeHeroSkills(src.heroSkills);
+    next.heroSoftware = normalizeHeroSoftware(src.heroSoftware);
+    next.heroPipeline = normalizeHeroPipeline(src.heroPipeline);
+    // Convenient shape for hero renderer
+    next.heroSettings = { skills: next.heroSkills, software: next.heroSoftware, pipeline: next.heroPipeline };
     window.siteSettings = next;
 
     const parts = accentParts(next.accent);
