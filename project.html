@@ -100,6 +100,63 @@
     .prose-copy p { color: var(--text-secondary); line-height: 1.85; font-size: 0.95rem; }
     .prose-copy p + p { margin-top: 1.4rem; }
 
+    /* ---------- Project layout rows ---------- */
+    .row-section { display: grid; gap: 4.5rem; }
+    .row-section.hidden { display: none; }
+    .project-row { display: grid; gap: 1.5rem; }
+    .row-block { display: grid; gap: 1.25rem; min-width: 0; }
+    .row-copy { max-width: 44rem; }
+    .row-eyebrow { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+    .row-heading { font-family: var(--font-heading); font-size: 1.75rem; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; margin-top: 0.75rem; }
+    .row-body { margin-top: 1rem; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.85; }
+    .row-body p { white-space: pre-line; }
+    .row-body p + p { margin-top: 1.4rem; }
+    .row-media { border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; background-color: var(--bg-surface); }
+    .row-media a { display: block; }
+    .row-media img,
+    .row-media video,
+    .row-media iframe,
+    .row-grid-item img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border: 0;
+      background-color: var(--bg-primary);
+    }
+    .row-media video,
+    .row-media iframe { object-fit: contain; }
+    .row-photo-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    .row-grid-item { border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; background-color: var(--bg-surface); }
+    .row-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.7rem 1.5rem;
+      border: 1px solid var(--accent);
+      border-radius: 0.5rem;
+      background-color: var(--accent);
+      color: #0d0d0d;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.25s var(--ease-out);
+    }
+    .row-button:hover { background-color: #e8cfa9; transform: translateY(-1px); }
+    .row-two-column { grid-template-columns: var(--row-split, 50%) minmax(0, 1fr); align-items: var(--row-align, center); }
+    .row-column { display: grid; gap: 1.5rem; min-width: 0; }
+
+    @media (min-width: 640px) {
+      .row-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1024px) {
+      .row-photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 639px) {
+      .row-two-column { grid-template-columns: minmax(0, 1fr); }
+    }
+
     ::-webkit-scrollbar { width: 9px; }
     ::-webkit-scrollbar-track { background: #0d0d0d; }
     ::-webkit-scrollbar-thumb { background: #2c2c2c; border-radius: 9px; }
@@ -138,6 +195,8 @@
           <a id="videoLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden btn-primary inline-flex items-center gap-2 mt-9 px-6 py-3 rounded-lg text-sm font-semibold">Watch video ↗</a>
         </div>
       </div>
+
+      <section id="rowsSection" class="row-section mt-20 hidden" aria-label="Project layout"></section>
 
       <section id="gallerySection" class="mt-20 hidden">
         <h2 class="font-heading text-2xl font-semibold tracking-tight">Gallery</h2>
@@ -225,6 +284,212 @@
       }
     }
 
+    const ROW_TYPES = ["text", "image", "video", "photo-grid", "embed", "button", "two-column"];
+    const BLOCK_TYPES = ["text", "image", "video", "photo-grid", "embed", "button"];
+    const LEGACY_ROW_TYPES = ["text", "image", "text-image", "image-text", "three-images", "two-images"];
+
+    function rowId(value, prefix) {
+      return String(value ?? "").trim().slice(0, 100) || `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function rowParagraphs(value) {
+      const parts = Array.isArray(value)
+        ? value.map((part) => String(part ?? "").trim()).filter(Boolean)
+        : String(value ?? "").split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+      return parts.slice(0, 50).join("\n\n");
+    }
+
+    function rowBlock(raw, fallbackType) {
+      const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+      const type = BLOCK_TYPES.includes(source.type)
+        ? source.type
+        : BLOCK_TYPES.includes(fallbackType) ? fallbackType : "text";
+      const items = Array.isArray(source.items)
+        ? source.items.slice(0, 100).map((item) => {
+            if (typeof item === "string") return { url: item.trim(), caption: "" };
+            if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+            const url = String(item.url ?? item.src ?? item.path ?? "").trim();
+            if (!url) return null;
+            return { url, caption: String(item.caption ?? "").trim() };
+          }).filter(Boolean)
+        : [];
+      return {
+        id: rowId(source.id, "block"),
+        type,
+        eyebrow: String(source.eyebrow ?? "").trim(),
+        heading: String(source.heading ?? "").trim(),
+        body: rowParagraphs(source.body),
+        url: String(source.url ?? source.src ?? source.path ?? "").trim(),
+        caption: String(source.caption ?? "").trim(),
+        label: String(source.label ?? "").trim(),
+        href: String(source.href ?? "").trim(),
+        items
+      };
+    }
+
+    function normalizeRows(value) {
+      if (!Array.isArray(value)) return [];
+      return value.slice(0, 50).map((item) => {
+        if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+        const id = rowId(item.id, "row");
+        const align = ["top", "center", "bottom"].includes(item.align) ? item.align : "center";
+        const parsedSplit = item.split === undefined || item.split === null || item.split === "" ? 50 : Number(item.split);
+        const split = Number.isFinite(parsedSplit) ? Math.min(75, Math.max(25, Math.round(parsedSplit))) : 50;
+        const hasBlocks = Array.isArray(item.blocks) && item.blocks.length > 0;
+        const hasColumns = Array.isArray(item.columns)
+          && item.columns.some((column) => Array.isArray(column) && column.length > 0);
+        const hasLegacyFields = Array.isArray(item.imageUrls)
+          || ["eyebrow", "heading", "body"].some((key) => item[key] !== undefined);
+        const legacyType = LEGACY_ROW_TYPES.includes(item.type) ? item.type : "";
+
+        if (hasLegacyFields && !hasBlocks && !hasColumns) {
+          const kind = legacyType || "text";
+          const urls = Array.isArray(item.imageUrls)
+            ? item.imageUrls.slice(0, 3).map((url) => String(url ?? "").trim()).filter(Boolean)
+            : [];
+          const legacyBlock = (type, extra) => rowBlock({
+            id: `${String(item.id ?? "").trim()}-${type}`,
+            type,
+            ...extra
+          }, type);
+          if (kind === "text-image" || kind === "image-text") {
+            const text = legacyBlock("text", { eyebrow: item.eyebrow, heading: item.heading, body: item.body });
+            const image = legacyBlock("image", { url: urls[0] || "" });
+            return {
+              id,
+              type: "two-column",
+              align: "center",
+              split: 50,
+              blocks: [],
+              columns: kind === "text-image" ? [[text], [image]] : [[image], [text]]
+            };
+          }
+          if (kind === "two-images" || kind === "three-images") {
+            return {
+              id,
+              type: "photo-grid",
+              align: "center",
+              split: 50,
+              blocks: [legacyBlock("photo-grid", { items: urls.map((url) => ({ url, caption: "" })) })],
+              columns: []
+            };
+          }
+          if (kind === "image") {
+            return {
+              id,
+              type: "image",
+              align: "center",
+              split: 50,
+              blocks: [legacyBlock("image", { url: urls[0] || "" })],
+              columns: []
+            };
+          }
+          return {
+            id,
+            type: "text",
+            align: "center",
+            split: 50,
+            blocks: [legacyBlock("text", { eyebrow: item.eyebrow, heading: item.heading, body: item.body })],
+            columns: []
+          };
+        }
+
+        const type = ROW_TYPES.includes(item.type) ? item.type : "text";
+        const blocks = Array.isArray(item.blocks)
+          ? item.blocks.slice(0, 100).map((entry) => rowBlock(entry, type))
+          : [];
+        const columns = (Array.isArray(item.columns) ? item.columns.slice(0, 2) : []).map((column) =>
+          Array.isArray(column) ? column.slice(0, 100).map((entry) => rowBlock(entry)) : []
+        );
+        while (columns.length < 2) columns.push([]);
+        if (type === "two-column" && !columns.some((column) => column.length) && blocks.length) {
+          const midpoint = Math.ceil(blocks.length / 2);
+          columns[0] = blocks.slice(0, midpoint);
+          columns[1] = blocks.slice(midpoint);
+        }
+        return {
+          id,
+          type,
+          align,
+          split,
+          blocks: type === "two-column" ? [] : blocks,
+          columns: type === "two-column" ? columns : []
+        };
+      }).filter(Boolean);
+    }
+
+    function rowCopyHtml(block) {
+      const eyebrow = block.eyebrow ? `<p class="row-eyebrow">${escapeHtml(block.eyebrow)}</p>` : "";
+      const heading = block.heading ? `<h3 class="row-heading">${escapeHtml(block.heading)}</h3>` : "";
+      const body = block.body
+        ? `<div class="row-body">${block.body.split(/\n\s*\n/).map((part) => `<p>${escapeHtml(part.trim())}</p>`).join("")}</div>`
+        : "";
+      return `${eyebrow}${heading}${body}` ? `<div class="row-copy">${eyebrow}${heading}${body}</div>` : "";
+    }
+
+    function rowMediaHtml(block, index, title) {
+      const url = safeUrl(block.url);
+      if (url === "#") return "";
+      const label = block.caption || block.heading || `${title} media ${index + 1}`;
+      let media = "";
+      if (block.type === "video" || block.type === "embed") {
+        const embed = youtubeEmbed(url);
+        if (embed) {
+          media = `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        } else if (block.type === "video") {
+          media = `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${escapeHtml(label)}"></video>`;
+        } else {
+          media = `<iframe src="${escapeHtml(url)}" title="${escapeHtml(label)}" loading="lazy" referrerpolicy="no-referrer"></iframe>`;
+        }
+      } else {
+        media = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(url)}" alt="${escapeHtml(label)}" loading="lazy" /></a>`;
+      }
+      const caption = block.caption ? `<figcaption class="gallery-caption">${escapeHtml(block.caption)}</figcaption>` : "";
+      return `<figure class="row-media">${media}${caption}</figure>`;
+    }
+
+    function rowGridHtml(block, title) {
+      const items = block.items.filter((item) => safeUrl(item.url) !== "#");
+      if (!items.length) return "";
+      return `<div class="row-photo-grid">${items.map((item, index) => {
+        const url = safeUrl(item.url);
+        const alt = item.caption || `${title} image ${index + 1}`;
+        const caption = item.caption ? `<figcaption class="gallery-caption">${escapeHtml(item.caption)}</figcaption>` : "";
+        return `<figure class="row-grid-item"><img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" loading="lazy" />${caption}</figure>`;
+      }).join("")}</div>`;
+    }
+
+    function rowButtonHtml(block) {
+      if (!block.href) return "";
+      const href = safeUrl(block.href);
+      return `<a class="row-button" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.label || "View more")}</a>`;
+    }
+
+    function rowBlockHtml(block, index, title) {
+      const copy = rowCopyHtml(block);
+      let content = "";
+      if (block.type === "photo-grid") content = rowGridHtml(block, title);
+      else if (block.type === "button") content = rowButtonHtml(block);
+      else if (["image", "video", "embed"].includes(block.type)) content = rowMediaHtml(block, index, title);
+      return `${copy}${content}` ? `<div class="row-block">${copy}${content}</div>` : "";
+    }
+
+    function renderRows(value, title) {
+      return normalizeRows(value).map((row) => {
+        const align = { top: "start", center: "center", bottom: "end" }[row.align] || "center";
+        if (row.type === "two-column") {
+          const columns = row.columns.map((column) =>
+            column.map((block, index) => rowBlockHtml(block, index, title)).filter(Boolean).join("")
+          );
+          if (!columns.some(Boolean)) return "";
+          const style = `--row-split:${row.split}%;--row-align:${align}`;
+          return `<div class="project-row row-two-column" style="${escapeHtml(style)}">${columns.map((html) => `<div class="row-column">${html}</div>`).join("")}</div>`;
+        }
+        const blocks = row.blocks.map((block, index) => rowBlockHtml(block, index, title)).join("");
+        return blocks ? `<div class="project-row row-single">${blocks}</div>` : "";
+      }).filter(Boolean).join("");
+    }
+
     function placeholder(artKey) {
       return `<div class="w-full h-full flex items-center justify-center bg-[#161616] text-xs uppercase tracking-[0.24em] text-[#666666]">${escapeHtml(artKey || "3D")}</div>`;
     }
@@ -271,8 +536,21 @@
         el("videoLink").classList.remove("hidden");
       }
 
+      let rowsHtml = "";
+      try {
+        rowsHtml = renderRows(project.rows, project.title);
+      } catch (err) {
+        rowsHtml = "";
+      }
+      if (rowsHtml) {
+        el("rowsSection").innerHTML = rowsHtml;
+        el("rowsSection").classList.remove("hidden");
+      } else {
+        el("rowsSection").classList.add("hidden");
+      }
+
       const gallery = normalizeGallery(project.gallery);
-      if (gallery.length) {
+      if (gallery.length && !rowsHtml) {
         el("galleryGrid").innerHTML = gallery
           .map((item, index) => {
             const url = safeUrl(item.url);
@@ -292,6 +570,8 @@
           })
           .join("");
         el("gallerySection").classList.remove("hidden");
+      } else {
+        el("gallerySection").classList.add("hidden");
       }
 
       const index = projects.findIndex((item) => item.id === project.id);

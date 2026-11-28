@@ -2,6 +2,9 @@ const crypto = require("crypto");
 
 const AUTH_FILE = "admin-auth.json";
 
+// TEMPORARY: allow publishing without an admin password. Set back to false to restore auth.
+const AUTH_DISABLED = false;
+
 function send(res, status, payload) {
   res.status(status);
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -108,6 +111,7 @@ function cors(res) {
 
 module.exports = {
   AUTH_FILE,
+  AUTH_DISABLED,
   cors,
   getConfig,
   passwordHash,
