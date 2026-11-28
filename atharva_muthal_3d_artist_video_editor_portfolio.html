@@ -66,26 +66,107 @@
       border-bottom: 1px solid var(--border-subtle);
     }
 
-    /* Minimalist Surface Card (Hero Skills/Software Panel) */
+    /* Minimalist Surface Card */
     .surface-panel {
       background-color: var(--bg-surface);
       border: 1px solid var(--border-subtle);
     }
 
-    /* Skill Pill Tags */
-    .skill-pill {
-      background-color: rgba(255, 255, 255, 0.025);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      transition: border-color 0.25s var(--ease-out),
-                  color 0.25s var(--ease-out),
-                  background-color 0.25s var(--ease-out);
+    /* Hero floating skill network */
+    .hero-network {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
     }
 
-    .skill-pill:hover {
-      border-color: var(--accent);
-      color: var(--text-primary);
-      background-color: var(--accent-soft);
+    .hero-network-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-network-path {
+      fill: none;
+      stroke: rgba(216, 184, 138, 0.16);
+      stroke-width: 1.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .hero-network-pulse {
+      fill: none;
+      stroke: rgba(216, 184, 138, 0.95);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 4px rgba(216, 184, 138, 0.65));
+    }
+
+    .hero-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(216, 184, 138, 0.22);
+      background-color: rgba(22, 22, 22, 0.82);
+      color: #d6d6d6;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      animation: heroNodeFloat 8s ease-in-out infinite;
+    }
+
+    .hero-node::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='190' viewBox='0 0 190 190'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.7'/%3E%3C/svg%3E");
+      background-size: 190px 190px;
+      mix-blend-mode: overlay;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .hero-node::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      margin-left: -2.5px;
+      margin-top: -2.5px;
+      border-radius: 50%;
+      background: rgba(216, 184, 138, 0.7);
+      box-shadow: 0 0 0 4px rgba(216, 184, 138, 0.08);
+      opacity: 0;
+    }
+
+    .hero-node-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes heroNodeFloat {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+      50% { transform: translate(-50%, -50%) translateY(-5px); }
+    }
+
+    @media (max-width: 767px) {
+      .hero-network { opacity: 0.45; }
+      .hero-node { font-size: 10px; padding: 0.4rem 0.7rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-node { animation: none; }
     }
 
     /* Primary & Secondary CTA Buttons */
@@ -363,12 +444,16 @@
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1">
 
-    <!-- ==================== 2. HERO SECTION (TWO-COLUMN SPLIT) ==================== -->
-    <section id="home" class="page-container pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-28 lg:pb-32">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 items-center">
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section id="home" class="relative overflow-hidden">
+      <!-- Floating production pipeline background -->
+      <div id="heroNetwork" class="hero-network" aria-hidden="true">
+        <svg id="heroNetworkSvg" class="hero-network-svg" preserveAspectRatio="none"></svg>
+        <!-- Nodes are injected by JS in production order -->
+      </div>
 
-        <!-- Left Column: Name, Subtitle, Concise Bio & Side-by-Side CTAs -->
-        <div class="md:col-span-6 lg:col-span-6 reveal">
+      <div class="page-container relative z-10 pt-16 pb-20 sm:pt-24 sm:pb-28 lg:pt-32 lg:pb-36">
+        <div class="max-w-3xl reveal">
           <h1 data-site-field="siteName" class="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#f5f5f5] leading-[1.06]">
             Atharva Muthal
           </h1>
@@ -377,7 +462,7 @@
             3D Artist and Video Editor
           </p>
 
-          <p data-site-field="tagline" class="mt-5 text-[#a0a0a0] text-sm sm:text-base leading-relaxed max-w-md">
+          <p data-site-field="tagline" class="mt-5 text-[#a0a0a0] text-sm sm:text-base leading-relaxed max-w-xl">
             Specializing in 3D animation, compositing, and post-production workflows in Blender and DaVinci Resolve.
           </p>
 
@@ -385,7 +470,6 @@
           <p id="siteLocation" class="hidden mt-1 text-xs text-[#666666]"></p>
           <a id="siteResumeLink" data-site-resume href="#" class="hidden mt-3 inline-flex items-center gap-1.5 text-xs text-[#a0a0a0] hover:text-[#d8b88a] transition-colors">Download résumé ↗</a>
 
-          <!-- Two Side-by-Side CTA Buttons -->
           <div class="mt-8 flex flex-wrap items-center gap-3.5">
             <a
               href="projects.html"
@@ -404,70 +488,19 @@
               <span>Contact</span>
             </a>
           </div>
-        </div>
 
-        <!-- Right Column: Skills & Software Directly Alongside Hero Identity -->
-        <div class="md:col-span-6 lg:col-span-6 reveal" style="transition-delay: 90ms;">
-          <div class="surface-panel rounded-xl p-6 sm:p-7 space-y-6">
-
-            <!-- Skills -->
-            <div>
-              <h2 class="font-heading text-xs uppercase tracking-[0.16em] text-[#a0a0a0] font-medium mb-3.5">
-                Skills
-              </h2>
-              <div class="flex flex-wrap gap-2">
-                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">3D Modelling</span>
-                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">Shading &amp; Texturing</span>
-                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">Lighting</span>
-                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">3D Animation</span>
-                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">3D Tracking</span>
-                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">Rendering</span>
-                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">Compositing</span>
-                <span class="skill-pill px-3.5 py-1.5 rounded-full text-xs font-medium">Sound Design</span>
-              </div>
-            </div>
-
-            <div class="h-px bg-[#262626] w-full"></div>
-
-            <!-- Software -->
-            <div>
-              <h2 class="font-heading text-xs uppercase tracking-[0.16em] text-[#a0a0a0] font-medium mb-3.5">
-                Software
-              </h2>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <!-- Blender -->
-                <div class="flex items-center gap-3 p-3.5 rounded-lg bg-[#0d0d0d] border border-[#262626] hover:border-[#3d3d3d] transition-colors">
-                  <div class="w-8 h-8 rounded-md bg-[#d8b88a]/10 border border-[#d8b88a]/25 flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 text-[#d8b88a]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
-                    </svg>
-                  </div>
-                  <div class="min-w-0">
-                    <p class="text-sm font-medium text-[#f5f5f5] truncate">Blender</p>
-                    <p class="text-[11px] text-[#a0a0a0] truncate">3D &amp; Animation</p>
-                  </div>
-                </div>
-
-                <!-- DaVinci Resolve -->
-                <div class="flex items-center gap-3 p-3.5 rounded-lg bg-[#0d0d0d] border border-[#262626] hover:border-[#3d3d3d] transition-colors">
-                  <div class="w-8 h-8 rounded-md bg-white/5 border border-[#262626] flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4 text-[#f5f5f5]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-                      <circle cx="12" cy="8" r="3" />
-                      <circle cx="8" cy="15" r="3" />
-                      <circle cx="16" cy="15" r="3" />
-                    </svg>
-                  </div>
-                  <div class="min-w-0">
-                    <p class="text-sm font-medium text-[#f5f5f5] truncate">DaVinci Resolve</p>
-                    <p class="text-[11px] text-[#a0a0a0] truncate">Color &amp; Editing</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
+          <div class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-[#a0a0a0]">
+            <span class="font-heading uppercase tracking-[0.14em] text-[#666666]">Software</span>
+            <span class="inline-flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#d8b88a]/70"></span>
+              Blender
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#f5f5f5]/35"></span>
+              DaVinci Resolve
+            </span>
           </div>
         </div>
-
       </div>
     </section>
 
@@ -1138,9 +1171,123 @@
       elements.forEach((el) => observer.observe(el));
     }
 
+    // ==================== HERO FLOATING SKILL NETWORK ====================
+    function initHeroNetwork() {
+      const container = document.getElementById("heroNetwork");
+      const svg = document.getElementById("heroNetworkSvg");
+      if (!container || !svg) return;
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+
+      // Production order, positioned to float around the hero content.
+      const nodes = [
+        { label: "3D Modelling",        x: 58, y: 18, float: 0 },
+        { label: "Shading & Texturing", x: 76, y: 28, float: 0.8 },
+        { label: "Lighting",            x: 88, y: 44, float: 1.6 },
+        { label: "3D Animation",        x: 84, y: 62, float: 2.2 },
+        { label: "3D Tracking",         x: 69, y: 74, float: 1.2 },
+        { label: "Rendering",           x: 52, y: 68, float: 0.4 },
+        { label: "Compositing",         x: 40, y: 54, float: 1.9 },
+        { label: "Sound Design",        x: 46, y: 34, float: 2.6 }
+      ];
+
+      // On mobile, keep nodes but push them lower/around edges to avoid covering text.
+      const layout = nodes.map((n, i) => {
+        if (!isMobile) return n;
+        const mobilePositions = [
+          { x: 18, y: 76 }, { x: 50, y: 72 }, { x: 82, y: 76 },
+          { x: 82, y: 88 }, { x: 58, y: 92 }, { x: 34, y: 88 },
+          { x: 12, y: 88 }, { x: 12, y: 78 }
+        ];
+        return Object.assign({}, n, mobilePositions[i] || n);
+      });
+
+      // Clear previous render (for safety/hot reload).
+      container.querySelectorAll(".hero-node").forEach((el) => el.remove());
+      svg.innerHTML = "";
+
+      svg.setAttribute("viewBox", "0 0 100 100");
+
+      const ns = "http://www.w3.org/2000/svg";
+      const defs = document.createElementNS(ns, "defs");
+
+      const pathPoints = layout.map((n) => `${n.x},${n.y}`).join(" ");
+      // Smooth-ish path through points using quadratic segments.
+      let d = `M ${layout[0].x} ${layout[0].y}`;
+      for (let i = 1; i < layout.length; i++) {
+        const prev = layout[i - 1];
+        const curr = layout[i];
+        const mx = (prev.x + curr.x) / 2;
+        const my = (prev.y + curr.y) / 2;
+        d += ` Q ${prev.x} ${prev.y} ${mx} ${my}`;
+      }
+      const last = layout[layout.length - 1];
+      d += ` T ${last.x} ${last.y}`;
+
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("id", "heroPipelinePath");
+      path.setAttribute("d", d);
+      path.setAttribute("class", "hero-network-path");
+      path.setAttribute("vector-effect", "non-scaling-stroke");
+
+      const pulse = document.createElementNS(ns, "path");
+      pulse.setAttribute("d", d);
+      pulse.setAttribute("class", "hero-network-pulse");
+      pulse.setAttribute("vector-effect", "non-scaling-stroke");
+      pulse.setAttribute("pathLength", "100");
+      pulse.setAttribute("stroke-dasharray", "8 92");
+      pulse.setAttribute("stroke-dashoffset", "100");
+
+      svg.appendChild(defs);
+      svg.appendChild(path);
+      svg.appendChild(pulse);
+
+      if (!reduceMotion) {
+        const animate = document.createElementNS(ns, "animate");
+        animate.setAttribute("attributeName", "stroke-dashoffset");
+        animate.setAttribute("from", "100");
+        animate.setAttribute("to", "0");
+        animate.setAttribute("dur", "7.5s");
+        animate.setAttribute("repeatCount", "indefinite");
+        pulse.appendChild(animate);
+
+        const animateOpacity = document.createElementNS(ns, "animate");
+        animateOpacity.setAttribute("attributeName", "opacity");
+        animateOpacity.setAttribute("values", "0;1;1;0.35;0");
+        animateOpacity.setAttribute("keyTimes", "0;0.08;0.82;0.94;1");
+        animateOpacity.setAttribute("dur", "7.5s");
+        animateOpacity.setAttribute("repeatCount", "indefinite");
+        pulse.appendChild(animateOpacity);
+      } else {
+        pulse.setAttribute("stroke-dasharray", "100 0");
+        pulse.setAttribute("stroke-dashoffset", "0");
+        pulse.style.opacity = "0.35";
+      }
+
+      layout.forEach((node, index) => {
+        const el = document.createElement("div");
+        el.className = "hero-node";
+        el.style.left = `${node.x}%`;
+        el.style.top = `${node.y}%`;
+        el.style.animationDelay = `${node.float}s`;
+        el.innerHTML = `<span class="hero-node-label">${node.label}</span>`;
+        container.appendChild(el);
+
+        // Small anchor dot on SVG for crisp connection point.
+        const dot = document.createElementNS(ns, "circle");
+        dot.setAttribute("cx", String(node.x));
+        dot.setAttribute("cy", String(node.y));
+        dot.setAttribute("r", "0.55");
+        dot.setAttribute("fill", index === 0 ? "rgba(216,184,138,0.95)" : "rgba(216,184,138,0.5)");
+        svg.appendChild(dot);
+      });
+    }
+
     // ==================== INITIALIZE ====================
     document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("yearSpan").textContent = new Date().getFullYear();
+      initHeroNetwork();
       await loadProjects();
       renderProjects(false);
       initScrollReveal();
