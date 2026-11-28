@@ -1,0 +1,30 @@
+{
+  "siteName": "Atharva Muthal",
+  "brandMark": "AM",
+  "role": "3D Artist and Video Editor",
+  "tagline": "Specializing in 3D animation, compositing, and post-production workflows in Blender and DaVinci Resolve.",
+  "logo": "",
+  "logoDark": "",
+  "favicon": "",
+  "accent": "#d8b88a",
+  "accentSoft": "rgba(216, 184, 138, 0.12)",
+  "socials": {
+    "instagram": "https://www.instagram.com/",
+    "youtube": "https://www.youtube.com/",
+    "linkedin": "https://www.linkedin.com/",
+    "github": "",
+    "behance": "",
+    "artstation": "",
+    "twitter": "",
+    "email": "mailto:atharvamuthal@gmail.com"
+  },
+  "customSocials": [],
+  "contactEmail": "mailto:atharvamuthal@gmail.com",
+  "phone": "",
+  "location": "",
+  "availability": "",
+  "resumeUrl": "",
+  "copyright": "© {year} Atharva Muthal. All rights reserved.",
+  "seoTitle": "Atharva Muthal — 3D Artist & Video Editor",
+  "seoDescription": "Portfolio of Atharva Muthal, a 3D artist and video editor creating cinematic animation, product visuals and post-production work."
+}

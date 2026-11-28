@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>All Projects — Atharva Muthal</title>
+  <meta name="description" content="Browse the complete portfolio archive of Atharva Muthal." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/site-settings.js"></script>
   <style>
     :root {
       --bg-primary: #0d0d0d;
@@ -86,11 +88,11 @@
     ::-webkit-scrollbar-thumb { background: #2c2c2c; border-radius: 9px; }
   </style>
 </head>
-<body class="min-h-screen">
+<body data-site-page="projects" class="min-h-screen">
 
   <header class="glass-nav sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="atharva_muthal_3d_artist_video_editor_portfolio.html" class="font-heading text-sm font-semibold tracking-tight truncate">Atharva Muthal <span class="text-[#d8b88a]">/ 3D Artist</span></a>
+      <a href="atharva_muthal_3d_artist_video_editor_portfolio.html" class="font-heading text-sm font-semibold tracking-tight truncate"><span data-site-field="siteName">Atharva Muthal</span> <span class="text-[#d8b88a]">/ 3D Artist</span></a>
       <nav class="flex items-center gap-5 text-xs text-[#a0a0a0]" aria-label="Main navigation">
         <a href="atharva_muthal_3d_artist_video_editor_portfolio.html" class="hover:text-[#f5f5f5] transition-colors">Home</a>
         <a href="projects.html" class="text-[#f5f5f5]">Projects</a>
@@ -119,7 +121,7 @@
 
   <footer class="border-t border-[#262626] mt-10">
     <div class="max-w-6xl mx-auto px-6 sm:px-8 py-10 flex flex-wrap items-center justify-between gap-4 text-xs text-[#666666]">
-      <span>© <span id="yearSpan"></span> Atharva Muthal</span>
+      <span data-site-copyright>© <span id="yearSpan"></span> Atharva Muthal</span>
       <a href="/admin.html" class="hover:text-[#d8b88a] transition-colors">Admin</a>
     </div>
   </footer>
@@ -197,6 +199,7 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
       el("yearSpan").textContent = new Date().getFullYear();
+      document.title = `All Projects — ${window.getSiteSetting("siteName") || "Atharva Muthal"}`;
       try {
         await loadProjects();
         renderFilters();

@@ -117,6 +117,9 @@
 
     .icon-btn:hover:not(:disabled) { color: var(--text-primary); border-color: var(--border-hover); background-color: rgba(255, 255, 255, 0.04); }
     .icon-btn.danger:hover:not(:disabled) { color: var(--danger); border-color: rgba(224, 122, 122, 0.5); }
+    .history-btn { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--border-subtle); color: var(--text-secondary); transition: all 0.2s var(--ease-out); }
+    .history-btn:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); background-color: var(--accent-soft); }
+    .history-btn svg { width: 15px; height: 15px; }
 
     .admin-row {
       background-color: var(--bg-surface);
@@ -440,6 +443,11 @@
 
     .media-fields { padding: 14px; display: grid; gap: 12px; }
     .media-fields .form-label { margin-bottom: 0.35rem; }
+    .media-caption-wrap { border-top: 1px solid var(--border-subtle); }
+    .media-caption-wrap .form-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 14px 0; }
+    .media-caption-wrap .form-label span { color: #5c5c5c; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .media-caption { border-top: 0; padding-top: 6px; }
+    .media-preview::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 -48px 60px rgba(0, 0, 0, 0.35); opacity: 0.75; }
 
     .add-media-tile {
       min-height: 200px;
@@ -602,21 +610,51 @@
     .block-popover, .block-inspector {
       position: fixed;
       z-index: 70;
-      width: 292px;
+      width: 304px;
       padding: 12px;
-      border-radius: 10px;
       background-color: #111827;
       border: 1px solid #2563eb;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
     }
 
-    .popover-title { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #93c5fd; font-weight: 600; margin: 2px 2px 10px; }
-    .block-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-    .block-option { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 10px; border-radius: 7px; background-color: rgba(255, 255, 255, 0.04); color: #e5e7eb; font-size: 11px; text-align: left; }
-    .block-option:hover { background-color: #2563eb; color: #ffffff; }
-    .block-option svg { width: 17px; height: 17px; }
+    .block-inspector {
+      width: min(360px, calc(100vw - 24px));
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+    }
+
+    .popover-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+    .popover-title { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: #93c5fd; font-weight: 600; margin: 0; }
+    .popover-caption { margin: 4px 0 0; font-size: 10px; line-height: 1.35; color: #8b98a8; }
+    .popover-badge { flex: none; padding: 3px 6px; border: 1px solid rgba(147, 197, 253, 0.22); color: #93c5fd; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .popover-section-label { display: flex; align-items: center; justify-content: space-between; margin: 0 1px 6px; font-size: 9px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #93c5fd; }
+    .popover-section-label span:last-child { color: #667085; letter-spacing: 0.06em; font-weight: 500; text-transform: none; }
+
+    .media-option-list { display: grid; gap: 6px; }
+    .media-option { display: grid; grid-template-columns: 62px minmax(0, 1fr) 14px; align-items: center; gap: 9px; width: 100%; padding: 7px 8px; background-color: rgba(255, 255, 255, 0.025); border: 1px solid rgba(147, 197, 253, 0.14); color: #e5e7eb; text-align: left; transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out), transform 0.16s var(--ease-out); }
+    .media-option:hover, .media-option:focus-visible { border-color: #3b82f6; background-color: #172554; outline: none; transform: translateX(2px); }
+    .media-option-art { position: relative; display: block; width: 62px; height: 42px; overflow: hidden; background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid rgba(147, 197, 253, 0.2); }
+    .media-option-art i { position: absolute; display: block; }
+    .art-photo-grid i { background-color: #334155; border: 1px solid #64748b; }
+    .art-photo-grid i:nth-child(1) { left: 7px; top: 7px; width: 25px; height: 26px; }
+    .art-photo-grid i:nth-child(2) { left: 35px; top: 7px; width: 20px; height: 12px; }
+    .art-photo-grid i:nth-child(3) { left: 35px; top: 22px; width: 20px; height: 11px; }
+    .art-video::after { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(147, 197, 253, 0.35); }
+    .art-video .art-play { left: 50%; top: 50%; width: 0; height: 0; border-top: 6px solid transparent; border-bottom: 6px solid transparent; border-left: 9px solid #93c5fd; transform: translate(-40%, -50%); }
+    .art-image::after { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(147, 197, 253, 0.35); }
+    .art-image .art-sun { left: 12px; top: 10px; width: 8px; height: 8px; background-color: #d8b88a; border: 1px solid #d8b88a; }
+    .art-image .art-hill { left: 8px; top: 24px; width: 46px; height: 14px; background-color: #475569; clip-path: polygon(0 100%, 34% 24%, 61% 72%, 100% 12%, 100% 100%); }
+    .media-option-copy strong { display: block; font-size: 11px; font-weight: 600; line-height: 1.25; }
+    .media-option-copy small { display: block; margin-top: 3px; font-size: 9.5px; line-height: 1.25; color: #8b98a8; }
+    .media-option-arrow { display: flex; align-items: center; justify-content: center; color: #64748b; font-size: 16px; line-height: 1; transition: color 0.16s var(--ease-out), transform 0.16s var(--ease-out); }
+    .media-option:hover .media-option-arrow { color: #bfdbfe; transform: translateX(2px); }
+
+    .block-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .block-option { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px; background-color: rgba(255, 255, 255, 0.025); border: 1px solid rgba(147, 197, 253, 0.14); color: #e5e7eb; font-size: 10px; text-align: left; }
+    .block-option:hover, .block-option:focus-visible { border-color: #3b82f6; background-color: #2563eb; color: #ffffff; outline: none; }
+    .block-option svg { width: 15px; height: 15px; }
     .popover-footer { margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(147, 197, 253, 0.22); }
-    .popover-footer button { width: 100%; padding: 8px 10px; border-radius: 6px; background-color: #2563eb; color: #ffffff; font-size: 11px; font-weight: 600; }
+    .popover-footer button { width: 100%; padding: 8px 10px; background-color: #2563eb; color: #ffffff; font-size: 11px; font-weight: 600; }
     .popover-footer button:hover { background-color: #3b82f6; }
 
     .btn-icon { width: 13px; height: 13px; vertical-align: -2px; margin-right: 6px; flex: none; }
@@ -640,6 +678,24 @@
     .inspector-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .inspector-delete { margin-top: 12px; width: 100%; padding: 8px; border-radius: 6px; border: 1px solid rgba(224, 122, 122, 0.5); color: var(--danger); font-size: 11px; }
 
+    .site-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+    @media (max-width: 1100px) { .site-grid { grid-template-columns: 1fr; } }
+    .site-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .site-fields .wide { grid-column: 1 / -1; }
+    @media (max-width: 640px) { .site-fields { grid-template-columns: 1fr; } }
+    .accent-presets { display: flex; flex-wrap: wrap; gap: 9px; }
+    .accent-swatch { width: 34px; height: 34px; border: 2px solid transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); cursor: pointer; }
+    .accent-swatch:hover { border-color: var(--border-hover); }
+    .accent-swatch.active { border-color: #ffffff; box-shadow: 0 0 0 3px var(--accent-soft); }
+    .site-logo-box { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid var(--border-subtle); background-color: rgba(255, 255, 255, 0.02); }
+    .site-logo-preview { width: 96px; height: 48px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid var(--border-subtle); background-color: #0d0d0d; }
+    .site-logo-preview img { width: 100%; height: 100%; object-fit: contain; }
+    .site-logo-fallback { font-family: var(--font-heading, Georgia, serif); font-size: 20px; letter-spacing: 0.06em; color: var(--accent); }
+    .social-row { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .custom-social-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+    .custom-social-row .form-label { margin-bottom: 0; }
+    @media (max-width: 640px) { .social-row { grid-template-columns: 1fr; gap: 6px; } .custom-social-row { grid-template-columns: 1fr auto; } .custom-social-row .form-input { grid-column: 1 / -1; } }
+    .site-action-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 20px; padding: 16px 20px; }
     .settings-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 20px; background-color: rgba(0, 0, 0, 0.78); backdrop-filter: blur(5px); }
     .settings-dialog { width: min(680px, 100%); max-height: min(760px, 92vh); display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background-color: #141414; border: 1px solid var(--border-hover); }
     .settings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); }
@@ -666,6 +722,10 @@
     .wys-project-url { margin-top: 16px; }
     .inspector-media-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .inspector-media-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       padding: 9px 8px;
       border: 1px solid rgba(59, 130, 246, 0.65);
       background-color: #2563eb;
@@ -675,6 +735,7 @@
     }
     .inspector-media-action.secondary { background-color: transparent; color: #bfdbfe; }
     .inspector-media-action:hover { background-color: #3b82f6; color: #ffffff; }
+    .inspector-media-action svg { width: 12px; height: 12px; flex: none; }
     .inspector-existing {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -692,6 +753,100 @@
     .inspector-existing button:hover { border-color: #3b82f6; }
     .inspector-existing img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .inspector-hint { font-size: 10px; color: #6b7280; line-height: 1.5; }
+    .media-tools-group { display: grid; gap: 8px; padding: 9px; border: 1px solid rgba(147, 197, 253, 0.16); background-color: rgba(11, 18, 32, 0.45); }
+    .inspector-group-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 9px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #93c5fd; }
+    .inspector-group-label span:last-child { color: #667085; font-size: 9px; font-weight: 500; letter-spacing: 0.04em; text-transform: none; }
+    .inspector-current { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid rgba(147, 197, 253, 0.18); background-color: rgba(11, 18, 32, 0.7); }
+    .inspector-current-preview { width: 58px; height: 42px; flex: none; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(147, 197, 253, 0.22); background-color: #0b1220; color: #64748b; }
+    .inspector-current-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .inspector-current-preview svg { width: 18px; height: 18px; }
+    .inspector-current-copy { min-width: 0; }
+    .inspector-current-copy strong { display: block; font-size: 11px; color: #e5e7eb; }
+    .inspector-current-copy small { display: block; margin-top: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; color: #8b98a8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .inspector-grid-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border: 1px solid rgba(147, 197, 253, 0.18); background-color: rgba(37, 99, 235, 0.08); font-size: 10px; color: #bfdbfe; }
+    .inspector-grid-summary strong { font-weight: 600; }
+    .grid-item-card { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 9px; padding: 8px; border: 1px solid rgba(147, 197, 253, 0.14); background-color: rgba(255, 255, 255, 0.02); }
+    .grid-item-side { display: flex; flex-direction: column; gap: 5px; align-items: stretch; }
+    .grid-item-preview { position: relative; width: 58px; height: 42px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(147, 197, 253, 0.24); background-color: #0b1220; color: #64748b; }
+    .grid-item-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .grid-item-preview svg { width: 18px; height: 18px; }
+    .grid-item-index { padding: 2px 0; text-align: center; font-family: var(--font-heading, Georgia, serif); font-size: 9px; letter-spacing: 0.14em; color: #93c5fd; background-color: rgba(147, 197, 253, 0.08); }
+    .grid-item-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+    .grid-item-actions button:last-child { grid-column: 1 / -1; }
+    .grid-item-actions button { width: 100%; height: 22px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(147, 197, 253, 0.2); color: #93c5fd; }
+    .grid-item-actions button:hover:not(:disabled) { border-color: #3b82f6; background-color: #1e3a8a; color: #ffffff; }
+    .grid-item-actions button.danger { color: #e07a7a; border-color: rgba(224, 122, 122, 0.35); }
+    .grid-item-actions button.danger:hover { border-color: #e07a7a; background-color: rgba(224, 122, 122, 0.12); }
+    .grid-item-actions svg { width: 12px; height: 12px; }
+    .grid-item-fields { display: grid; align-content: start; gap: 6px; min-width: 0; }
+    .grid-item-fields .form-label { margin-bottom: 0; }
+    .grid-item-fields .form-input { padding: 0.4rem 0.55rem; font-size: 11px; }
+    .inspector-add-media { width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 9px; border: 1px solid rgba(59, 130, 246, 0.65); background-color: #2563eb; color: #ffffff; font-size: 11px; font-weight: 600; }
+    .inspector-add-media:hover { background-color: #3b82f6; }
+    .inspector-add-media svg { width: 13px; height: 13px; }
+
+    /* Inline photo-grid studio */
+    .wys-block.editing-grid { z-index: 6; }
+    .grid-inline-editor { position: relative; z-index: 6; margin-top: 14px; padding: 10px; border: 1px solid #3b82f6; background-color: #0d0d0d; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(147, 197, 253, 0.1); }
+    .grid-inline-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .grid-inline-head strong { display: block; font-family: var(--font-heading, Georgia, serif); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #bfdbfe; }
+    .grid-inline-head span { display: block; margin-top: 3px; font-size: 9px; color: #667085; }
+    .grid-inline-actions { display: flex; gap: 6px; }
+    .grid-inline-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 10px; border: 1px solid rgba(59, 130, 246, 0.7); background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 600; }
+    .grid-inline-actions button.secondary { background-color: transparent; color: #bfdbfe; }
+    .grid-inline-actions button:hover:not(:disabled) { background-color: #3b82f6; color: #ffffff; }
+    .grid-inline-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .grid-inline-actions svg { width: 12px; height: 12px; }
+    .grid-edit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .grid-edit-tile { min-width: 0; border: 1px solid rgba(147, 197, 253, 0.18); background-color: #111827; transition: border-color 0.16s var(--ease-out), transform 0.16s var(--ease-out), opacity 0.16s var(--ease-out); }
+    .grid-edit-tile.dragging { opacity: 0.35; transform: scale(0.96); }
+    .grid-edit-tile.drag-over { border-color: #60a5fa; outline: 2px solid rgba(59, 130, 246, 0.55); outline-offset: -2px; }
+    .grid-edit-preview { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background-color: #080808; cursor: grab; }
+    .grid-edit-preview:active { cursor: grabbing; }
+    .grid-edit-preview::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, transparent 32%, transparent 58%, rgba(0, 0, 0, 0.78) 100%); pointer-events: none; }
+    .grid-edit-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .grid-edit-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #4b5563; }
+    .grid-edit-placeholder svg { width: 32px; height: 32px; }
+    .grid-edit-index { position: absolute; top: 8px; left: 8px; z-index: 2; padding: 3px 6px; background-color: rgba(13, 13, 13, 0.88); border: 1px solid rgba(255, 255, 255, 0.14); color: #bfdbfe; font-family: var(--font-heading, Georgia, serif); font-size: 9px; letter-spacing: 0.12em; }
+    .grid-edit-actions { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; display: flex; flex-wrap: wrap; gap: 4px; opacity: 0; transform: translateY(6px); transition: opacity 0.16s var(--ease-out), transform 0.16s var(--ease-out); }
+    .grid-edit-tile:hover .grid-edit-actions, .grid-edit-tile:focus-within .grid-edit-actions { opacity: 1; transform: none; }
+    @media (hover: none) { .grid-edit-actions { opacity: 1; transform: none; } }
+    .grid-edit-actions button { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; background-color: rgba(13, 13, 13, 0.9); border: 1px solid rgba(147, 197, 253, 0.3); color: #bfdbfe; }
+    .grid-edit-actions button.source { margin-left: auto; }
+    .grid-edit-actions button:hover:not(:disabled), .grid-edit-actions button.active { background-color: #2563eb; border-color: #3b82f6; color: #ffffff; }
+    .grid-edit-actions button:disabled { opacity: 0.35; cursor: not-allowed; }
+    .grid-edit-actions button.danger { color: #e07a7a; border-color: rgba(224, 122, 122, 0.35); }
+    .grid-edit-actions button.danger:hover { background-color: rgba(224, 122, 122, 0.16); color: #ffb4b4; }
+    .grid-edit-actions svg { width: 12px; height: 12px; }
+    .grid-edit-meta { display: none; gap: 5px; padding: 8px; border-top: 1px solid rgba(147, 197, 253, 0.16); background-color: #0b1220; }
+    .grid-edit-tile.show-source .grid-edit-meta { display: grid; }
+    .grid-edit-meta input { width: 100%; padding: 6px 7px; border: 1px solid rgba(147, 197, 253, 0.18); background-color: #080808; color: #dbeafe; font-size: 10px; }
+    .grid-edit-meta input:focus { outline: none; border-color: #3b82f6; }
+    .grid-edit-add { aspect-ratio: 1 / 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed rgba(59, 130, 246, 0.7); background-color: rgba(37, 99, 235, 0.06); color: #bfdbfe; font-size: 10px; }
+    .grid-edit-add:hover { background-color: rgba(37, 99, 235, 0.18); }
+    .grid-edit-add svg { width: 30px; height: 30px; }
+
+    /* Large image-first media picker */
+    .media-picker-modal { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; padding: 16px; background-color: rgba(0, 0, 0, 0.9); backdrop-filter: blur(4px); }
+    .media-picker-dialog { width: min(1280px, 98vw); height: min(900px, 96vh); display: flex; flex-direction: column; overflow: hidden; border: 1px solid #3b82f6; background-color: #111827; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7); }
+    .media-picker-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid rgba(147, 197, 253, 0.2); }
+    .media-picker-head h3 { margin: 0; font-family: var(--font-heading, Georgia, serif); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #bfdbfe; }
+    .media-picker-head p { margin: 3px 0 0; font-size: 9px; color: #667085; }
+    .media-picker-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; align-content: start; padding: 12px; }
+    .media-picker-tile { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid rgba(147, 197, 253, 0.22); background-color: #0b1220; }
+    .media-picker-tile:hover { border-color: #3b82f6; outline: 2px solid rgba(59, 130, 246, 0.35); outline-offset: -2px; }
+    .media-picker-tile.is-selected { border-color: #60a5fa; outline: 3px solid #3b82f6; outline-offset: -3px; }
+    .media-picker-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-picker-tile > span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 7px 5px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); color: #e5e7eb; font-size: 9px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .media-picker-check { position: absolute; top: 7px; right: 7px; left: auto; bottom: auto; width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; background: none; background-color: #2563eb; border: 1px solid #93c5fd; color: #ffffff; font-size: 0; }
+    .media-picker-check svg { width: 14px; height: 14px; }
+    .media-picker-upload { aspect-ratio: 4 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px dashed rgba(59, 130, 246, 0.8); background-color: rgba(37, 99, 235, 0.08); color: #bfdbfe; }
+    .media-picker-upload:hover { background-color: rgba(37, 99, 235, 0.2); border-color: #60a5fa; }
+    .media-picker-upload svg { width: 34px; height: 34px; }
+    .media-picker-upload strong { font-size: 11px; }
+    .media-picker-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 16px; border-top: 1px solid rgba(147, 197, 253, 0.2); font-size: 10px; color: #667085; }
+    .media-picker-foot button { padding: 8px 16px; border: 1px solid rgba(59, 130, 246, 0.7); background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 600; }
+    .media-picker-foot button:disabled { opacity: 0.4; cursor: not-allowed; }
 
     /* Flat UI: remove rounded corners everywhere */
     *, *::before, *::after { border-radius: 0 !important; }
@@ -711,6 +866,13 @@
       .align-toolbar { display: none; }
       .wys-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .wys-toolbar { position: static; flex-wrap: wrap; }
+      .grid-inline-head { align-items: flex-start; flex-direction: column; }
+      .grid-inline-actions { width: 100%; }
+      .grid-inline-actions button { flex: 1; }
+      .grid-edit-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+      .media-picker-dialog { width: 98vw; height: 94vh; }
+      .media-picker-head p { display: none; }
+      .media-picker-body { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; padding: 9px; }
     }
     @media (min-width: 1024px) {
       .sidebar { transform: none; }
@@ -762,6 +924,10 @@
         </button>
 
         <p class="nav-label">Settings</p>
+        <button type="button" class="nav-item" data-nav="site">
+          <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none" /><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none" /><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none" /></svg>
+          Site settings
+        </button>
         <button type="button" id="navSecurity" class="nav-item" data-nav="security">
           <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3z" /></svg>
           Security
@@ -798,6 +964,10 @@
           </div>
         </div>
         <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2">
+            <button id="undoBtn" type="button" class="history-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H5V3" /><path d="M5.6 7.2A8 8 0 1 1 4 13" /></svg></button>
+            <button id="redoBtn" type="button" class="history-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7h4V3" /><path d="M18.4 7.2A8 8 0 1 0 20 13" /></svg></button>
+          </div>
           <span id="topbarStatus" class="status-pill">✓ All changes published</span>
           <button id="topbarPublishBtn" type="button" class="btn-primary hidden sm:inline-flex px-4 py-2 rounded-lg text-xs font-semibold" disabled>Publish changes</button>
         </div>
@@ -920,6 +1090,8 @@
                 <span id="editorTitle" class="wys-toolbar-title">Untitled project</span>
               </div>
               <div class="wys-toolbar-actions">
+                <button id="wysUndoBtn" type="button" class="history-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H5V3" /><path d="M5.6 7.2A8 8 0 1 1 4 13" /></svg></button>
+                <button id="wysRedoBtn" type="button" class="history-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7h4V3" /><path d="M18.4 7.2A8 8 0 1 0 20 13" /></svg></button>
                 <button id="wysSettingsBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l-2.8 2.8-1.9-.3a1.7 1.7 0 0 0-2 1.3V21H9.2v-.3a1.7 1.7 0 0 0-2-1.3l-1.9.3-2.8-2.8.3-1.9a1.7 1.7 0 0 0-1.3-2H1v-3.8h.5a1.7 1.7 0 0 0 1.3-2l-.3-1.9L5.3 4.5l1.9.3a1.7 1.7 0 0 0 2-1.3V3h3.8v.5a1.7 1.7 0 0 0 2 1.3l1.9-.3 2.8 2.8-.3 1.9a1.7 1.7 0 0 0 1.3 2h.5V15h-.5a1.7 1.7 0 0 0-1.3 0z" /></svg>Settings</button>
                 <button id="wysSaveBtn" type="button" class="btn-primary px-4 py-1.5 rounded-md text-xs font-semibold">Done</button>
                 <button id="closeEditorBtn" type="button" class="icon-btn" aria-label="Discard new project">
@@ -1027,12 +1199,36 @@
           </div>
 
           <div id="blockPopover" class="block-popover hidden">
-            <p class="popover-title">Insert block</p>
+            <div class="popover-heading">
+              <div>
+                <p class="popover-title">Insert block</p>
+                <p class="popover-caption">Choose a layout for this position</p>
+              </div>
+              <span class="popover-badge">6 blocks</span>
+            </div>
+
+            <div class="popover-section-label"><span>Media</span><span>Visual layouts</span></div>
+            <div class="media-option-list">
+              <button type="button" class="media-option" data-block-type="photo-grid">
+                <span class="media-option-art art-photo-grid" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="media-option-copy"><strong>Photo grid</strong><small>Three-image collage</small></span>
+                <span class="media-option-arrow" aria-hidden="true">›</span>
+              </button>
+              <button type="button" class="media-option" data-block-type="video">
+                <span class="media-option-art art-video" aria-hidden="true"><i class="art-play"></i></span>
+                <span class="media-option-copy"><strong>Video</strong><small>Upload or YouTube link</small></span>
+                <span class="media-option-arrow" aria-hidden="true">›</span>
+              </button>
+              <button type="button" class="media-option" data-block-type="image">
+                <span class="media-option-art art-image" aria-hidden="true"><i class="art-sun"></i><i class="art-hill"></i></span>
+                <span class="media-option-copy"><strong>Image</strong><small>Single photo or render</small></span>
+                <span class="media-option-arrow" aria-hidden="true">›</span>
+              </button>
+            </div>
+
+            <div class="popover-section-label" style="margin-top:10px"><span>Content</span><span>Text &amp; embeds</span></div>
             <div class="block-grid">
               <button type="button" class="block-option" data-block-type="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9" /></svg>Text</button>
-              <button type="button" class="block-option" data-block-type="image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" /><circle cx="8.5" cy="9.5" r="1.5" /><path d="M4 18l5-5 4 4 3-3 4 4" /></svg>Image</button>
-              <button type="button" class="block-option" data-block-type="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" /><path d="M16 10l5-3v10l-5-3z" /></svg>Video</button>
-              <button type="button" class="block-option" data-block-type="photo-grid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" /><rect x="13" y="3" width="8" height="8" /><rect x="3" y="13" width="8" height="8" /><rect x="13" y="13" width="8" height="8" /></svg>Photo Grid</button>
               <button type="button" class="block-option" data-block-type="embed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8l-4 4 4 4M15 8l4 4-4 4" /></svg>Embed</button>
               <button type="button" class="block-option" data-block-type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" /><path d="M8 12h8" /></svg>Button</button>
             </div>
@@ -1048,6 +1244,26 @@
             </div>
             <div id="blockInspectorFields" class="inspector-fields"></div>
             <button id="blockInspectorDelete" type="button" class="inspector-delete">Delete block</button>
+          </div>
+
+          <div id="mediaPickerModal" class="media-picker-modal hidden" role="dialog" aria-modal="true" aria-label="Choose images">
+            <div class="media-picker-dialog">
+              <div class="media-picker-head">
+                <div>
+                  <h3 id="mediaPickerTitle">Choose images</h3>
+                  <p>Select existing images or upload new ones</p>
+                </div>
+                <button id="mediaPickerClose" type="button" class="icon-btn" aria-label="Close media picker">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+              </div>
+              <div id="mediaPickerGrid" class="media-picker-body"></div>
+              <div class="media-picker-foot">
+                <span id="mediaPickerCount">0 images available</span>
+                <button id="mediaPickerDone" type="button">Done</button>
+              </div>
+            </div>
+            <input id="mediaPickerUpload" type="file" accept="image/*" multiple class="hidden" />
           </div>
 
           <div id="formatToolbar" class="format-toolbar hidden" role="toolbar" aria-label="Text formatting">
@@ -1083,6 +1299,205 @@
           </div>
           <input id="mediaUploadInput" type="file" accept="image/*,video/*" multiple class="hidden" />
         </section>
+        <section id="view-site" class="view hidden">
+          <div class="mb-8">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Settings</p>
+            <h2 class="font-heading text-3xl sm:text-4xl font-semibold tracking-tight mt-3">Site settings</h2>
+            <p class="text-sm text-[#a0a0a0] mt-2">Manage identity, logos, accent colour, social links and professional details for the public site.</p>
+          </div>
+
+          <div class="site-grid">
+            <details class="panel rounded-xl" open>
+              <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
+                <span>Brand &amp; identity</span>
+                <span class="text-xs text-[#666666] font-normal">Logo</span>
+              </summary>
+              <div class="px-6 pb-6 pt-5 border-t border-[#262626] space-y-5">
+                <div class="site-fields">
+                  <div>
+                    <label class="form-label" for="siteName">Site name</label>
+                    <input id="siteName" class="form-input" type="text" maxlength="160" data-setting="siteName" placeholder="Atharva Muthal" />
+                  </div>
+                  <div>
+                    <label class="form-label" for="brandMark">Brand initials</label>
+                    <input id="brandMark" class="form-input" type="text" maxlength="8" data-setting="brandMark" placeholder="AM" />
+                  </div>
+                  <div class="wide">
+                    <label class="form-label" for="siteRole">Role</label>
+                    <input id="siteRole" class="form-input" type="text" maxlength="160" data-setting="role" placeholder="3D Artist &amp; Video Editor" />
+                  </div>
+                  <div class="wide">
+                    <label class="form-label" for="siteTagline">Tagline</label>
+                    <textarea id="siteTagline" class="form-input" rows="3" maxlength="300" data-setting="tagline" placeholder="Short description shown on the public site"></textarea>
+                  </div>
+                </div>
+
+                <div class="site-logo-box">
+                  <div class="site-logo-preview">
+                    <img id="siteLogoImage" class="hidden" alt="Logo preview" />
+                    <span id="siteLogoFallback" class="site-logo-fallback">AM</span>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <label class="form-label" for="siteLogo">Logo image URL</label>
+                    <input id="siteLogo" class="form-input" type="text" data-setting="logo" placeholder="/logo.png or https://…" />
+                    <div class="flex flex-wrap gap-2 mt-3">
+                      <button type="button" class="btn-secondary px-3 py-2 text-xs" data-logo-upload="logo">Upload logo</button>
+                      <button type="button" class="btn-secondary px-3 py-2 text-xs" data-logo-clear="logo">Use initials</button>
+                    </div>
+                  </div>
+                </div>
+                <input id="siteLogoFile" class="hidden" type="file" accept="image/*" data-logo-file="logo" />
+
+                <div>
+                  <label class="form-label" for="siteLogoDark">Alternate logo URL</label>
+                  <input id="siteLogoDark" class="form-input" type="text" data-setting="logoDark" placeholder="Optional second logo for light backgrounds" />
+                </div>
+                <div>
+                  <label class="form-label" for="siteFavicon">Favicon URL</label>
+                  <input id="siteFavicon" class="form-input" type="text" data-setting="favicon" placeholder="/favicon.png or https://…" />
+                  <button type="button" class="btn-secondary px-3 py-2 text-xs mt-3" data-logo-upload="favicon">Upload favicon</button>
+                  <input id="siteFaviconFile" class="hidden" type="file" accept="image/*" data-logo-file="favicon" />
+                </div>
+              </div>
+            </details>
+
+            <details class="panel rounded-xl" open>
+              <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
+                <span>Appearance</span>
+                <span class="text-xs text-[#666666] font-normal">Accent</span>
+              </summary>
+              <div class="px-6 pb-6 pt-5 border-t border-[#262626] space-y-5">
+                <div id="accentPresets" class="accent-presets">
+                  <button type="button" class="accent-swatch" data-accent="#d8b88a" style="background-color:#d8b88a" title="Warm gold" aria-label="Warm gold"></button>
+                  <button type="button" class="accent-swatch" data-accent="#3b82f6" style="background-color:#3b82f6" title="Blue" aria-label="Blue"></button>
+                  <button type="button" class="accent-swatch" data-accent="#2dd4bf" style="background-color:#2dd4bf" title="Teal" aria-label="Teal"></button>
+                  <button type="button" class="accent-swatch" data-accent="#a78bfa" style="background-color:#a78bfa" title="Violet" aria-label="Violet"></button>
+                  <button type="button" class="accent-swatch" data-accent="#fb7185" style="background-color:#fb7185" title="Coral" aria-label="Coral"></button>
+                  <button type="button" class="accent-swatch" data-accent="#7f9c85" style="background-color:#7f9c85" title="Sage" aria-label="Sage"></button>
+                  <button type="button" class="accent-swatch" data-accent="#f59e0b" style="background-color:#f59e0b" title="Amber" aria-label="Amber"></button>
+                  <button type="button" class="accent-swatch" data-accent="#f5f5f5" style="background-color:#f5f5f5" title="White" aria-label="White"></button>
+                </div>
+                <div class="site-fields">
+                  <div>
+                    <label class="form-label" for="siteAccent">Custom accent colour</label>
+                    <input id="siteAccent" class="form-input" type="color" data-setting="accent" />
+                  </div>
+                  <div>
+                    <label class="form-label">Preview</label>
+                    <div class="px-4 py-3 border border-[#262626] bg-[#0d0d0d]">
+                      <p id="accentPreview" class="text-sm font-semibold" style="color:var(--accent)">Accent preview</p>
+                      <p class="text-xs text-[#666666] mt-1">Used for highlights, links and active states.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </details>
+
+            <details class="panel rounded-xl" open>
+              <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
+                <span>Social links</span>
+                <span class="flex items-center gap-3">
+                  <span class="text-xs text-[#666666] font-normal">Profiles</span>
+                  <button id="addSocialLinkBtn" type="button" class="btn-secondary px-3 py-1.5 text-xs inline-flex items-center">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>Add social link
+                  </button>
+                </span>
+              </summary>
+              <div class="px-6 pb-6 pt-5 border-t border-[#262626] space-y-4">
+                <div class="social-row">
+                  <label class="form-label" for="socialInstagram">Instagram</label>
+                  <input id="socialInstagram" class="form-input" type="url" data-social-setting="instagram" placeholder="https://instagram.com/…" />
+                </div>
+                <div class="social-row">
+                  <label class="form-label" for="socialYoutube">YouTube</label>
+                  <input id="socialYoutube" class="form-input" type="url" data-social-setting="youtube" placeholder="https://youtube.com/…" />
+                </div>
+                <div class="social-row">
+                  <label class="form-label" for="socialLinkedin">LinkedIn</label>
+                  <input id="socialLinkedin" class="form-input" type="url" data-social-setting="linkedin" placeholder="https://linkedin.com/in/…" />
+                </div>
+                <div class="social-row">
+                  <label class="form-label" for="socialGithub">GitHub</label>
+                  <input id="socialGithub" class="form-input" type="url" data-social-setting="github" placeholder="https://github.com/…" />
+                </div>
+                <div class="social-row">
+                  <label class="form-label" for="socialBehance">Behance</label>
+                  <input id="socialBehance" class="form-input" type="url" data-social-setting="behance" placeholder="https://behance.net/…" />
+                </div>
+                <div class="social-row">
+                  <label class="form-label" for="socialArtstation">ArtStation</label>
+                  <input id="socialArtstation" class="form-input" type="url" data-social-setting="artstation" placeholder="https://artstation.com/…" />
+                </div>
+                <div class="social-row">
+                  <label class="form-label" for="socialTwitter">X / Twitter</label>
+                  <input id="socialTwitter" class="form-input" type="url" data-social-setting="twitter" placeholder="https://x.com/…" />
+                </div>
+                <div class="social-row">
+                  <label class="form-label" for="socialEmail">Email link</label>
+                  <input id="socialEmail" class="form-input" type="text" data-social-setting="email" placeholder="mailto:hello@example.com" />
+                </div>
+                <div id="customSocialRows" class="space-y-3 pt-4 border-t border-[#262626]"></div>
+                <p class="settings-note">Leave a field empty to hide that link on the public site.</p>
+              </div>
+            </details>
+
+            <details class="panel rounded-xl" open>
+              <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
+                <span>Professional details</span>
+                <span class="text-xs text-[#666666] font-normal">Contact</span>
+              </summary>
+              <div class="px-6 pb-6 pt-5 border-t border-[#262626] site-fields">
+                <div>
+                  <label class="form-label" for="siteEmail">Contact email</label>
+                  <input id="siteEmail" class="form-input" type="text" maxlength="2000" data-setting="contactEmail" placeholder="mailto:hello@example.com" />
+                </div>
+                <div>
+                  <label class="form-label" for="sitePhone">Phone</label>
+                  <input id="sitePhone" class="form-input" type="text" maxlength="80" data-setting="phone" placeholder="Optional" />
+                </div>
+                <div>
+                  <label class="form-label" for="siteLocation">Location</label>
+                  <input id="siteLocation" class="form-input" type="text" maxlength="120" data-setting="location" placeholder="Mangalore, India" />
+                </div>
+                <div>
+                  <label class="form-label" for="siteAvailability">Availability</label>
+                  <input id="siteAvailability" class="form-input" type="text" maxlength="160" data-setting="availability" placeholder="Available for freelance projects" />
+                </div>
+                <div class="wide">
+                  <label class="form-label" for="siteResume">Résumé / CV URL</label>
+                  <input id="siteResume" class="form-input" type="text" maxlength="2000" data-setting="resumeUrl" placeholder="https://… or /resume.pdf" />
+                </div>
+                <div class="wide">
+                  <label class="form-label" for="siteCopyright">Footer copyright</label>
+                  <input id="siteCopyright" class="form-input" type="text" maxlength="200" data-setting="copyright" placeholder="© 2026 Atharva Muthal" />
+                </div>
+              </div>
+            </details>
+
+            <details class="panel rounded-xl xl:col-span-2">
+              <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
+                <span>Search &amp; sharing</span>
+                <span class="text-xs text-[#666666] font-normal">SEO</span>
+              </summary>
+              <div class="px-6 pb-6 pt-5 border-t border-[#262626] site-fields">
+                <div>
+                  <label class="form-label" for="siteSeoTitle">Page title</label>
+                  <input id="siteSeoTitle" class="form-input" type="text" maxlength="180" data-setting="seoTitle" placeholder="Atharva Muthal — 3D Artist &amp; Video Editor" />
+                </div>
+                <div>
+                  <label class="form-label" for="siteSeoDescription">Meta description</label>
+                  <textarea id="siteSeoDescription" class="form-input" rows="2" maxlength="320" data-setting="seoDescription" placeholder="Short description for search results"></textarea>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="panel site-action-bar">
+            <p class="text-xs text-[#a0a0a0]">Site settings publish to <span class="font-mono text-[#d8b88a]">site-settings.json</span> with your next publish.</p>
+            <button id="sitePublishBtn" type="button" class="btn-primary px-5 py-2.5 rounded-lg text-xs font-semibold" disabled>Publish site settings</button>
+          </div>
+        </section>
+
         <section id="view-security" class="view hidden">
           <div class="mb-8">
             <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Settings</p>
@@ -1130,7 +1545,7 @@
               <p class="text-[#f5f5f5] font-mono text-xs">GITHUB_REPO = your-name/your-repo</p>
               <p class="text-[#f5f5f5] font-mono text-xs">GITHUB_BRANCH = main</p>
               <p class="text-[#f5f5f5] font-mono text-xs">ADMIN_SECRET = a long random secret (first login password + hash key)</p>
-              <p class="pt-2">Publishing commits <span class="text-[#d8b88a] font-mono text-xs">projects.json</span> to GitHub, and Vercel rebuilds the site automatically.</p>
+              <p class="pt-2">Publishing commits <span class="text-[#d8b88a] font-mono text-xs">projects.json</span> and <span class="text-[#d8b88a] font-mono text-xs">site-settings.json</span> to GitHub, and Vercel rebuilds the site automatically.</p>
             </div>
           </details>
         </section>
@@ -1154,6 +1569,7 @@
 
   <script>
     const API_URL = "/api/projects";
+    const SETTINGS_URL = "/api/settings";
     const AUTH_URL = "/api/auth";
     const PASSWORD_KEY = "atharvaAdminPassword";
     // TEMPORARY: skip the login screen. Set back to false to restore password login.
@@ -1161,6 +1577,7 @@
     const ART_KEYS = ["ganesh", "incident25", "engineer23", "audi", "merch", "vfx", "robotech", "harmonium", "lantern", "pots"];
     const MEDIA_TYPES = ["image", "video", "youtube"];
     const BLOCK_TYPES = ["text", "image", "video", "photo-grid", "embed", "button"];
+    const MAX_GRID_ITEMS = 12;
     const ICONS = {
       up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6" /></svg>',
       down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10l6 6 6-6" /></svg>',
@@ -1191,35 +1608,238 @@
       color: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14M7 16l5-11 5 11z" /></svg>',
       plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>',
       settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4v-.2a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.4 7 7.2 4.2l.1.1a1.7 1.7 0 0 0 1.9.3H9.3a1.7 1.7 0 0 0 1-1.6V2.8h4v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1h.2v4h-.2a1.7 1.7 0 0 0-1.6 1z" /></svg>',
-      arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>'
+      arrowLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>',
+      undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H5V3" /><path d="M5.6 7.2A8 8 0 1 1 4 13" /></svg>',
+      redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7h4V3" /><path d="M18.4 7.2A8 8 0 1 0 20 13" /></svg>',
+      check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7" /></svg>'
     };
 
     const el = (id) => document.getElementById(id);
+
+    ["blockPopover", "blockInspector", "mediaPickerModal", "formatToolbar"].forEach((id) => {
+      const node = el(id);
+      if (node && node.parentElement !== document.body) document.body.appendChild(node);
+    });
 
     let password = sessionStorage.getItem(PASSWORD_KEY) || "";
     let authConfigured = false;
     let savedProjects = [];
     let projects = [];
+    let savedSettings = null;
+    let settingsDraft = null;
     let editingId = null;
     let draggingId = null;
     let confirmAction = null;
     let mediaDraft = [];
     let rowsDraft = [];
     let rowDragIndex = null;
+    let gridDragIndex = null;
     let editorProject = null;
     let isNewProject = false;
     let popoverRowIndex = null;
     let popoverColumnIndex = null;
     let inspectorTarget = null;
     let uploadTarget = null;
+    let existingTarget = null;
+    let inlineGridEditor = null;
+    let inlineGridHost = null;
+    let mediaPickerTarget = null;
+    let mediaPickerItemIndex = null;
+    let mediaPickerSelection = [];
     let columnDrag = null;
     let activeFormatTarget = null;
     let savedFormatRange = null;
     let busy = false;
     let toastTimer = null;
+    let history = [];
+    let historyIndex = -1;
+    let historyTimer = null;
 
     function clone(data) {
       return JSON.parse(JSON.stringify(data));
+    }
+
+    function historySnapshot() {
+      return clone({
+        projects,
+        editorProject,
+        mediaDraft,
+        rowsDraft,
+        editingId,
+        isNewProject,
+        settingsDraft
+      });
+    }
+
+    function updateHistoryButtons() {
+      const canUndo = historyIndex > 0;
+      const canRedo = historyIndex >= 0 && historyIndex < history.length - 1;
+      ["undoBtn", "wysUndoBtn"].forEach((id) => {
+        const button = el(id);
+        if (button) button.disabled = !canUndo;
+      });
+      ["redoBtn", "wysRedoBtn"].forEach((id) => {
+        const button = el(id);
+        if (button) button.disabled = !canRedo;
+      });
+    }
+
+    function pushHistory() {
+      const snapshot = historySnapshot();
+      if (!history.length) {
+        history = [snapshot];
+        historyIndex = 0;
+        updateHistoryButtons();
+        return;
+      }
+      if (JSON.stringify(history[historyIndex]) === JSON.stringify(snapshot)) return;
+      history = history.slice(0, historyIndex + 1);
+      history.push(snapshot);
+      if (history.length > 80) history.shift();
+      historyIndex = history.length - 1;
+      updateHistoryButtons();
+    }
+
+    function scheduleHistory(delay = 350) {
+      if (historyTimer) clearTimeout(historyTimer);
+      historyTimer = setTimeout(() => {
+        historyTimer = null;
+        pushHistory();
+      }, delay);
+    }
+
+    function flushHistory() {
+      if (!historyTimer) return;
+      clearTimeout(historyTimer);
+      historyTimer = null;
+      pushHistory();
+    }
+
+    function noteHistory() {
+      flushHistory();
+      pushHistory();
+    }
+
+    function resetHistory() {
+      if (historyTimer) clearTimeout(historyTimer);
+      historyTimer = null;
+      history = [historySnapshot()];
+      historyIndex = 0;
+      updateHistoryButtons();
+    }
+
+    function applyHistorySnapshot(snapshot) {
+      closeBlockPopover();
+      closeBlockInspector();
+      hideFormatToolbar();
+      projects = clone(snapshot.projects || []);
+      editorProject = clone(snapshot.editorProject || null);
+      mediaDraft = clone(snapshot.mediaDraft || []);
+      rowsDraft = clone(snapshot.rowsDraft || []);
+      editingId = snapshot.editingId;
+      isNewProject = Boolean(snapshot.isNewProject);
+      settingsDraft = clone(snapshot.settingsDraft || null);
+      if (editorProject) {
+        editorProject.gallery = mediaDraft;
+        editorProject.rows = rowsDraft;
+        syncSettingsFromProject();
+        updateThumbPreview();
+        updateVideoFields();
+        renderWysCanvas();
+        renderMediaEditor();
+        el("editorPanel").classList.remove("hidden");
+        setView("editor");
+      } else {
+        el("editorPanel").classList.add("hidden");
+        setView("projects");
+      }
+      renderList();
+      if (settingsDraft) renderSiteSettings();
+      updateStatus();
+      updateHistoryButtons();
+    }
+
+    function undo() {
+      flushHistory();
+      if (historyIndex <= 0) return;
+      historyIndex -= 1;
+      applyHistorySnapshot(history[historyIndex]);
+      updateHistoryButtons();
+    }
+
+    function redo() {
+      flushHistory();
+      if (historyIndex < 0 || historyIndex >= history.length - 1) return;
+      historyIndex += 1;
+      applyHistorySnapshot(history[historyIndex]);
+      updateHistoryButtons();
+    }
+
+    function safeSettingUrl(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw || /^\s*(javascript|data|vbscript):/i.test(raw)) return "";
+      if (/^(https?:|mailto:)/i.test(raw)) return raw;
+      if (/^(\/|\.\/|\.\.\/|#)/.test(raw)) return raw;
+      return "";
+    }
+
+    function safeSettingMedia(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return "";
+      if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,[a-z0-9+/=\s]+$/i.test(raw)) return raw.replace(/\s+/g, "");
+      return safeSettingUrl(raw);
+    }
+
+    function accentSoft(value) {
+      const color = /^#[0-9a-f]{6}$/i.test(value) ? value : "#d8b88a";
+      const r = parseInt(color.slice(1, 3), 16);
+      const g = parseInt(color.slice(3, 5), 16);
+      const b = parseInt(color.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, 0.12)`;
+    }
+
+    function normalizeCustomSocials(value) {
+      if (!Array.isArray(value)) return [];
+      return value
+        .map((item) => {
+          if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+          return {
+            label: String(item.label ?? "").trim().slice(0, 60),
+            url: safeSettingUrl(item.url)
+          };
+        })
+        .filter((item) => item && (item.label || item.url))
+        .slice(0, 20);
+    }
+
+    function normalizeSiteSettings(raw) {
+      const input = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+      const accent = /^#[0-9a-f]{6}$/i.test(String(input.accent || "").trim()) ? String(input.accent).trim() : "#d8b88a";
+      const socials = {};
+      ["instagram", "youtube", "linkedin", "github", "behance", "artstation", "twitter", "email"].forEach((key) => {
+        socials[key] = safeSettingUrl(input.socials && input.socials[key]);
+      });
+      return {
+        siteName: String(input.siteName ?? "").trim().slice(0, 160),
+        brandMark: String(input.brandMark ?? "").trim().slice(0, 8),
+        role: String(input.role ?? "").trim().slice(0, 160),
+        tagline: String(input.tagline ?? "").trim().slice(0, 300),
+        logo: safeSettingMedia(input.logo),
+        logoDark: safeSettingMedia(input.logoDark),
+        favicon: safeSettingMedia(input.favicon),
+        accent,
+        accentSoft: accentSoft(accent),
+        socials,
+        customSocials: normalizeCustomSocials(input.customSocials),
+        contactEmail: safeSettingUrl(input.contactEmail),
+        phone: String(input.phone ?? "").trim().slice(0, 80),
+        location: String(input.location ?? "").trim().slice(0, 120),
+        availability: String(input.availability ?? "").trim().slice(0, 160),
+        resumeUrl: safeSettingUrl(input.resumeUrl),
+        copyright: String(input.copyright ?? "").trim().slice(0, 200),
+        seoTitle: String(input.seoTitle ?? "").trim().slice(0, 180),
+        seoDescription: String(input.seoDescription ?? "").trim().slice(0, 320)
+      };
     }
 
     function escapeHtml(value) {
@@ -1410,6 +2030,7 @@
         overview: "Overview",
         projects: "Projects",
         editor: editingId ? "Edit project" : "New project",
+        site: "Site settings",
         security: "Security",
         setup: "Vercel setup"
       };
@@ -1488,7 +2109,7 @@
     }
 
     function isDirty() {
-      return JSON.stringify(projects) !== JSON.stringify(savedProjects);
+      return JSON.stringify(projects) !== JSON.stringify(savedProjects) || siteSettingsDirty();
     }
 
     function updateStatus() {
@@ -1513,6 +2134,8 @@
       el("topbarPublishBtn").disabled = !dirty || busy;
       el("discardBtn").disabled = !dirty || busy;
       el("quickPublishBtn").disabled = !dirty || busy;
+      if (el("sitePublishBtn")) el("sitePublishBtn").disabled = !dirty || busy;
+      updateHistoryButtons();
     }
 
     function renderCategories() {
@@ -1673,6 +2296,7 @@
       el("editorPanel").classList.remove("hidden");
       setView("editor");
       updateStatus();
+      resetHistory();
       showToast(isNewProject ? "New project started." : "Editing project.");
     }
 
@@ -1700,6 +2324,7 @@
       el("editorPanel").classList.add("hidden");
       renderList();
       setView("projects");
+      noteHistory();
     }
 
     function rowId() {
@@ -1740,6 +2365,7 @@
       const index = projects.findIndex((item) => item.id === editingId);
       if (index >= 0) projects[index] = clone(editorProject);
       updateStatus();
+      scheduleHistory();
     }
 
     function normalizeBlock(value, field) {
@@ -2046,6 +2672,7 @@
 
     function renderWysCanvas() {
       if (!editorProject) return;
+      closeInlineGridEditor();
       hideFormatToolbar();
       const description = Array.isArray(editorProject.description) ? editorProject.description : [];
       el("wysTitle").textContent = editorProject.title || "";
@@ -2063,6 +2690,7 @@
     }
 
     function rerenderBlocks() {
+      closeInlineGridEditor();
       hideFormatToolbar();
       const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
       el("wysBlocks").innerHTML = rowsDraft.map(rowHtml).join("") + insertZoneHtml(rowsDraft.length);
@@ -2220,6 +2848,117 @@
       el("confirmModal").classList.add("hidden");
     }
 
+    function siteSettingsDirty() {
+      return JSON.stringify(settingsDraft) !== JSON.stringify(savedSettings);
+    }
+
+    function applySiteAccent(color) {
+      const accent = /^#[0-9a-f]{6}$/i.test(color) ? color : "#d8b88a";
+      document.documentElement.style.setProperty("--accent", accent);
+      document.documentElement.style.setProperty("--accent-soft", accentSoft(accent));
+    }
+
+    function renderSiteLogoPreview() {
+      if (!el("siteLogoImage") || !settingsDraft) return;
+      const image = el("siteLogoImage");
+      const fallback = el("siteLogoFallback");
+      if (settingsDraft.logo) {
+        image.src = settingsDraft.logo;
+        image.classList.remove("hidden");
+        fallback.classList.add("hidden");
+      } else {
+        image.removeAttribute("src");
+        image.classList.add("hidden");
+        fallback.classList.remove("hidden");
+        fallback.textContent = settingsDraft.brandMark || (settingsDraft.siteName || "AM").slice(0, 2).toUpperCase();
+      }
+    }
+
+    function renderCustomSocialRows() {
+      const holder = el("customSocialRows");
+      if (!holder || !settingsDraft) return;
+      holder.innerHTML = settingsDraft.customSocials
+        .map((item, index) => `
+          <div class="custom-social-row" data-custom-social-row="${index}">
+            <input class="form-input" type="text" maxlength="60" data-custom-social-label="${index}" value="${escapeAttr(item.label)}" placeholder="Link name" aria-label="Social link name ${index + 1}" />
+            <input class="form-input" type="text" maxlength="2000" data-custom-social-url="${index}" value="${escapeAttr(item.url)}" placeholder="https://… or mailto:…" aria-label="Social link URL ${index + 1}" />
+            <button type="button" class="icon-btn" data-custom-social-remove="${index}" aria-label="Remove social link ${index + 1}" title="Remove link">${ICONS.remove}</button>
+          </div>`)
+        .join("");
+    }
+
+    function renderSiteSettings() {
+      if (!settingsDraft) return;
+      document.querySelectorAll("[data-setting]").forEach((input) => {
+        const key = input.getAttribute("data-setting");
+        if (Object.prototype.hasOwnProperty.call(settingsDraft, key)) input.value = settingsDraft[key] ?? "";
+      });
+      document.querySelectorAll("[data-social-setting]").forEach((input) => {
+        const key = input.getAttribute("data-social-setting");
+        input.value = settingsDraft.socials?.[key] || "";
+      });
+      renderCustomSocialRows();
+      document.querySelectorAll("[data-accent]").forEach((button) => {
+        button.classList.toggle("active", button.getAttribute("data-accent").toLowerCase() === settingsDraft.accent.toLowerCase());
+      });
+      applySiteAccent(settingsDraft.accent);
+      if (el("accentPreview")) el("accentPreview").style.color = settingsDraft.accent;
+      renderSiteLogoPreview();
+      updateStatus();
+    }
+
+    function syncSiteSettingsFromForm() {
+      if (!settingsDraft) return;
+      document.querySelectorAll("[data-setting]").forEach((input) => {
+        const key = input.getAttribute("data-setting");
+        if (!Object.prototype.hasOwnProperty.call(settingsDraft, key)) return;
+        settingsDraft[key] = input.value;
+      });
+      document.querySelectorAll("[data-social-setting]").forEach((input) => {
+        settingsDraft.socials[input.getAttribute("data-social-setting")] = input.value;
+      });
+      const customHolder = el("customSocialRows");
+      if (customHolder) {
+        settingsDraft.customSocials = [...customHolder.querySelectorAll("[data-custom-social-row]")].map((row) => ({
+          label: String(row.querySelector("[data-custom-social-label]")?.value || ""),
+          url: String(row.querySelector("[data-custom-social-url]")?.value || "")
+        }));
+      }
+      applySiteAccent(settingsDraft.accent);
+      if (el("accentPreview")) el("accentPreview").style.color = settingsDraft.accent;
+      renderSiteLogoPreview();
+      document.querySelectorAll("[data-accent]").forEach((button) => {
+        button.classList.toggle("active", button.getAttribute("data-accent").toLowerCase() === settingsDraft.accent.toLowerCase());
+      });
+      updateStatus();
+      scheduleHistory();
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Could not read that image."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function loadSiteSettings() {
+      let response = await fetch(SETTINGS_URL, { cache: "no-store" });
+      let data = await response.json().catch(() => ({}));
+      if (!response.ok && response.status !== 404 && response.status !== 405) {
+        throw new Error(data.error || `Could not load site settings (HTTP ${response.status}).`);
+      }
+      if (!response.ok) {
+        response = await fetch("site-settings.json", { cache: "no-store" });
+        data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || `Could not load site settings (HTTP ${response.status}).`);
+      }
+      savedSettings = normalizeSiteSettings(data.settings || data);
+      settingsDraft = clone(savedSettings);
+      renderSiteSettings();
+    }
+
     async function loadProjects() {
       const response = await fetch(API_URL, { cache: "no-store" });
       const data = await response.json().catch(() => ({}));
@@ -2236,6 +2975,7 @@
       const [moved] = projects.splice(from, 1);
       projects.splice(to, 0, moved);
       renderList();
+      noteHistory();
     }
 
     function deleteProject(id) {
@@ -2244,6 +2984,7 @@
       openConfirm("Delete project?", `“${project.title}” will be removed from the list. Publish to save this change.`, () => {
         projects = projects.filter((item) => item.id !== id);
         renderList();
+        noteHistory();
         showToast("Project removed from the draft.");
       });
     }
@@ -2255,6 +2996,17 @@
       el("publishBtn").textContent = "Publishing…";
       el("topbarPublishBtn").textContent = "Publishing…";
       try {
+        const settingsChanged = siteSettingsDirty();
+        if (settingsChanged) {
+          const settingsResponse = await fetch(SETTINGS_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
+            body: JSON.stringify(settingsDraft)
+          });
+          const settingsData = await settingsResponse.json().catch(() => ({}));
+          if (!settingsResponse.ok) throw new Error(settingsData.error || `HTTP ${settingsResponse.status}`);
+        }
+
         const response = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${password}` },
@@ -2263,8 +3015,10 @@
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
         savedProjects = clone(projects);
+        if (settingsChanged) savedSettings = clone(settingsDraft);
         updateStatus();
-        showToast(`Published ${projects.length} projects. Vercel is rebuilding the site.`);
+        resetHistory();
+        showToast(`Published ${projects.length} projects${settingsChanged ? " and site settings" : ""}. Vercel is rebuilding the site.`);
       } catch (err) {
         showToast(`Publish failed: ${err.message}`, true);
       } finally {
@@ -2312,10 +3066,12 @@
         if (!authResponse.ok) throw new Error(authData.error || `HTTP ${authResponse.status}`);
         authConfigured = !authData.needsSetup;
         await loadProjects();
+        await loadSiteSettings();
         sessionStorage.setItem(PASSWORD_KEY, password);
         el("loginScreen").classList.add("hidden");
         el("adminApp").classList.remove("hidden");
         updateSecurityPanel();
+        resetHistory();
         if (!authConfigured) {
           el("securityPanel").open = true;
           showToast("Set a new admin password before publishing.");
@@ -2381,6 +3137,7 @@
     function addMediaItem() {
       mediaDraft.push({ type: "image", url: "", caption: "" });
       renderMediaEditor();
+      syncEditorProject();
       const inputs = el("mediaList").querySelectorAll('[data-media-field="url"]');
       const input = inputs[inputs.length - 1];
       if (input) {
@@ -2412,11 +3169,12 @@
 
     function positionFloating(panel, button) {
       const rect = button.getBoundingClientRect();
-      const width = panel.offsetWidth || 292;
+      const width = panel.offsetWidth || 304;
       const height = panel.offsetHeight || 220;
       const left = Math.min(Math.max(12, rect.left), Math.max(12, window.innerWidth - width - 12));
       let top = rect.bottom + 8;
       if (top + height > window.innerHeight - 12) top = Math.max(12, rect.top - height - 8);
+      top = Math.min(top, Math.max(12, window.innerHeight - height - 12));
       panel.style.left = `${left}px`;
       panel.style.top = `${top}px`;
     }
@@ -2540,6 +3298,10 @@
     function openBlockPopover(button, index, columnIndex = null) {
       popoverRowIndex = index;
       popoverColumnIndex = columnIndex;
+      const buttonRect = button.getBoundingClientRect();
+      if (buttonRect.top < 8 || buttonRect.bottom > window.innerHeight - 8) {
+        button.scrollIntoView({ block: "center", inline: "nearest" });
+      }
       el("wysBlocks").querySelectorAll(".insert-zone.open").forEach((zone) => zone.classList.remove("open"));
       const zone = button.closest(".insert-zone");
       if (zone) zone.classList.add("open");
@@ -2574,37 +3336,375 @@
 
     function existingMediaUrls() {
       const found = [];
-      const add = (url, label) => {
+      const add = (url, label, type = "image") => {
         const safe = safeUrl(url);
         if (safe === "#" || found.some((item) => item.url === safe)) return;
-        found.push({ url: safe, label: label || "Media" });
+        found.push({ url: safe, label: label || "Media", type });
       };
-      if (editorProject) add(editorProject.thumbnail, "Thumbnail");
-      mediaDraft.forEach((item, index) => add(item.url, plainText(item.caption) || `Gallery ${index + 1}`));
+      if (editorProject) add(editorProject.thumbnail, "Thumbnail", "image");
+      mediaDraft.forEach((item, index) => add(item.url, plainText(item.caption) || `Gallery ${index + 1}`, item.type || "image"));
       rowsDraft.forEach((row, rowIndex) => {
         columnLists(row).forEach((list) => (list || []).forEach((block) => {
-          add(block.url, plainText(block.caption) || plainText(block.heading) || `${block.type} ${rowIndex + 1}`);
-          (block.items || []).forEach((item) => add(item.url, plainText(item.caption) || "Grid image"));
+          const type = block.type === "video" ? "video" : block.type === "embed" ? "embed" : "image";
+          add(block.url, plainText(block.caption) || plainText(block.heading) || `${block.type} ${rowIndex + 1}`, type);
+          (block.items || []).forEach((item) => add(item.url, plainText(item.caption) || "Grid image", "image"));
         }));
       });
       return found;
     }
 
-    function mediaButtonsHtml() {
-      const existing = existingMediaUrls();
-      const picker = existing.length
-        ? `<div id="inspectorExisting" class="inspector-existing hidden">${existing.map((item) => `
-            <button type="button" data-inspector-existing="${escapeHtml(item.url)}" title="${escapeHtml(item.label)}">
-              <img src="${escapeHtml(safeUrl(item.url))}" alt="${escapeHtml(item.label)}" />
-            </button>`).join("")}</div>`
-        : `<div id="inspectorExisting" class="inspector-hint hidden">No existing media yet.</div>`;
+    function inspectorPreviewHtml(url, icon, className = "inspector-current-preview", forceIcon = false) {
+      const safe = safeUrl(url);
+      if (!forceIcon && safe !== "#") {
+        return `<div class="${className}"><img src="${escapeHtml(safe)}" alt="" /></div>`;
+      }
+      return `<div class="${className}">${ICONS[icon] || ICONS.image}</div>`;
+    }
+
+    function mediaActionButtonsHtml() {
       return `
         <div class="inspector-media-actions">
-          <button type="button" class="inspector-media-action secondary" data-inspector-action="choose-existing">Add from existing</button>
-          <button type="button" class="inspector-media-action" data-inspector-action="upload-new">Upload new</button>
-        </div>
-        ${picker}
-        <p class="inspector-hint">Use the edit pill on the canvas to change media and rich text.</p>`;
+          <button type="button" class="inspector-media-action secondary" data-inspector-action="choose-existing">${ICONS.link}Add from existing</button>
+          <button type="button" class="inspector-media-action" data-inspector-action="upload-new">${ICONS.plus}Upload new</button>
+        </div>`;
+    }
+
+    function mediaButtonsHtml(block) {
+      const existing = existingMediaUrls();
+      const picker = existing.length
+        ? `<div class="inspector-group-label">Project media <span>click to use</span></div>
+           <div id="inspectorExisting" class="inspector-existing hidden">${existing.map((item) => `
+             <button type="button" data-inspector-existing="${escapeHtml(item.url)}" title="${escapeHtml(item.label)}">
+               <img src="${escapeHtml(safeUrl(item.url))}" alt="${escapeHtml(item.label)}" />
+             </button>`).join("")}</div>`
+        : `<div id="inspectorExisting" class="inspector-hint hidden">No existing media yet.</div>`;
+      if (block.type === "photo-grid") {
+        const ready = block.items.filter((item) => item.url && safeUrl(item.url) !== "#").length;
+        return `
+          <div class="media-tools-group">
+            <div class="inspector-group-label">Media source <span>grid gallery</span></div>
+            <div class="inspector-grid-summary"><strong>Grid images</strong><span>${block.items.length} slot${block.items.length === 1 ? "" : "s"} · ${ready} ready</span></div>
+            ${mediaActionButtonsHtml()}
+            ${picker}
+          </div>`;
+      }
+      const hasMedia = Boolean(block.url && safeUrl(block.url) !== "#");
+      const icon = block.type === "video" ? "video" : block.type === "embed" ? "embed" : "image";
+      const label = hasMedia ? "Current media" : "No media selected";
+      const value = hasMedia ? plainText(block.url) : "Choose an existing asset or upload a file";
+      return `
+        <div class="media-tools-group">
+          <div class="inspector-group-label">Media source <span>${escapeHtml(block.type)}</span></div>
+          <div class="inspector-current">
+            ${inspectorPreviewHtml(block.url, icon, "inspector-current-preview", block.type !== "image")}
+            <div class="inspector-current-copy">
+              <strong>${label}</strong>
+              <small title="${escapeHtml(value)}">${escapeHtml(value)}</small>
+            </div>
+          </div>
+          ${mediaActionButtonsHtml()}
+          ${picker}
+          <p class="inspector-hint">You can also paste a URL in the field below.</p>
+        </div>`;
+    }
+
+    function gridItemHtml(item, index, total) {
+      const hasMedia = Boolean(item.url && safeUrl(item.url) !== "#");
+      return `
+        <article class="grid-item-card" data-grid-item="${index}">
+          <div class="grid-item-side">
+            ${inspectorPreviewHtml(item.url, "image", "grid-item-preview")}
+            <span class="grid-item-index">${String(index + 1).padStart(2, "0")}</span>
+            <div class="grid-item-actions">
+              <button type="button" data-inspector-action="move-item" data-item-index="${index}" data-direction="-1" title="Move earlier" aria-label="Move image earlier" ${index === 0 ? "disabled" : ""}>${ICONS.up}</button>
+              <button type="button" data-inspector-action="move-item" data-item-index="${index}" data-direction="1" title="Move later" aria-label="Move image later" ${index === total - 1 ? "disabled" : ""}>${ICONS.down}</button>
+              <button type="button" data-inspector-action="replace-item" data-item-index="${index}" title="Choose from existing media" aria-label="Choose replacement image">${ICONS.link}</button>
+              <button type="button" data-inspector-action="upload-item" data-item-index="${index}" title="Upload replacement image" aria-label="Upload replacement image">${ICONS.image}</button>
+              <button type="button" class="danger" data-inspector-action="remove-item" data-item-index="${index}" title="Remove image" aria-label="Remove image">${ICONS.clear}</button>
+            </div>
+          </div>
+          <div class="grid-item-fields">
+            <label class="form-label">Image URL</label>
+            <input class="form-input" type="text" data-inspector-field="item-url" data-item-index="${index}" value="${escapeHtml(item.url)}" placeholder="https://… or Projecs/…" />
+            <label class="form-label">Caption</label>
+            <input class="form-input" type="text" data-inspector-field="item-caption" data-item-index="${index}" value="${escapeHtml(plainText(item.caption))}" placeholder="Optional caption" />
+            <span class="inspector-hint">${hasMedia ? "Image ready" : "Waiting for a URL"}</span>
+          </div>
+        </article>`;
+    }
+
+    function gridEditTileHtml(item, index, total) {
+      const hasMedia = Boolean(item.url && safeUrl(item.url) !== "#");
+      const preview = hasMedia
+        ? `<img src="${escapeHtml(safeUrl(item.url))}" alt="" />`
+        : `<div class="grid-edit-placeholder">${ICONS.image}</div>`;
+      return `
+        <article class="grid-edit-tile" data-grid-item="${index}" draggable="true">
+          <div class="grid-edit-preview">
+            ${preview}
+            <span class="grid-edit-index">${String(index + 1).padStart(2, "0")}</span>
+            <div class="grid-edit-actions">
+              <button type="button" data-grid-action="move-item" data-item-index="${index}" data-direction="-1" title="Move earlier" aria-label="Move image earlier" ${index === 0 ? "disabled" : ""}>${ICONS.up}</button>
+              <button type="button" data-grid-action="move-item" data-item-index="${index}" data-direction="1" title="Move later" aria-label="Move image later" ${index === total - 1 ? "disabled" : ""}>${ICONS.down}</button>
+              <button type="button" data-grid-action="replace-item" data-item-index="${index}" title="Choose a replacement image" aria-label="Choose a replacement image">${ICONS.link}</button>
+              <button type="button" data-grid-action="upload-item" data-item-index="${index}" title="Upload a replacement image" aria-label="Upload a replacement image">${ICONS.image}</button>
+              <button type="button" class="source" data-grid-action="edit-source" data-item-index="${index}" title="Edit URL and caption" aria-label="Edit URL and caption" aria-expanded="false">${ICONS.settings}</button>
+              <button type="button" class="danger" data-grid-action="remove-item" data-item-index="${index}" title="Remove image" aria-label="Remove image">${ICONS.clear}</button>
+            </div>
+          </div>
+          <div class="grid-edit-meta">
+            <input type="text" data-inspector-field="item-url" data-item-index="${index}" value="${escapeHtml(item.url)}" placeholder="Image URL" aria-label="Image ${index + 1} URL" />
+            <input type="text" data-inspector-field="item-caption" data-item-index="${index}" value="${escapeHtml(plainText(item.caption))}" placeholder="Caption" aria-label="Image ${index + 1} caption" />
+          </div>
+        </article>`;
+    }
+
+    function findInlineGridHost(target) {
+      if (!target) return null;
+      return el("wysBlocks").querySelector(`.wys-block[data-row-index="${target.rowIndex}"][data-column-index="${target.columnIndex}"][data-block-index="${target.blockIndex}"]`);
+    }
+
+    function closeInlineGridEditor() {
+      if (inlineGridEditor && inlineGridEditor.parentElement) inlineGridEditor.remove();
+      if (inlineGridHost) {
+        inlineGridHost.classList.remove("editing-grid");
+        const grid = inlineGridHost.querySelector(".wys-photo-grid");
+        if (grid) grid.classList.remove("hidden");
+      }
+      inlineGridEditor = null;
+      inlineGridHost = null;
+      gridDragIndex = null;
+    }
+
+    function inlineGridEditorHtml(block) {
+      const ready = block.items.filter((item) => item.url && safeUrl(item.url) !== "#").length;
+      const tiles = block.items.map((item, index) => gridEditTileHtml(item, index, block.items.length)).join("");
+      const canAdd = block.items.length < MAX_GRID_ITEMS;
+      const addTile = canAdd
+        ? `<button type="button" class="grid-edit-add" data-grid-action="add-images">${ICONS.plus}<span>Add images</span></button>`
+        : "";
+      return `
+        <div class="grid-inline-editor">
+          <div class="grid-inline-head">
+            <div>
+              <strong>Grid studio</strong>
+              <span>${block.items.length} image${block.items.length === 1 ? "" : "s"} · ${ready} ready · drag to reorder</span>
+            </div>
+            <div class="grid-inline-actions">
+              <button type="button" data-grid-action="add-images" ${canAdd ? "" : "disabled"}>${ICONS.plus}${canAdd ? "Add images" : "Grid is full"}</button>
+              <button type="button" class="secondary" data-grid-action="done">${ICONS.check}Done</button>
+            </div>
+          </div>
+          <div class="grid-edit-grid">${tiles}${addTile}</div>
+        </div>`;
+    }
+
+    function renderInlineGridEditor() {
+      const block = inspectorTarget && getBlock(inspectorTarget);
+      if (!block || block.type !== "photo-grid") return false;
+      const host = findInlineGridHost(inspectorTarget);
+      if (!host) return false;
+      closeInlineGridEditor();
+      const grid = host.querySelector(".wys-photo-grid");
+      if (grid) grid.classList.add("hidden");
+      host.insertAdjacentHTML("beforeend", inlineGridEditorHtml(block));
+      inlineGridEditor = host.querySelector(".grid-inline-editor");
+      inlineGridHost = host;
+      host.classList.add("editing-grid");
+      return true;
+    }
+
+    function updateInlineTilePreview(input) {
+      const tile = input.closest(".grid-edit-tile");
+      const preview = tile && tile.querySelector(".grid-edit-preview");
+      if (!preview || input.getAttribute("data-inspector-field") !== "item-url") return;
+      const safe = safeUrl(input.value);
+      let image = preview.querySelector("img");
+      let placeholder = preview.querySelector(".grid-edit-placeholder");
+      if (safe !== "#") {
+        if (!image) preview.insertAdjacentHTML("afterbegin", `<img src="${escapeHtml(safe)}" alt="" />`);
+        else image.src = safe;
+        if (placeholder) placeholder.hidden = true;
+      } else {
+        if (image) image.remove();
+        if (!placeholder) preview.insertAdjacentHTML("afterbegin", `<div class="grid-edit-placeholder">${ICONS.image}</div>`);
+        else placeholder.hidden = false;
+      }
+    }
+
+    function finishInlineGridEditing() {
+      const target = inspectorTarget ? { ...inspectorTarget } : null;
+      closeBlockInspector();
+      if (target && editorProject) rerenderBlocks();
+    }
+
+    function handleInlineGridInput(input) {
+      const block = inspectorTarget && getBlock(inspectorTarget);
+      if (!block || block.type !== "photo-grid") return;
+      const field = input.getAttribute("data-inspector-field");
+      if (field !== "item-url" && field !== "item-caption") return;
+      const item = block.items[Number(input.getAttribute("data-item-index"))];
+      if (!item) return;
+      if (field === "item-url") item.url = input.value;
+      else item.caption = input.value;
+      updateInlineTilePreview(input);
+      syncEditorProject();
+    }
+
+    function commitInlineGridChange() {
+      syncEditorProject();
+      renderWysCanvas();
+      renderInlineGridEditor();
+    }
+
+    function reorderGridItem(from, to) {
+      const block = inspectorTarget && getBlock(inspectorTarget);
+      if (!block || !Number.isInteger(from) || !Number.isInteger(to)) return;
+      const target = Math.max(0, Math.min(block.items.length - 1, to));
+      if (from === target || from < 0 || from >= block.items.length) return;
+      const [moved] = block.items.splice(from, 1);
+      block.items.splice(target, 0, moved);
+      commitInlineGridChange();
+    }
+
+    function handleInlineGridAction(action) {
+      const block = inspectorTarget && getBlock(inspectorTarget);
+      if (!block || block.type !== "photo-grid") return;
+      const name = action.getAttribute("data-grid-action");
+      if (name === "done") {
+        finishInlineGridEditing();
+        return;
+      }
+      if (name === "add-images") {
+        if (block.items.length < MAX_GRID_ITEMS) openMediaPicker(null);
+        return;
+      }
+      if (name === "replace-item" || name === "upload-item") {
+        openMediaPicker(Number(action.getAttribute("data-item-index")));
+        return;
+      }
+      if (name === "edit-source") {
+        const tile = action.closest(".grid-edit-tile");
+        if (!tile) return;
+        const open = tile.classList.toggle("show-source");
+        action.classList.toggle("active", open);
+        action.setAttribute("aria-expanded", String(open));
+        if (open) {
+          const input = tile.querySelector('[data-inspector-field="item-url"]');
+          if (input) input.focus();
+        }
+        return;
+      }
+      const index = Number(action.getAttribute("data-item-index"));
+      if (name === "move-item") {
+        const target = index + Number(action.getAttribute("data-direction"));
+        if (target < 0 || target >= block.items.length) return;
+        const [moved] = block.items.splice(index, 1);
+        block.items.splice(target, 0, moved);
+      } else if (name === "remove-item") {
+        block.items.splice(index, 1);
+      } else {
+        return;
+      }
+      commitInlineGridChange();
+    }
+
+    function addGridImages(block, entries) {
+      let added = 0;
+      for (const entry of entries) {
+        if (block.items.length >= MAX_GRID_ITEMS) break;
+        const url = typeof entry === "string" ? entry : entry.url;
+        if (!url) continue;
+        block.items.push({ url, caption: typeof entry === "string" ? "" : (entry.caption || "") });
+        added += 1;
+      }
+      return added;
+    }
+
+    function updateMediaPickerFooter(images) {
+      const replacing = mediaPickerItemIndex !== null;
+      el("mediaPickerCount").textContent = replacing
+        ? "Choose one image to replace this slot"
+        : `${mediaPickerSelection.length} selected · ${images.length} image${images.length === 1 ? "" : "s"} available`;
+      const button = el("mediaPickerDone");
+      button.disabled = mediaPickerSelection.length === 0;
+      button.textContent = replacing
+        ? "Replace image"
+        : mediaPickerSelection.length
+          ? `Add ${mediaPickerSelection.length} image${mediaPickerSelection.length === 1 ? "" : "s"}`
+          : "Add images";
+    }
+
+    function renderMediaPicker() {
+      const images = existingMediaUrls().filter((item) => item.type === "image");
+      const scroller = el("mediaPickerGrid");
+      const scrollTop = scroller.scrollTop;
+      const uploadTile = `<button type="button" class="media-picker-upload" data-media-picker-upload>${ICONS.plus}<strong>Upload images</strong></button>`;
+      const imageTiles = images.map((item) => {
+        const selected = mediaPickerSelection.includes(item.url);
+        return `
+          <button type="button" class="media-picker-tile ${selected ? "is-selected" : ""}" data-media-picker-url="${escapeHtml(item.url)}" title="${escapeHtml(item.label)}" aria-pressed="${selected}">
+            <img src="${escapeHtml(item.url)}" alt="" />
+            <span>${escapeHtml(item.label)}</span>
+            ${selected ? `<span class="media-picker-check">${ICONS.check}</span>` : ""}
+          </button>`;
+      }).join("");
+      scroller.innerHTML = uploadTile + imageTiles;
+      scroller.scrollTop = scrollTop;
+      el("mediaPickerTitle").textContent = mediaPickerItemIndex !== null ? "Replace image" : "Choose images";
+      updateMediaPickerFooter(images);
+    }
+
+    function openMediaPicker(itemIndex = null) {
+      if (!inspectorTarget) return;
+      mediaPickerTarget = { ...inspectorTarget };
+      mediaPickerItemIndex = itemIndex;
+      mediaPickerSelection = [];
+      renderMediaPicker();
+      el("mediaPickerModal").classList.remove("hidden");
+    }
+
+    function closeMediaPicker() {
+      el("mediaPickerModal").classList.add("hidden");
+      mediaPickerTarget = null;
+      mediaPickerItemIndex = null;
+      mediaPickerSelection = [];
+    }
+
+    function toggleMediaPickerSelection(url) {
+      if (mediaPickerItemIndex !== null) {
+        mediaPickerSelection = [url];
+      } else {
+        const index = mediaPickerSelection.indexOf(url);
+        if (index >= 0) mediaPickerSelection.splice(index, 1);
+        else mediaPickerSelection.push(url);
+      }
+      renderMediaPicker();
+    }
+
+    function finishMediaPickerChange(message) {
+      syncEditorProject();
+      closeMediaPicker();
+      renderWysCanvas();
+      renderInlineGridEditor();
+      showToast(message);
+    }
+
+    function applyMediaPickerSelection() {
+      const block = mediaPickerTarget && getBlock(mediaPickerTarget);
+      if (!block || block.type !== "photo-grid" || !mediaPickerSelection.length) return;
+      const replacing = mediaPickerItemIndex !== null && Boolean(block.items[mediaPickerItemIndex]);
+      if (replacing) {
+        block.items[mediaPickerItemIndex].url = mediaPickerSelection[0];
+        finishMediaPickerChange("Grid image replaced.");
+        return;
+      }
+      const added = addGridImages(block, mediaPickerSelection);
+      if (!added) {
+        showToast(`The grid is full — it can hold ${MAX_GRID_ITEMS} images.`, true);
+        return;
+      }
+      finishMediaPickerChange(`Added ${added} image${added === 1 ? "" : "s"} to the grid.`);
     }
 
     function renderBlockInspector() {
@@ -2619,7 +3719,7 @@
       };
       el("blockInspectorTitle").textContent = `${names[block.type] || "Block"} settings`;
       const mediaTypes = ["image", "video", "photo-grid", "embed"];
-      const mediaButtons = mediaTypes.includes(block.type) ? mediaButtonsHtml() : "";
+      const mediaButtons = mediaTypes.includes(block.type) ? mediaButtonsHtml(block) : "";
 
       let fields = "";
       if (block.type === "text") {
@@ -2629,29 +3729,48 @@
           inspectorField("Body", "body", block.body, { type: "textarea" })
         ].join("");
       } else if (block.type === "photo-grid") {
-        fields = mediaButtons + block.items.map((item, index) => `
-          <div class="border-t border-[#1f2937] pt-2">
-            <label class="form-label">Image ${index + 1}</label>
-            <input class="form-input" type="text" data-inspector-field="item-url" data-item-index="${index}" value="${escapeHtml(item.url)}" placeholder="Image URL" />
-            <input class="form-input mt-2" type="text" data-inspector-field="item-caption" data-item-index="${index}" value="${escapeHtml(plainText(item.caption))}" placeholder="Caption" />
-            <button type="button" class="inspector-delete mt-2" data-inspector-action="remove-item" data-item-index="${index}">Remove image</button>
-          </div>`).join("") + `
-          <button type="button" class="popover-footer inline-flex items-center justify-center" data-inspector-action="add-item" style="border-top:0;margin-top:0">${ICONS.plus}Add image</button>`;
+        fields = mediaButtons + block.items.map((item, index) => gridItemHtml(item, index, block.items.length)).join("") + `
+          <button type="button" class="inspector-add-media" data-inspector-action="add-item" ${block.items.length >= 12 ? "disabled" : ""}>${ICONS.plus}${block.items.length >= 12 ? "Grid is full" : "Add image"}</button>`;
       } else if (block.type === "button") {
         fields = [
           inspectorField("Label", "label", block.label),
           inspectorField("Link", "href", block.href)
         ].join("");
       } else {
+        const urlLabel = block.type === "video" ? "Video URL" : block.type === "embed" ? "Embed URL" : "Image URL";
+        const hint = block.type === "image"
+          ? ""
+          : `<p class="inspector-hint">${block.type === "video" ? "Use a video file path or a YouTube link." : "Use a YouTube link or an embeddable URL."}</p>`;
         fields = mediaButtons + [
-          inspectorField("URL", "url", block.url),
-          inspectorField("Caption", "caption", block.caption)
+          inspectorField(urlLabel, "url", block.url),
+          inspectorField("Caption", "caption", block.caption),
+          hint
         ].join("");
       }
       el("blockInspectorFields").innerHTML = fields;
     }
 
     function openBlockInspector(button, target) {
+      const block = getBlock(target);
+      if (block && block.type === "photo-grid") {
+        const sameGrid = inspectorTarget && inlineGridEditor
+          && inspectorTarget.rowIndex === target.rowIndex
+          && inspectorTarget.columnIndex === target.columnIndex
+          && inspectorTarget.blockIndex === target.blockIndex;
+        if (sameGrid) {
+          finishInlineGridEditing();
+          return;
+        }
+        closeBlockInspector();
+        inspectorTarget = target;
+        renderInlineGridEditor();
+        const row = el("wysBlocks").querySelector(`.wys-row[data-row-index="${target.rowIndex}"]`);
+        if (row) row.classList.add("editing");
+        if (inlineGridHost) inlineGridHost.scrollIntoView({ block: "center", behavior: "smooth" });
+        return;
+      }
+      closeInlineGridEditor();
+      closeMediaPicker();
       inspectorTarget = target;
       renderBlockInspector();
       el("blockInspector").classList.remove("hidden");
@@ -2662,7 +3781,11 @@
 
     function closeBlockInspector() {
       el("blockInspector").classList.add("hidden");
+      closeInlineGridEditor();
+      closeMediaPicker();
       inspectorTarget = null;
+      existingTarget = null;
+      uploadTarget = null;
       el("wysBlocks").querySelectorAll(".wys-row.editing").forEach((row) => row.classList.remove("editing"));
     }
 
@@ -2814,6 +3937,11 @@
     });
 
     el("wysCanvas").addEventListener("input", (event) => {
+      const inlineInput = event.target.closest(".grid-inline-editor [data-inspector-field]");
+      if (inlineInput) {
+        handleInlineGridInput(inlineInput);
+        return;
+      }
       if (!event.target.closest("[contenteditable]")) return;
       applyInlineEdit(event.target);
       if (isRichTarget(event.target)) {
@@ -2845,6 +3973,11 @@
     });
 
     el("wysCanvas").addEventListener("click", (event) => {
+      const gridAction = event.target.closest("[data-grid-action]");
+      if (gridAction) {
+        handleInlineGridAction(gridAction);
+        return;
+      }
       const insert = event.target.closest("[data-insert-index]");
       if (insert) {
         openBlockPopover(insert, Number(insert.getAttribute("data-insert-index")));
@@ -2950,7 +4083,20 @@
     });
     el("wysCanvas").addEventListener("pointerleave", clearColumnEdgeHints);
 
+    const clearGridDragStyles = () => {
+      el("wysBlocks").querySelectorAll(".grid-edit-tile").forEach((tile) => tile.classList.remove("dragging", "drag-over"));
+    };
+
     el("wysCanvas").addEventListener("dragstart", (event) => {
+      const tile = event.target.closest(".grid-edit-tile");
+      if (tile && inlineGridEditor && inlineGridEditor.contains(tile) && !event.target.closest("button, input")) {
+        gridDragIndex = Number(tile.getAttribute("data-grid-item"));
+        tile.classList.add("dragging");
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", String(gridDragIndex));
+        event.stopPropagation();
+        return;
+      }
       if (event.target.closest("[contenteditable], button, input, textarea, select")) {
         event.preventDefault();
         return;
@@ -2964,6 +4110,13 @@
     });
 
     el("wysCanvas").addEventListener("dragover", (event) => {
+      const tile = event.target.closest(".grid-edit-tile");
+      if (tile && gridDragIndex !== null && inlineGridEditor && inlineGridEditor.contains(tile)) {
+        event.preventDefault();
+        clearGridDragStyles();
+        tile.classList.add("drag-over");
+        return;
+      }
       const row = event.target.closest(".wys-row");
       if (!row || rowDragIndex === null) return;
       event.preventDefault();
@@ -2972,6 +4125,27 @@
     });
 
     el("wysCanvas").addEventListener("drop", (event) => {
+      if (gridDragIndex !== null && inlineGridEditor) {
+        const tile = event.target.closest(".grid-edit-tile");
+        if (tile && inlineGridEditor.contains(tile)) {
+          event.preventDefault();
+          const from = gridDragIndex;
+          gridDragIndex = null;
+          clearGridDragStyles();
+          reorderGridItem(from, Number(tile.getAttribute("data-grid-item")));
+          return;
+        }
+        const addTile = event.target.closest(".grid-edit-add");
+        if (addTile && inlineGridEditor.contains(addTile)) {
+          event.preventDefault();
+          const from = gridDragIndex;
+          gridDragIndex = null;
+          clearGridDragStyles();
+          const block = inspectorTarget && getBlock(inspectorTarget);
+          reorderGridItem(from, block ? block.items.length - 1 : from);
+          return;
+        }
+      }
       const row = event.target.closest(".wys-row");
       if (!row || rowDragIndex === null) return;
       event.preventDefault();
@@ -2981,6 +4155,8 @@
 
     el("wysCanvas").addEventListener("dragend", () => {
       rowDragIndex = null;
+      gridDragIndex = null;
+      clearGridDragStyles();
       el("wysBlocks").querySelectorAll(".wys-row").forEach((row) => row.classList.remove("dragging", "drag-over"));
     });
 
@@ -3014,13 +4190,32 @@
     });
 
     el("blockInspector").addEventListener("click", (event) => {
+      const setMediaTargets = (itemIndex = null) => {
+        const target = { ...inspectorTarget };
+        if (itemIndex !== null) target.itemIndex = itemIndex;
+        existingTarget = target;
+        uploadTarget = { ...target };
+      };
+      const showExistingPanel = () => {
+        const panel = el("inspectorExisting");
+        if (!panel) return;
+        panel.classList.remove("hidden");
+        panel.scrollIntoView({ block: "nearest" });
+      };
       const existing = event.target.closest("[data-inspector-existing]");
       if (existing && inspectorTarget) {
         const block = getBlock(inspectorTarget);
         const url = existing.getAttribute("data-inspector-existing");
+        const replaceIndex = existingTarget && Number.isInteger(existingTarget.itemIndex) ? existingTarget.itemIndex : null;
         if (block) {
-          if (block.type === "photo-grid") block.items.push({ url, caption: "" });
-          else block.url = url;
+          if (block.type === "photo-grid") {
+            if (replaceIndex !== null && block.items[replaceIndex]) block.items[replaceIndex].url = url;
+            else block.items.push({ url, caption: "" });
+          } else {
+            block.url = url;
+          }
+          existingTarget = null;
+          uploadTarget = null;
           syncEditorProject();
           renderWysCanvas();
           renderBlockInspector();
@@ -3034,19 +4229,37 @@
       const block = getBlock(inspectorTarget);
       if (!block) return;
       if (name === "choose-existing") {
-        const panel = el("inspectorExisting");
-        if (panel) panel.classList.toggle("hidden");
+        setMediaTargets();
+        showExistingPanel();
         return;
       }
       if (name === "upload-new") {
-        uploadTarget = { ...inspectorTarget };
+        setMediaTargets();
+        el("mediaUploadInput").click();
+        return;
+      }
+      if (name === "replace-item") {
+        setMediaTargets(Number(action.getAttribute("data-item-index")));
+        showExistingPanel();
+        return;
+      }
+      if (name === "upload-item") {
+        setMediaTargets(Number(action.getAttribute("data-item-index")));
         el("mediaUploadInput").click();
         return;
       }
       if (name === "add-item") {
         block.items.push({ url: "", caption: "" });
-      } else {
+      } else if (name === "move-item") {
+        const index = Number(action.getAttribute("data-item-index"));
+        const target = index + Number(action.getAttribute("data-direction"));
+        if (target < 0 || target >= block.items.length) return;
+        const [moved] = block.items.splice(index, 1);
+        block.items.splice(target, 0, moved);
+      } else if (name === "remove-item") {
         block.items.splice(Number(action.getAttribute("data-item-index")), 1);
+      } else {
+        return;
       }
       syncEditorProject();
       renderWysCanvas();
@@ -3059,13 +4272,21 @@
       const block = getBlock(uploadTarget);
       if (!block) return;
       let added = 0;
+      let replaceIndex = uploadTarget && Number.isInteger(uploadTarget.itemIndex) ? uploadTarget.itemIndex : null;
       for (const file of files) {
         if (!/^image\//i.test(file.type) && !/^video\//i.test(file.type)) continue;
         try {
           const url = await readFileAsDataUrl(file);
           const label = file.name.replace(/\.[^.]+$/, "");
-          if (block.type === "photo-grid") block.items.push({ url, caption: label });
-          else {
+          if (block.type === "photo-grid") {
+            if (replaceIndex !== null && block.items[replaceIndex]) {
+              block.items[replaceIndex].url = url;
+              block.items[replaceIndex].caption = block.items[replaceIndex].caption || label;
+              replaceIndex = null;
+            } else {
+              block.items.push({ url, caption: label });
+            }
+          } else {
             block.url = url;
             block.caption = block.caption || label;
           }
@@ -3084,6 +4305,59 @@
       uploadTarget = null;
     });
 
+    el("mediaPickerModal").addEventListener("click", (event) => {
+      if (event.target === el("mediaPickerModal") || event.target.closest("#mediaPickerClose")) {
+        closeMediaPicker();
+        return;
+      }
+      if (event.target.closest("#mediaPickerDone")) {
+        applyMediaPickerSelection();
+        return;
+      }
+      if (event.target.closest("[data-media-picker-upload]")) {
+        el("mediaPickerUpload").click();
+        return;
+      }
+      const tile = event.target.closest("[data-media-picker-url]");
+      if (tile) toggleMediaPickerSelection(tile.getAttribute("data-media-picker-url"));
+    });
+
+    el("mediaPickerUpload").addEventListener("change", async (event) => {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const block = mediaPickerTarget && getBlock(mediaPickerTarget);
+      if (!block || block.type !== "photo-grid") return;
+      const entries = [];
+      for (const file of files) {
+        if (!/^image\//i.test(file.type)) continue;
+        try {
+          const url = await readFileAsDataUrl(file);
+          entries.push({ url, caption: file.name.replace(/\.[^.]+$/, "") });
+        } catch (err) {
+          showToast(`Could not read ${file.name}`, true);
+        }
+      }
+      if (!entries.length) {
+        event.target.value = "";
+        return;
+      }
+      const replacing = mediaPickerItemIndex !== null && Boolean(block.items[mediaPickerItemIndex]);
+      if (replacing) {
+        block.items[mediaPickerItemIndex].url = entries[0].url;
+        block.items[mediaPickerItemIndex].caption = block.items[mediaPickerItemIndex].caption || entries[0].caption;
+        addGridImages(block, entries.slice(1));
+        finishMediaPickerChange("Grid image replaced.");
+      } else {
+        const added = addGridImages(block, entries);
+        if (!added) {
+          showToast(`The grid is full — it can hold ${MAX_GRID_ITEMS} images.`, true);
+        } else {
+          finishMediaPickerChange(`Added ${added} uploaded image${added === 1 ? "" : "s"} to the grid.`);
+        }
+      }
+      event.target.value = "";
+    });
+
     el("blockInspectorClose").addEventListener("click", closeBlockInspector);
     el("blockInspectorDelete").addEventListener("click", deleteInspectorBlock);
 
@@ -3092,6 +4366,9 @@
         closeBlockPopover();
       }
       if (!el("blockInspector").classList.contains("hidden") && !el("blockInspector").contains(event.target) && !event.target.closest('[data-row-control="edit"], [data-block-control="edit"], #formatToolbar')) {
+        closeBlockInspector();
+      }
+      if (inlineGridEditor && !inlineGridEditor.contains(event.target) && !inlineGridHost.contains(event.target) && !event.target.closest('[data-block-control="edit"], [data-row-control="edit"], #mediaPickerModal')) {
         closeBlockInspector();
       }
       if (activeFormatTarget && !event.target.closest("#formatToolbar") && !event.target.closest("#wysCanvas [contenteditable]")) {
@@ -3106,6 +4383,90 @@
         else setView(view);
       });
     });
+
+    el("view-site").addEventListener("input", (event) => {
+      if (!event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url]")) return;
+      syncSiteSettingsFromForm();
+    });
+    el("view-site").addEventListener("change", (event) => {
+      if (event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url]")) syncSiteSettingsFromForm();
+    });
+    el("addSocialLinkBtn").addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!settingsDraft) return;
+      syncSiteSettingsFromForm();
+      if (settingsDraft.customSocials.length >= 20) {
+        showToast("You can add up to 20 custom social links.", true);
+        return;
+      }
+      settingsDraft.customSocials.push({ label: "", url: "" });
+      renderSiteSettings();
+      noteHistory();
+      const input = el("customSocialRows").querySelector(`[data-custom-social-label="${settingsDraft.customSocials.length - 1}"]`);
+      if (input) input.focus();
+    });
+    el("customSocialRows").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-custom-social-remove]");
+      if (!button || !settingsDraft) return;
+      event.preventDefault();
+      syncSiteSettingsFromForm();
+      settingsDraft.customSocials.splice(Number(button.getAttribute("data-custom-social-remove")), 1);
+      renderSiteSettings();
+      updateStatus();
+      noteHistory();
+    });
+    document.querySelectorAll("[data-accent]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!settingsDraft) return;
+        settingsDraft.accent = button.getAttribute("data-accent");
+        renderSiteSettings();
+        noteHistory();
+      });
+    });
+    document.querySelectorAll("[data-logo-upload]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.getAttribute("data-logo-upload");
+        const input = document.querySelector(`[data-logo-file="${key}"]`);
+        if (input) input.click();
+      });
+    });
+    document.querySelectorAll("[data-logo-file]").forEach((input) => {
+      input.addEventListener("change", async () => {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/")) {
+          showToast("Choose an image file.", true);
+          input.value = "";
+          return;
+        }
+        if (file.size > 1200000) {
+          showToast("Logo images must be under 1.2 MB.", true);
+          input.value = "";
+          return;
+        }
+        try {
+          const key = input.getAttribute("data-logo-file");
+          settingsDraft[key] = await readFileAsDataUrl(file);
+          renderSiteSettings();
+          noteHistory();
+          showToast("Image added. Publish to save it.");
+        } catch (err) {
+          showToast(err.message, true);
+        } finally {
+          input.value = "";
+        }
+      });
+    });
+    document.querySelectorAll("[data-logo-clear]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!settingsDraft) return;
+        settingsDraft[button.getAttribute("data-logo-clear")] = "";
+        renderSiteSettings();
+        noteHistory();
+      });
+    });
+    el("sitePublishBtn").addEventListener("click", publish);
     el("menuBtn").addEventListener("click", () => {
       el("sidebar").classList.add("open");
       el("sidebarBackdrop").classList.remove("hidden");
@@ -3122,13 +4483,20 @@
     el("closeEditorBtn").addEventListener("click", () => closeEditor({ discardNew: true }));
     el("publishBtn").addEventListener("click", publish);
     el("topbarPublishBtn").addEventListener("click", publish);
+    el("undoBtn").addEventListener("click", undo);
+    el("redoBtn").addEventListener("click", redo);
+    el("wysUndoBtn").addEventListener("click", undo);
+    el("wysRedoBtn").addEventListener("click", redo);
     el("exportBtn").addEventListener("click", exportJson);
 
     el("discardBtn").addEventListener("click", () => {
       openConfirm("Discard changes?", "All unpublished edits will be lost.", () => {
         closeEditor({ skipSync: true, discardNew: true });
         projects = clone(savedProjects);
+        settingsDraft = clone(savedSettings);
         renderList();
+        renderSiteSettings();
+        resetHistory();
         showToast("Draft reset to the published version.");
       });
     });
@@ -3193,8 +4561,23 @@
       if (action) action();
     });
     document.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      const modifier = event.ctrlKey || event.metaKey;
+      if (modifier && key === "z") {
+        event.preventDefault();
+        if (event.shiftKey) redo(); else undo();
+        return;
+      }
+      if (modifier && key === "y") {
+        event.preventDefault();
+        redo();
+        return;
+      }
       if (event.key !== "Escape") return;
-      if (!el("confirmModal").classList.contains("hidden")) closeConfirm();
+      if (!el("mediaPickerModal").classList.contains("hidden")) closeMediaPicker();
+      else if (!el("blockInspector").classList.contains("hidden")) closeBlockInspector();
+      else if (inlineGridEditor) closeBlockInspector();
+      else if (!el("confirmModal").classList.contains("hidden")) closeConfirm();
       else if (!el("editorPanel").classList.contains("hidden")) closeEditor();
     });
 
@@ -3209,9 +4592,11 @@
       (async () => {
         try {
           await loadProjects();
+          await loadSiteSettings();
           updateSecurityPanel();
+          resetHistory();
         } catch (err) {
-          showToast(`Could not load projects: ${err.message}`, true);
+          showToast(`Could not load site content: ${err.message}`, true);
         }
       })();
     } else if (password) {
@@ -3224,7 +4609,9 @@
           if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
           authConfigured = Boolean(data.configured);
           await loadProjects();
+          await loadSiteSettings();
           updateSecurityPanel();
+          resetHistory();
         } catch (err) {
           password = "";
           sessionStorage.removeItem(PASSWORD_KEY);

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atharva Muthal — 3D Artist &amp; Video Editor</title>
+  <meta name="description" content="Portfolio of Atharva Muthal, a 3D artist and video editor creating cinematic animation, product visuals and post-production work." />
 
   <!-- Google Fonts: Space Grotesk (Headings) & Inter (Body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,6 +16,7 @@
 
   <!-- Tailwind CSS CDN for responsive layout utilities -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/site-settings.js"></script>
 
   <!-- Design Tokens, Minimalist Styling & Animations -->
   <style>
@@ -313,13 +315,13 @@
   </style>
 </head>
 
-<body class="min-h-screen flex flex-col selection:bg-[#d8b88a]/25 selection:text-[#f5f5f5]">
+<body data-site-page="home" class="min-h-screen flex flex-col selection:bg-[#d8b88a]/25 selection:text-[#f5f5f5]">
 
   <!-- ==================== 1. MINIMAL STICKY NAVBAR ==================== -->
   <header class="glass-nav sticky top-0 z-50 w-full">
     <nav class="max-w-6xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between" aria-label="Primary Navigation">
       <!-- Left: Name -->
-      <a href="#home" class="font-heading text-base sm:text-lg font-semibold tracking-tight text-[#f5f5f5] hover:opacity-80 transition-opacity">
+      <a href="#home" data-site-brand class="font-heading text-base sm:text-lg font-semibold tracking-tight text-[#f5f5f5] hover:opacity-80 transition-opacity">
         Atharva Muthal
       </a>
 
@@ -366,17 +368,21 @@
 
         <!-- Left Column: Name, Subtitle, Concise Bio & Side-by-Side CTAs -->
         <div class="md:col-span-6 lg:col-span-6 reveal">
-          <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#f5f5f5] leading-[1.06]">
+          <h1 data-site-field="siteName" class="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#f5f5f5] leading-[1.06]">
             Atharva Muthal
           </h1>
 
-          <p class="font-heading text-lg sm:text-xl text-[#d8b88a] mt-3 font-medium tracking-tight">
+          <p data-site-field="role" class="font-heading text-lg sm:text-xl text-[#d8b88a] mt-3 font-medium tracking-tight">
             3D Artist and Video Editor
           </p>
 
-          <p class="mt-5 text-[#a0a0a0] text-sm sm:text-base leading-relaxed max-w-md">
+          <p data-site-field="tagline" class="mt-5 text-[#a0a0a0] text-sm sm:text-base leading-relaxed max-w-md">
             Specializing in 3D animation, compositing, and post-production workflows in Blender and DaVinci Resolve.
           </p>
+
+          <p id="siteAvailability" class="hidden mt-4 text-xs font-medium text-[#d8b88a]"></p>
+          <p id="siteLocation" class="hidden mt-1 text-xs text-[#666666]"></p>
+          <a id="siteResumeLink" data-site-resume href="#" class="hidden mt-3 inline-flex items-center gap-1.5 text-xs text-[#a0a0a0] hover:text-[#d8b88a] transition-colors">Download résumé ↗</a>
 
           <!-- Two Side-by-Side CTA Buttons -->
           <div class="mt-8 flex flex-wrap items-center gap-3.5">
@@ -517,6 +523,7 @@
               <ul class="space-y-3 text-sm">
                 <li>
                   <a
+                    data-social="email"
                     href="mailto:atharvamuthal@gmail.com"
                     class="group inline-flex items-center gap-1.5 text-[#f5f5f5] hover:text-[#d8b88a] transition-colors"
                   >
@@ -526,6 +533,7 @@
                 </li>
                 <li>
                   <a
+                    data-social="linkedin"
                     href="https://www.linkedin.com/"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -545,6 +553,7 @@
               <ul class="space-y-3 text-sm">
                 <li>
                   <a
+                    data-social="youtube"
                     href="https://www.youtube.com/"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -556,6 +565,7 @@
                 </li>
                 <li>
                   <a
+                    data-social="instagram"
                     href="https://www.instagram.com/"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -566,6 +576,7 @@
                   </a>
                 </li>
               </ul>
+              <ul id="customSocialLinks" class="space-y-3 text-sm mt-3"></ul>
             </div>
           </div>
         </div>
@@ -631,7 +642,7 @@
 
       <!-- Bottom Copyright & Copy Email -->
       <div class="mt-14 pt-6 border-t border-[#262626] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#666666]">
-        <p>&copy; <span id="yearSpan">2026</span> Atharva Muthal. All rights reserved.</p>
+        <p data-site-copyright>&copy; <span id="yearSpan">2026</span> Atharva Muthal. All rights reserved.</p>
         <button
           id="copyEmailBtn"
           type="button"
@@ -1070,7 +1081,8 @@
     // ==================== COPY EMAIL ====================
     const copyEmailBtn = document.getElementById("copyEmailBtn");
     copyEmailBtn.addEventListener("click", () => {
-      const email = "atharvamuthal@gmail.com";
+      const emailRaw = window.getSiteSetting("contactEmail") || "atharvamuthal@gmail.com";
+      const email = emailRaw.replace(/^mailto:/i, "");
       try {
         const temp = document.createElement("textarea");
         temp.value = email;
@@ -1096,7 +1108,8 @@
 
       const subject = `Portfolio enquiry from ${name}`;
       const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
-      window.location.href = `mailto:atharvamuthal@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const destination = window.getSiteSetting("contactEmail") || "mailto:atharvamuthal@gmail.com";
+      window.location.href = `${destination}${destination.includes("?") ? "&" : "?"}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       showToast("Opening your email app...");
       contactForm.reset();
     });
