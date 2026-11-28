@@ -40,8 +40,14 @@
     "Sound Design"
   ],
   "heroSoftware": [
-    { "name": "Blender", "detail": "3D & Animation" },
-    { "name": "DaVinci Resolve", "detail": "Color & Editing" }
+    {
+      "name": "Blender",
+      "detail": "3D & Animation"
+    },
+    {
+      "name": "DaVinci Resolve",
+      "detail": "Color & Editing"
+    }
   ],
   "heroPipeline": {
     "enabled": true,
@@ -50,10 +56,43 @@
     "nodeBorderColor": "#5a5a5a",
     "nodeTextColor": "#efefef",
     "nodeBarColor": "#d8b88a",
-    "nodeOpacity": 0.72,
+    "nodeOpacity": 1,
     "pathColor": "rgba(155,155,155,0.22)",
     "pulseColor": "rgba(255,214,150,0.95)",
     "pulseEnabled": true,
-    "nodePositions": []
+    "nodePositions": [
+      {
+        "x": 28,
+        "y": 14
+      },
+      {
+        "x": 43.08,
+        "y": 22.55
+      },
+      {
+        "x": 64.81,
+        "y": 29.02
+      },
+      {
+        "x": 59.82,
+        "y": 44.07
+      },
+      {
+        "x": 34.11,
+        "y": 53.21
+      },
+      {
+        "x": 72,
+        "y": 62
+      },
+      {
+        "x": 46,
+        "y": 76
+      },
+      {
+        "x": 78,
+        "y": 88
+      }
+    ]
   }
 }
