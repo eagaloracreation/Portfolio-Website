@@ -885,6 +885,19 @@
     .media-breadcrumb button:hover { color: #d8b88a; }
     .media-breadcrumb .sep { color: #555555; }
     .media-breadcrumb .current { color: #d8b88a; }
+    .media-explorer-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .media-folder-tree { padding: 10px; max-height: 520px; overflow: auto; }
+    .media-tree-row { display: flex; align-items: center; gap: 2px; }
+    .media-tree-toggle { width: 18px; height: 22px; flex: none; padding: 0; border: 0; background: transparent; color: #a0a0a0; font-size: 13px; cursor: pointer; }
+    .media-tree-toggle:hover { color: #d8b88a; }
+    .media-tree-spacer { width: 18px; flex: none; }
+    .media-tree-link { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; padding: 5px 6px; border: 0; background: transparent; color: #c9c9c9; font-size: 11px; text-align: left; cursor: pointer; }
+    .media-tree-link:hover { background-color: rgba(255, 255, 255, 0.04); color: #f5f5f5; }
+    .media-tree-link.active { background-color: rgba(216, 184, 138, 0.12); color: #d8b88a; }
+    .media-tree-link svg { width: 14px; height: 14px; flex: none; color: #d8b88a; }
+    .media-tree-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .media-tree-children { margin-left: 9px; padding-left: 5px; border-left: 1px solid var(--border-subtle); }
+    .media-explorer-main { min-width: 0; }
     .media-folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .media-folder-card { display: flex; align-items: center; gap: 10px; padding: 14px; border: 1px solid var(--border-subtle); background-color: #101010; color: #e5e7eb; text-align: left; cursor: pointer; }
     .media-folder-card:hover { border-color: var(--border-hover); background-color: rgba(255, 255, 255, 0.03); }
@@ -915,6 +928,8 @@
       .wys-page { padding: 42px 26px 0; }
       .wys-about-grid { grid-template-columns: 1fr; gap: 30px; }
       .align-toolbar { right: -38px; }
+      .media-explorer-layout { grid-template-columns: 1fr; }
+      .media-folder-tree { max-height: 220px; }
     }
 
     @media (max-width: 640px) {
@@ -1176,8 +1191,13 @@
             <p class="settings-note mt-1">Images are compressed before upload. Each file must be under 3 MB; use a hosted video link for larger videos. Deleting a file here removes it from GitHub immediately.</p>
           </div>
 
-          <div id="mediaFolderGrid" class="media-folder-grid"></div>
-          <div id="mediaLibraryGrid" class="media-library-grid"></div>
+          <div class="media-explorer-layout">
+            <aside id="mediaFolderTree" class="media-folder-tree panel rounded-xl"></aside>
+            <div class="media-explorer-main">
+              <div id="mediaFolderGrid" class="media-folder-grid"></div>
+              <div id="mediaLibraryGrid" class="media-library-grid"></div>
+            </div>
+          </div>
           <input id="mediaLibraryUploadInput" type="file" accept="image/*,video/*" multiple class="hidden" />
         </section>
 
@@ -1832,6 +1852,7 @@
     let mediaLibraryLoaded = false;
     let mediaActiveGroup = "projects";
     let mediaCurrentFolder = { projects: "projects", logo: "logo" };
+    let mediaExpandedFolders = new Set(["projects", "logo"]);
     let rowsDraft = [];
     let rowDragIndex = null;
     let gridDragIndex = null;
@@ -3208,6 +3229,53 @@
       return repoMedia.filter((item) => String(item.path || "").startsWith(`${path}/`)).length;
     }
 
+    function expandMediaAncestors(path) {
+      const parts = String(path || "").split("/");
+      for (let index = 1; index < parts.length; index += 1) {
+        mediaExpandedFolders.add(parts.slice(0, index).join("/"));
+      }
+    }
+
+    function mediaNavigate(path) {
+      const next = String(path || "");
+      if (!next) return;
+      mediaActiveGroup = groupFromPath(next);
+      mediaCurrentFolder[mediaActiveGroup] = next;
+      expandMediaAncestors(next);
+      el("mediaSearch").value = "";
+      renderMediaLibrary();
+    }
+
+    function renderMediaTree() {
+      const tree = el("mediaFolderTree");
+      if (!tree) return;
+      const current = mediaCurrentPath();
+      const folderIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9H3z" /></svg>';
+      const childrenOf = (parent) => repoMediaFolders
+        .filter((folder) => folder.parent === parent)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      const renderNode = (node, depth) => {
+        const children = childrenOf(node.path);
+        const expanded = mediaExpandedFolders.has(node.path);
+        const hasChildren = children.length > 0;
+        const toggle = hasChildren
+          ? `<button type="button" class="media-tree-toggle" data-media-tree-toggle="${escapeHtml(node.path)}" aria-label="${expanded ? "Collapse" : "Expand"}">${expanded ? "−" : "+"}</button>`
+          : '<span class="media-tree-spacer"></span>';
+        return `<div class="media-tree-node">
+          <div class="media-tree-row" style="padding-left:${depth * 8}px">
+            ${toggle}
+            <button type="button" class="media-tree-link${current === node.path ? " active" : ""}" data-media-tree-path="${escapeHtml(node.path)}">${folderIcon}<span>${escapeHtml(node.name)}</span></button>
+          </div>
+          ${hasChildren && expanded ? `<div class="media-tree-children">${children.map((child) => renderNode(child, depth + 1)).join("")}</div>` : ""}
+        </div>`;
+      };
+      const roots = [
+        { path: "projects", name: "projects" },
+        { path: "logo", name: "logo" }
+      ];
+      tree.innerHTML = roots.map((root) => renderNode(root, 0)).join("");
+    }
+
     function renderMediaBreadcrumb() {
       const group = mediaActiveGroup;
       const current = mediaCurrentPath(group);
@@ -3229,6 +3297,7 @@
       const folderGrid = el("mediaFolderGrid");
       if (!grid || !folderGrid) return;
       renderMediaBreadcrumb();
+      renderMediaTree();
       const current = mediaCurrentPath();
       const query = String(el("mediaSearch").value || "").trim().toLowerCase();
       const imagesOnly = el("mediaOnlyImages").checked;
@@ -3243,7 +3312,9 @@
         return true;
       });
       el("sidebarMediaCount").textContent = String(repoMedia.length);
-      el("mediaLibraryStatus").textContent = `${visible.length} file${visible.length === 1 ? "" : "s"}`;
+      const folderLabel = `${folders.length} folder${folders.length === 1 ? "" : "s"}`;
+      const fileLabel = `${visible.length} file${visible.length === 1 ? "" : "s"}`;
+      el("mediaLibraryStatus").textContent = `${folderLabel}, ${fileLabel}`;
 
       const folderIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9H3z" /></svg>';
       folderGrid.innerHTML = folders.map((folder) => {
@@ -3252,7 +3323,12 @@
       }).join("");
 
       if (!visible.length) {
-        grid.innerHTML = `<div class="panel rounded-xl p-8 text-center text-xs text-[#777777]" style="grid-column:1/-1">${repoMedia.length ? (query || imagesOnly ? "No files match these filters in this folder." : "This folder is empty.") : "No media files found in the repository yet."}</div>`;
+        const message = folders.length
+          ? `This folder contains ${folderLabel}. Open one to view its files.`
+          : (repoMedia.length
+              ? (query || imagesOnly ? "No files match these filters in this folder." : "This folder is empty.")
+              : "No media files found in the repository yet.");
+        grid.innerHTML = `<div class="panel rounded-xl p-8 text-center text-xs text-[#777777]" style="grid-column:1/-1">${message}</div>`;
         return;
       }
       grid.innerHTML = visible.map((item) => {
@@ -4867,21 +4943,23 @@
     });
     el("mediaBreadcrumb").addEventListener("click", (event) => {
       const button = event.target.closest("[data-media-breadcrumb]");
-      if (!button) return;
-      const path = button.getAttribute("data-media-breadcrumb") || "";
-      mediaActiveGroup = groupFromPath(path);
-      mediaCurrentFolder[mediaActiveGroup] = path;
-      el("mediaSearch").value = "";
-      renderMediaLibrary();
+      if (button) mediaNavigate(button.getAttribute("data-media-breadcrumb"));
+    });
+    el("mediaFolderTree").addEventListener("click", (event) => {
+      const toggle = event.target.closest("[data-media-tree-toggle]");
+      if (toggle) {
+        const path = toggle.getAttribute("data-media-tree-toggle");
+        if (mediaExpandedFolders.has(path)) mediaExpandedFolders.delete(path);
+        else mediaExpandedFolders.add(path);
+        renderMediaTree();
+        return;
+      }
+      const link = event.target.closest("[data-media-tree-path]");
+      if (link) mediaNavigate(link.getAttribute("data-media-tree-path"));
     });
     el("mediaFolderGrid").addEventListener("click", (event) => {
       const button = event.target.closest("[data-media-folder]");
-      if (!button) return;
-      const path = button.getAttribute("data-media-folder") || "";
-      mediaActiveGroup = groupFromPath(path);
-      mediaCurrentFolder[mediaActiveGroup] = path;
-      el("mediaSearch").value = "";
-      renderMediaLibrary();
+      if (button) mediaNavigate(button.getAttribute("data-media-folder"));
     });
     el("mediaLibraryGrid").addEventListener("click", (event) => {
       const button = event.target.closest("[data-media-action]");
