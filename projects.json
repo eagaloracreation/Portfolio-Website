@@ -3,7 +3,7 @@
     "id": "ganesh-chaturthi",
     "title": "Ganesh Chaturthi",
     "category": "3D Animation",
-    "thumbnail": "Projecs/Ganpati/chaturthi finaln 2 yt.png",
+    "thumbnail": "Media/projects/Ganpati/chaturthi finaln 2 yt.png",
     "videoUrl": "https://youtu.be/HbRnrgzPbE8",
     "artKey": "ganesh",
     "description": [
@@ -17,7 +17,7 @@
     "id": "incident-2025",
     "title": "The Grand Theme of Incident 2025",
     "category": "3D Animation",
-    "thumbnail": "Projecs/Incident 25/Thumbnail_2.3.1_1.png",
+    "thumbnail": "Media/projects/Incident 25/Thumbnail_2.3.1_1.png",
     "videoUrl": "https://youtu.be/QteUfR-Uflw",
     "artKey": "incident25",
     "description": [
@@ -27,7 +27,7 @@
     "gallery": [
       {
         "type": "image",
-        "url": "Projecs/Incident 25/f1_1080.png",
+        "url": "Media/projects/Incident 25/f1_1080.png",
         "caption": ""
       }
     ],
@@ -37,7 +37,7 @@
     "id": "engineer-23",
     "title": "NITK Engineer 23 Theme Reveal",
     "category": "3D Animation",
-    "thumbnail": "Projecs/Engineer '23/Thumbnail_1.2.1_1.2.2 (1).png",
+    "thumbnail": "Media/projects/Engineer '23/Thumbnail_1.2.1_1.2.2 (1).png",
     "videoUrl": "https://youtu.be/hH0phKaA2OA",
     "artKey": "engineer23",
     "description": [
@@ -48,17 +48,17 @@
     "gallery": [
       {
         "type": "image",
-        "url": "Projecs/Engineer '23/Thumbnail2_1.2.1.png",
+        "url": "Media/projects/Engineer '23/Thumbnail2_1.2.1.png",
         "caption": ""
       },
       {
         "type": "image",
-        "url": "Projecs/Engineer '23/Untitled_1.2.1.png",
+        "url": "Media/projects/Engineer '23/Untitled_1.2.1.png",
         "caption": ""
       },
       {
         "type": "image",
-        "url": "Projecs/Engineer '23/last logo_1.2.1_1.3.1.png",
+        "url": "Media/projects/Engineer '23/last logo_1.2.1_1.3.1.png",
         "caption": ""
       }
     ],
@@ -68,7 +68,7 @@
     "id": "audi-wheel-reveal",
     "title": "Audi Wheel Reveal",
     "category": "3D Animation",
-    "thumbnail": "Projecs/Audi Wheel Reveal and animation/0603.png",
+    "thumbnail": "Media/projects/Audi Wheel Reveal and animation/0603.png",
     "videoUrl": "https://youtu.be/HSThShpmODc",
     "artKey": "audi",
     "description": [
@@ -78,22 +78,22 @@
     "gallery": [
       {
         "type": "image",
-        "url": "Projecs/Audi Wheel Reveal and animation/0118.png",
+        "url": "Media/projects/Audi Wheel Reveal and animation/0118.png",
         "caption": ""
       },
       {
         "type": "image",
-        "url": "Projecs/Audi Wheel Reveal and animation/0132.png",
+        "url": "Media/projects/Audi Wheel Reveal and animation/0132.png",
         "caption": ""
       },
       {
         "type": "image",
-        "url": "Projecs/Audi Wheel Reveal and animation/0290.png",
+        "url": "Media/projects/Audi Wheel Reveal and animation/0290.png",
         "caption": ""
       },
       {
         "type": "image",
-        "url": "Projecs/Audi Wheel Reveal and animation/0542.png",
+        "url": "Media/projects/Audi Wheel Reveal and animation/0542.png",
         "caption": ""
       }
     ],
@@ -103,7 +103,7 @@
     "id": "incident-25-merch",
     "title": "Incident 25 Merch",
     "category": "3D Animation",
-    "thumbnail": "Projecs/HASH Incident T-Shirt/Untitled1.png",
+    "thumbnail": "Media/projects/HASH Incident T-Shirt/Untitled1.png",
     "videoUrl": "#",
     "artKey": "merch",
     "description": [
@@ -113,12 +113,12 @@
     "gallery": [
       {
         "type": "image",
-        "url": "Projecs/HASH Incident T-Shirt/Untitled.png",
+        "url": "Media/projects/HASH Incident T-Shirt/Untitled.png",
         "caption": ""
       },
       {
         "type": "image",
-        "url": "Projecs/HASH Incident T-Shirt/Screenshot 2026-11-21 202300.png",
+        "url": "Media/projects/HASH Incident T-Shirt/Screenshot 2026-11-21 202300.png",
         "caption": ""
       }
     ],
@@ -128,7 +128,7 @@
     "id": "product-showreel",
     "title": "3D Product Showreel",
     "category": "Product Animation",
-    "thumbnail": "Projecs/3D Product Showreel/Thumbnail.png",
+    "thumbnail": "Media/projects/3D Product Showreel/Thumbnail.png",
     "videoUrl": "#",
     "artKey": "vfx",
     "description": [
@@ -139,22 +139,22 @@
     "gallery": [
       {
         "type": "image",
-        "url": "Projecs/3D Product Showreel/Instagram thumbnail horizontal.png",
+        "url": "Media/projects/3D Product Showreel/Instagram thumbnail horizontal.png",
         "caption": ""
       },
       {
         "type": "image",
-        "url": "Projecs/3D Product Showreel/Still 2025-08-04 130436_1.19.1_c.png",
+        "url": "Media/projects/3D Product Showreel/Still 2025-08-04 130436_1.19.1_c.png",
         "caption": ""
       },
       {
         "type": "image",
-        "url": "Projecs/3D Product Showreel/Still 2025-08-04 130436_1.8.1_c.png",
+        "url": "Media/projects/3D Product Showreel/Still 2025-08-04 130436_1.8.1_c.png",
         "caption": ""
       },
       {
         "type": "image",
-        "url": "Projecs/3D Product Showreel/Still 2025-08-04 130436_1.9.1_c.png",
+        "url": "Media/projects/3D Product Showreel/Still 2025-08-04 130436_1.9.1_c.png",
         "caption": ""
       }
     ],

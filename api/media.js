@@ -15,7 +15,7 @@ function safePath(value) {
   const path = String(value ?? "").trim().replace(/^\/+/, "");
   if (!path || path.length > 300) return "";
   if (/\\/.test(path) || /(^|\/)\.\.(\/|$)/.test(path)) return "";
-  if (path.includes("/") && !/^(Projecs|Logo)\//i.test(path)) return "";
+  if (!/^Media\/(projects|logo)\//.test(path)) return "";
   if (!MEDIA_EXTENSIONS.test(path)) return "";
   return path;
 }
@@ -61,10 +61,12 @@ async function listFiles(req, res, config) {
     .map((item) => {
       const path = safePath(item.path);
       if (!path) return null;
+      const group = path.startsWith("Media/projects/") ? "Media/projects" : "Media/logo";
       return {
         path,
         name: path.slice(path.lastIndexOf("/") + 1),
-        folder: path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "root",
+        folder: path.slice(0, path.lastIndexOf("/")),
+        group,
         type: mediaType(path),
         size: Number(item.size) || 0,
         sha: String(item.sha || ""),
@@ -79,7 +81,7 @@ async function listFiles(req, res, config) {
     truncated: Boolean(data.truncated),
     repo: config.repo,
     branch: config.branch,
-    repoUrl: `https://github.com/${config.repo}/tree/${encodeURIComponent(config.branch)}`
+    repoUrl: `https://github.com/${config.repo}/tree/${encodeURIComponent(config.branch)}/Media`
   });
 }
 
@@ -88,7 +90,7 @@ async function uploadFile(req, res, config) {
   const path = safePath(body.path);
   const content = String(body.content ?? "").replace(/\s+/g, "");
   if (!path) {
-    send(res, 400, { error: "Choose a valid image or video path (Projecs/, Logo/, or root)." });
+    send(res, 400, { error: "Choose a valid path inside Media/projects/ or Media/logo/." });
     return;
   }
   if (!/^[a-z0-9+/]+={0,2}$/i.test(content)) {

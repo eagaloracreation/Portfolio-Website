@@ -849,6 +849,10 @@
     .media-picker-foot button:disabled { opacity: 0.4; cursor: not-allowed; }
 
     /* GitHub media library */
+    .media-library-groups { display: block; }
+    .media-library-group { margin-bottom: 26px; }
+    .media-library-group-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border-subtle); color: #d8b88a; font-family: var(--font-heading, Georgia, serif); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+    .media-library-group-head span { color: #777777; font-family: var(--font-body, Inter, sans-serif); font-size: 10px; letter-spacing: 0.04em; text-transform: none; }
     .media-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
     .media-library-card { overflow: hidden; border: 1px solid var(--border-subtle); background-color: #101010; }
     .media-library-preview { position: relative; aspect-ratio: 4 / 3; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #0b1220; color: #666666; }
@@ -1114,16 +1118,15 @@
               <input id="mediaSearch" type="search" placeholder="Search file names or folders" class="form-input flex-1 min-w-[220px]" />
               <select id="mediaFolderFilter" class="form-input w-auto">
                 <option value="">All folders</option>
-                <option value="Projecs">Projecs</option>
-                <option value="Logo">Logo</option>
-                <option value="root">Root</option>
+                <option value="Media/projects">Media / projects</option>
+                <option value="Media/logo">Media / logo</option>
               </select>
               <label class="flex items-center gap-2 text-xs text-[#a0a0a0]"><input id="mediaOnlyImages" type="checkbox" /> Images only</label>
               <label class="flex items-center gap-2 text-xs text-[#a0a0a0] ml-auto">
                 <span class="text-[10px] uppercase tracking-[0.14em]">Upload to</span>
                 <select id="mediaUploadFolder" class="form-input w-auto py-1.5">
-                  <option value="Projecs">Projecs</option>
-                  <option value="Logo">Logo</option>
+                  <option value="Media/projects">Media / projects</option>
+                  <option value="Media/logo">Media / logo</option>
                 </select>
                 <input id="mediaUploadSubfolder" type="text" placeholder="Subfolder (optional)" class="form-input w-40 py-1.5" />
               </label>
@@ -1131,7 +1134,7 @@
             <p class="settings-note mt-3">Images are compressed before upload. Each file must be under 3 MB; use a hosted video link for larger videos. Deleting a file here removes it from GitHub immediately.</p>
           </div>
 
-          <div id="mediaLibraryGrid" class="media-library-grid"></div>
+          <div id="mediaLibraryGrid" class="media-library-groups"></div>
           <input id="mediaLibraryUploadInput" type="file" accept="image/*,video/*" multiple class="hidden" />
         </section>
 
@@ -1229,7 +1232,7 @@
                       </div>
                       <div class="md:col-span-2">
                         <label class="form-label" for="formThumbnail">Thumbnail path or URL</label>
-                        <input id="formThumbnail" class="form-input" type="text" maxlength="2000" placeholder="Projecs/My Project/Thumbnail.png" />
+                        <input id="formThumbnail" class="form-input" type="text" maxlength="2000" placeholder="Media/projects/My Project/Thumbnail.png" />
                         <div class="flex flex-wrap items-center gap-4 mt-3">
                           <div id="thumbPreview" class="site-hero-preview"></div>
                           <p class="settings-note">The same 16:9 crop used on the project page.</p>
@@ -1237,7 +1240,7 @@
                       </div>
                       <div class="md:col-span-2">
                         <label class="form-label" for="formVideoUrl">Video link or file path</label>
-                        <input id="formVideoUrl" class="form-input" type="text" maxlength="2000" placeholder="https://youtube.com/watch?v=… or Projecs/…/Final.mp4" />
+                        <input id="formVideoUrl" class="form-input" type="text" maxlength="2000" placeholder="https://youtube.com/watch?v=… or Media/projects/…/Final.mp4" />
                       </div>
                     </div>
                   </form>
@@ -2270,8 +2273,8 @@
           const urlPlaceholder = item.type === "youtube"
             ? "https://youtu.be/…"
             : item.type === "video"
-              ? "Projecs/Project/Final.mp4"
-              : "Projecs/Project/still.png";
+              ? "Media/projects/Project/Final.mp4"
+              : "Media/projects/Project/still.png";
           return `
             <article class="media-card" data-media-index="${index}">
               <div class="media-preview">
@@ -3105,6 +3108,10 @@
       return ICONS.image;
     }
 
+    function mediaGroup(item) {
+      return item.group || (String(item.path || "").startsWith("Media/projects/") ? "Media/projects" : "Media/logo");
+    }
+
     function renderMediaLibrary() {
       const grid = el("mediaLibraryGrid");
       if (!grid) return;
@@ -3113,18 +3120,17 @@
       const imagesOnly = el("mediaOnlyImages").checked;
       const visible = repoMedia.filter((item) => {
         if (imagesOnly && item.type !== "image") return false;
-        if (folder === "root" && item.folder !== "root") return false;
-        if (folder && folder !== "root" && item.folder !== folder && !String(item.folder || "").startsWith(`${folder}/`)) return false;
+        if (folder && mediaGroup(item) !== folder) return false;
         if (query && !`${item.path} ${item.name}`.toLowerCase().includes(query)) return false;
         return true;
       });
       el("sidebarMediaCount").textContent = String(repoMedia.length);
       el("mediaLibraryStatus").textContent = `${visible.length} of ${repoMedia.length} files`;
       if (!visible.length) {
-        grid.innerHTML = `<div class="panel rounded-xl p-8 text-center text-xs text-[#777777]" style="grid-column:1/-1">${repoMedia.length ? "No files match these filters." : "No media files found in the repository yet."}</div>`;
+        grid.innerHTML = `<div class="panel rounded-xl p-8 text-center text-xs text-[#777777]" style="grid-column:1/-1">${repoMedia.length ? "No files match these filters." : "No media files found in the Media folder yet."}</div>`;
         return;
       }
-      grid.innerHTML = visible.map((item) => {
+      const card = (item) => {
         const path = String(item.path || "");
         const encoded = encodeURI(path);
         return `<article class="media-library-card">
@@ -3132,7 +3138,7 @@
           <div class="media-library-body">
             <p class="media-library-name" title="${escapeHtml(path)}">${escapeHtml(item.name || path)}</p>
             <p class="media-library-path" title="${escapeHtml(path)}">${escapeHtml(path)}</p>
-            <div class="media-library-meta"><span>${escapeHtml(item.folder || "root")}</span><span>${formatFileSize(item.size)}</span></div>
+            <div class="media-library-meta"><span>${escapeHtml(item.folder || "")}</span><span>${formatFileSize(item.size)}</span></div>
             <div class="media-library-actions">
               <button type="button" data-media-action="copy-path" data-media-path="${escapeHtml(path)}">Copy path</button>
               <button type="button" data-media-action="open" data-media-path="${escapeHtml(encoded)}">Open</button>
@@ -3140,6 +3146,14 @@
             </div>
           </div>
         </article>`;
+      };
+      grid.innerHTML = ["Media/projects", "Media/logo"].map((group) => {
+        const items = visible.filter((item) => mediaGroup(item) === group);
+        if (!items.length) return "";
+        return `<section class="media-library-group">
+          <div class="media-library-group-head">${escapeHtml(group)} <span>${items.length} files</span></div>
+          <div class="media-library-grid">${items.map(card).join("")}</div>
+        </section>`;
       }).join("");
     }
 
@@ -3180,7 +3194,7 @@
 
     async function uploadRepoFiles(files) {
       let uploaded = 0;
-      const rootFolder = el("mediaUploadFolder").value === "Logo" ? "Logo" : "Projecs";
+      const rootFolder = el("mediaUploadFolder").value === "Media/logo" ? "Media/logo" : "Media/projects";
       const subfolder = String(el("mediaUploadSubfolder").value || "")
         .trim().replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9 _-]/gi, "-");
       const folder = subfolder ? `${rootFolder}/${subfolder}` : rootFolder;
@@ -3211,6 +3225,7 @@
             path,
             name: path.slice(path.lastIndexOf("/") + 1),
             folder,
+            group: rootFolder,
             type: mediaTypeFromPath(path),
             size: file.size,
             sha: data.sha || "",
@@ -3715,7 +3730,7 @@
           </div>
           <div class="grid-item-fields">
             <label class="form-label">Image URL</label>
-            <input class="form-input" type="text" data-inspector-field="item-url" data-item-index="${index}" value="${escapeHtml(item.url)}" placeholder="https://… or Projecs/…" />
+            <input class="form-input" type="text" data-inspector-field="item-url" data-item-index="${index}" value="${escapeHtml(item.url)}" placeholder="https://… or Media/projects/…" />
             <label class="form-label">Caption</label>
             <input class="form-input" type="text" data-inspector-field="item-caption" data-item-index="${index}" value="${escapeHtml(plainText(item.caption))}" placeholder="Optional caption" />
             <span class="inspector-hint">${hasMedia ? "Image ready" : "Waiting for a URL"}</span>
@@ -4164,8 +4179,8 @@
         urlInput.placeholder = input.value === "youtube"
           ? "https://youtu.be/…"
           : input.value === "video"
-            ? "Projecs/Project/Final.mp4"
-            : "Projecs/Project/still.png";
+            ? "Media/projects/Project/Final.mp4"
+            : "Media/projects/Project/still.png";
       }
       syncEditorProject();
     });
