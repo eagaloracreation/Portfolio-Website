@@ -586,9 +586,7 @@
     .wys-media-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #666666; font-size: 11px; text-align: center; padding: 18px; }
     .wys-media-placeholder svg { width: 24px; height: 24px; opacity: 0.7; }
     .wys-caption { font-size: 11px; line-height: 1.6; color: #777777; margin-top: 10px; }
-    .wys-photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .wys-photo-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .wys-photo-grid.one { grid-template-columns: 1fr; }
+    .wys-photo-grid { display: grid; grid-template-columns: repeat(var(--grid-cols, 3), minmax(0, 1fr)); gap: 14px; }
     .wys-photo-item { min-width: 0; }
     .wys-button { display: inline-flex; align-items: center; justify-content: center; padding: 12px 20px; border-radius: 6px; background-color: var(--accent); color: #0d0d0d; font-size: 12px; font-weight: 600; text-decoration: none; min-width: 120px; }
 
@@ -620,6 +618,11 @@
     .block-pill button { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: #ffffff; }
     .block-pill button:hover { background-color: rgba(255, 255, 255, 0.18); }
     .block-pill svg { width: 12px; height: 12px; }
+
+    .row-grid-control { position: absolute; top: -13px; left: 72px; z-index: 10; display: flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 999px; background-color: #2563eb; color: #ffffff; border: 2px solid #0d0d0d; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0; transform: translateY(4px); pointer-events: none; transition: all 0.18s var(--ease-out); }
+    .wys-row:hover > .row-grid-control, .wys-row.editing > .row-grid-control, .row-grid-control:focus-within { opacity: 1; transform: none; pointer-events: auto; }
+    .row-grid-control select { width: 34px; padding: 0; border: 0; outline: 0; background: transparent; color: #ffffff; font-size: 11px; cursor: pointer; }
+    .row-grid-control option { color: #0d0d0d; }
 
     .align-toolbar { position: absolute; right: -46px; top: 50%; transform: translateY(-50%); z-index: 9; display: flex; flex-direction: column; gap: 3px; padding: 4px; border-radius: 8px; background-color: #2563eb; border: 2px solid #0d0d0d; opacity: 0; pointer-events: none; transition: opacity 0.18s var(--ease-out); }
     .wys-block > .align-toolbar { top: 8px; right: 8px; transform: none; flex-direction: row; }
@@ -818,13 +821,15 @@
     .grid-inline-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
     .grid-inline-head strong { display: block; font-family: var(--font-heading, Georgia, serif); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #bfdbfe; }
     .grid-inline-head span { display: block; margin-top: 3px; font-size: 9px; color: #667085; }
+    .grid-inline-columns { display: inline-flex; align-items: center; gap: 5px; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #93c5fd; }
+    .grid-inline-columns select { padding: 2px 4px; border: 1px solid #3b82f6; background: #0d0d0d; color: #ffffff; font-size: 11px; }
     .grid-inline-actions { display: flex; gap: 6px; }
     .grid-inline-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 10px; border: 1px solid rgba(59, 130, 246, 0.7); background-color: #2563eb; color: #ffffff; font-size: 10px; font-weight: 600; }
     .grid-inline-actions button.secondary { background-color: transparent; color: #bfdbfe; }
     .grid-inline-actions button:hover:not(:disabled) { background-color: #3b82f6; color: #ffffff; }
     .grid-inline-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
     .grid-inline-actions svg { width: 12px; height: 12px; }
-    .grid-edit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+    .grid-edit-grid { display: grid; grid-template-columns: repeat(var(--grid-cols, 3), minmax(0, 1fr)); gap: 10px; }
     .grid-edit-tile { min-width: 0; border: 1px solid rgba(147, 197, 253, 0.18); background-color: #111827; transition: border-color 0.16s var(--ease-out), transform 0.16s var(--ease-out), opacity 0.16s var(--ease-out); }
     .grid-edit-tile.dragging { opacity: 0.35; transform: scale(0.96); }
     .grid-edit-tile.drag-over { border-color: #60a5fa; outline: 2px solid rgba(59, 130, 246, 0.55); outline-offset: -2px; }
@@ -934,7 +939,8 @@
       .column-add.right { right: -6px; }
       .column-resizer { display: none; }
       .align-toolbar { display: none; }
-      .wys-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wys-photo-grid { grid-template-columns: repeat(var(--grid-cols-sm, 2), minmax(0, 1fr)); }
+      .grid-edit-grid { grid-template-columns: repeat(var(--grid-cols-sm, 2), minmax(0, 1fr)); }
       .wys-toolbar { position: static; flex-wrap: wrap; }
       .grid-inline-head { align-items: flex-start; flex-direction: column; }
       .grid-inline-actions { width: 100%; }
@@ -1149,6 +1155,36 @@
             <button id="exportBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium">Export JSON</button>
             <button id="discardBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium" disabled>Discard</button>
             <button id="publishBtn" type="button" class="btn-primary px-5 py-2.5 rounded-lg text-xs font-semibold" disabled>Publish changes</button>
+          </div>
+
+          <div class="panel rounded-xl p-5 mb-6">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+              <div>
+                <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Display</p>
+                <h3 class="font-heading text-lg font-semibold mt-2">Project grid columns</h3>
+                <p class="text-xs text-[#666666] mt-1">Choose how many project cards appear per row on each public page.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="form-label" for="homeProjectsPerRow">Homepage</label>
+                <select id="homeProjectsPerRow" class="form-input mt-2" data-setting="homeProjectsPerRow">
+                  <option value="1">1 per row</option>
+                  <option value="2">2 per row</option>
+                  <option value="3">3 per row</option>
+                  <option value="4">4 per row</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label" for="projectsProjectsPerRow">Projects page</label>
+                <select id="projectsProjectsPerRow" class="form-input mt-2" data-setting="projectsProjectsPerRow">
+                  <option value="1">1 per row</option>
+                  <option value="2">2 per row</option>
+                  <option value="3">3 per row</option>
+                  <option value="4">4 per row</option>
+                </select>
+              </div>
+            </div>
           </div>
 
           <div id="projectList" class="grid gap-3"></div>
@@ -2047,6 +2083,11 @@
         .slice(0, 20);
     }
 
+    function gridColumns(value) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.min(4, Math.max(1, Math.round(parsed))) : 3;
+    }
+
     function normalizeSiteSettings(raw) {
       const input = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
       const accent = /^#[0-9a-f]{6}$/i.test(String(input.accent || "").trim()) ? String(input.accent).trim() : "#d8b88a";
@@ -2064,6 +2105,8 @@
         favicon: safeSettingMedia(input.favicon),
         accent,
         accentSoft: accentSoft(accent),
+        homeProjectsPerRow: gridColumns(input.homeProjectsPerRow),
+        projectsProjectsPerRow: gridColumns(input.projectsProjectsPerRow),
         socials,
         customSocials: normalizeCustomSocials(input.customSocials),
         contactEmail: safeSettingUrl(input.contactEmail),
@@ -2658,6 +2701,7 @@
           const id = field(item.id).slice(0, 100) || rowId();
           const align = ["top", "center", "bottom"].includes(item.align) ? item.align : "center";
           const split = rowNumber(item.split, 25, 75, 50);
+          const grid = gridColumns(item.gridColumns ?? item.columnsPerRow ?? 3);
 
           if (item.type === "two-column" || item.type === "columns") {
             const source = Array.isArray(item.columns) && item.columns.length ? item.columns.slice(0, MAX_COLUMNS) : [[], []];
@@ -2667,6 +2711,7 @@
               type: source.length === 2 && item.type !== "columns" ? "two-column" : "columns",
               align,
               split,
+              gridColumns: grid,
               blocks: [],
               columns: source.map((column) => Array.isArray(column) ? column.slice(0, 4).map((block) => normalizeBlock(block, field)) : [])
             };
@@ -2679,6 +2724,7 @@
               type: item.type,
               align,
               split,
+              gridColumns: grid,
               blocks: source.slice(0, 4).map((block) => normalizeBlock(block, field)),
               columns: []
             };
@@ -2704,6 +2750,7 @@
               type: "two-column",
               align: "center",
               split: 50,
+              gridColumns: grid,
               blocks: [],
               columns: item.type === "text-image" ? [[textBlock], [imageBlock]] : [[imageBlock], [textBlock]]
             };
@@ -2715,6 +2762,7 @@
               type: "photo-grid",
               align,
               split,
+              gridColumns: grid,
               blocks: [normalizeBlock({
                 type: "photo-grid",
                 items: imageUrls.map((url) => ({ url, caption: "" }))
@@ -2724,10 +2772,10 @@
           }
 
           if (item.type === "image") {
-            return { id, type: "image", align, split, blocks: [imageBlock], columns: [] };
+            return { id, type: "image", align, split, gridColumns: grid, blocks: [imageBlock], columns: [] };
           }
 
-          return { id, type: "text", align, split, blocks: [textBlock], columns: [] };
+          return { id, type: "text", align, split, gridColumns: grid, blocks: [textBlock], columns: [] };
         })
         .filter(Boolean);
     }
@@ -2777,9 +2825,9 @@
         const text = makeBlock("text");
         text.heading = "";
         text.body = "";
-        return { id: rowId(), type: "two-column", align: "center", split: 50, blocks: [], columns: [[text], [makeBlock("image")]] };
+        return { id: rowId(), type: "two-column", align: "center", split: 50, gridColumns: 3, blocks: [], columns: [[text], [makeBlock("image")]] };
       }
-      return { id: rowId(), type, align: "center", split: 50, blocks: [makeBlock(type)], columns: [] };
+      return { id: rowId(), type, align: "center", split: 50, gridColumns: 3, blocks: [makeBlock(type)], columns: [] };
     }
 
     function getBlockTarget(node) {
@@ -2858,8 +2906,7 @@
               return `<figure class="wys-photo-item" ${coords}><div class="wys-media-frame">${media}</div><figcaption class="wys-caption" ${attrs("item-caption", "Add a caption", `data-item-index="${itemIndex}"`)}>${richHtml(item.caption)}</figcaption></figure>`;
             }).join("")
           : `<div class="wys-media-placeholder">${ICONS.image}<span>Use the edit pill to add from existing or upload</span></div>`;
-        const gridClass = block.items.length === 1 ? "one" : block.items.length === 2 ? "two" : "";
-        return `<div class="wys-block wys-photo-grid-wrap" ${coords}>${controls}<div class="wys-photo-grid ${gridClass}">${items}</div></div>`;
+        return `<div class="wys-block wys-photo-grid-wrap" ${coords}>${controls}<div class="wys-photo-grid">${items}</div></div>`;
       }
 
       if (block.type === "embed") {
@@ -2906,13 +2953,19 @@
 
       return `
         ${insertZoneHtml(index)}
-        <section class="wys-row ${two ? "two-column" : ""} ${isColumns && !two ? "columns" : ""}" data-row-index="${index}" draggable="true" style="align-items:${row.align};--split:${row.split}%;--columns:${lists.length}">
+        <section class="wys-row ${two ? "two-column" : ""} ${isColumns && !two ? "columns" : ""}" data-row-index="${index}" draggable="true" style="align-items:${row.align};--split:${row.split}%;--columns:${lists.length};--grid-cols:${row.gridColumns || 3};--grid-cols-sm:${Math.min(row.gridColumns || 3, 2)}">
           ${sideAdd}
           <div class="row-drag-handle" draggable="true" data-row-drag="${index}" role="button" tabindex="0" title="Drag to reorder" aria-label="Drag to reorder">${ICONS.grip}</div>
           <div class="block-pill">
             <button type="button" data-row-control="edit" title="Edit block" aria-label="Edit block">${ICONS.edit}</button>
             <button type="button" data-row-control="delete" title="Delete row" aria-label="Delete row">${ICONS.remove}</button>
           </div>
+          <label class="row-grid-control" title="Grid columns for this section">
+            <span>Grid</span>
+            <select data-row-grid-select data-row-index="${index}" aria-label="Grid columns for section ${index + 1}">
+              ${[1, 2, 3, 4].map((value) => `<option value="${value}" ${(row.gridColumns || 3) === value ? "selected" : ""}>${value}</option>`).join("")}
+            </select>
+          </label>
           <div class="align-toolbar">${alignOptions}</div>
           <div class="wys-row-inner ${innerClass}">${inner}</div>
           ${two ? `<button type="button" class="column-resizer" data-row-control="resize" title="Drag to resize columns" aria-label="Resize columns">${ICONS.columns}</button>` : ""}
@@ -3170,7 +3223,9 @@
       document.querySelectorAll("[data-setting]").forEach((input) => {
         const key = input.getAttribute("data-setting");
         if (!Object.prototype.hasOwnProperty.call(settingsDraft, key)) return;
-        settingsDraft[key] = input.value;
+        settingsDraft[key] = ["homeProjectsPerRow", "projectsProjectsPerRow"].includes(key)
+          ? gridColumns(input.value)
+          : input.value;
       });
       document.querySelectorAll("[data-social-setting]").forEach((input) => {
         settingsDraft.socials[input.getAttribute("data-social-setting")] = input.value;
@@ -4040,6 +4095,9 @@
       const addTile = canAdd
         ? `<button type="button" class="grid-edit-add" data-grid-action="add-images">${ICONS.plus}<span>Add images</span></button>`
         : "";
+      const rowIndex = inspectorTarget ? inspectorTarget.rowIndex : null;
+      const sectionColumns = rowIndex === null ? 3 : (rowsDraft[rowIndex]?.gridColumns || 3);
+      const columnOptions = [1, 2, 3, 4].map((value) => `<option value="${value}" ${sectionColumns === value ? "selected" : ""}>${value}</option>`).join("");
       return `
         <div class="grid-inline-editor">
           <div class="grid-inline-head">
@@ -4048,6 +4106,7 @@
               <span>${block.items.length} image${block.items.length === 1 ? "" : "s"} · ${ready} ready · drag to reorder</span>
             </div>
             <div class="grid-inline-actions">
+              <label class="grid-inline-columns">Columns <select data-row-grid-select data-row-index="${rowIndex}" aria-label="Grid columns for this section">${columnOptions}</select></label>
               <button type="button" data-grid-action="add-images" ${canAdd ? "" : "disabled"}>${ICONS.plus}${canAdd ? "Add images" : "Grid is full"}</button>
               <button type="button" class="secondary" data-grid-action="done">${ICONS.check}Done</button>
             </div>
@@ -4584,6 +4643,23 @@
       if (event.target.closest("[data-editor-link]")) event.preventDefault();
     });
 
+    el("wysCanvas").addEventListener("change", (event) => {
+      const select = event.target.closest("[data-row-grid-select]");
+      if (!select) return;
+      const row = rowsDraft[Number(select.getAttribute("data-row-index"))];
+      if (!row) return;
+      row.gridColumns = gridColumns(select.value);
+      const rowElement = select.closest(".wys-row") || el("wysBlocks").querySelector(`.wys-row[data-row-index="${select.getAttribute("data-row-index")}"]`);
+      if (rowElement) {
+        rowElement.style.setProperty("--grid-cols", String(row.gridColumns));
+        rowElement.style.setProperty("--grid-cols-sm", String(Math.min(row.gridColumns, 2)));
+        const rowSelect = rowElement.querySelector("[data-row-grid-select]");
+        if (rowSelect && rowSelect !== select) rowSelect.value = String(row.gridColumns);
+      }
+      syncEditorProject();
+      if (!select.closest(".grid-inline-editor")) renderWysCanvas();
+    });
+
     el("wysCanvas").addEventListener("pointerdown", (event) => {
       const handle = event.target.closest(".column-resizer");
       if (!handle) return;
@@ -5013,6 +5089,14 @@
       if (mediaViewerPath) window.open(encodeURI(mediaViewerPath), "_blank", "noopener");
     });
 
+    el("view-projects").addEventListener("input", (event) => {
+      if (!event.target.matches("[data-setting]")) return;
+      syncSiteSettingsFromForm();
+    });
+    el("view-projects").addEventListener("change", (event) => {
+      if (!event.target.matches("[data-setting]")) return;
+      syncSiteSettingsFromForm();
+    });
     el("view-site").addEventListener("input", (event) => {
       if (!event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url]")) return;
       syncSiteSettingsFromForm();

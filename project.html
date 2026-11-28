@@ -150,11 +150,11 @@
     .row-column { display: grid; gap: 1.5rem; min-width: 0; }
 
     @media (min-width: 640px) {
-      .row-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row-photo-grid { grid-template-columns: repeat(var(--row-grid-cols-sm, 2), minmax(0, 1fr)); }
     }
 
     @media (min-width: 1024px) {
-      .row-photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .row-photo-grid { grid-template-columns: repeat(var(--row-grid-cols, 3), minmax(0, 1fr)); }
     }
 
     @media (max-width: 639px) {
@@ -422,6 +422,8 @@
         const align = ["top", "center", "bottom"].includes(item.align) ? item.align : "center";
         const parsedSplit = item.split === undefined || item.split === null || item.split === "" ? 50 : Number(item.split);
         const split = Number.isFinite(parsedSplit) ? Math.min(75, Math.max(25, Math.round(parsedSplit))) : 50;
+        const parsedGrid = Number(item.gridColumns ?? item.columnsPerRow);
+        const gridColumns = Number.isFinite(parsedGrid) ? Math.min(MAX_COLUMNS, Math.max(1, Math.round(parsedGrid))) : 3;
         const hasBlocks = Array.isArray(item.blocks) && item.blocks.length > 0;
         const hasColumns = Array.isArray(item.columns)
           && item.columns.some((column) => Array.isArray(column) && column.length > 0);
@@ -447,6 +449,7 @@
               type: "two-column",
               align: "center",
               split: 50,
+              gridColumns,
               blocks: [],
               columns: kind === "text-image" ? [[text], [image]] : [[image], [text]]
             };
@@ -457,6 +460,7 @@
               type: "photo-grid",
               align: "center",
               split: 50,
+              gridColumns,
               blocks: [legacyBlock("photo-grid", { items: urls.map((url) => ({ url, caption: "" })) })],
               columns: []
             };
@@ -467,6 +471,7 @@
               type: "image",
               align: "center",
               split: 50,
+              gridColumns,
               blocks: [legacyBlock("image", { url: urls[0] || "" })],
               columns: []
             };
@@ -476,6 +481,7 @@
             type: "text",
             align: "center",
             split: 50,
+            gridColumns,
             blocks: [legacyBlock("text", { eyebrow: item.eyebrow, heading: item.heading, body: item.body })],
             columns: []
           };
@@ -504,6 +510,7 @@
           type: columnType,
           align,
           split,
+          gridColumns,
           blocks: isColumnType ? [] : blocks,
           columns: isColumnType ? columns : []
         };
@@ -577,11 +584,13 @@
           const style = row.type === "two-column"
             ? `--row-split:${row.split}%;--row-align:${align}`
             : `--row-columns:${row.columns.length};--row-align:${align}`;
+          const gridStyle = `--row-grid-cols:${row.gridColumns};--row-grid-cols-sm:${Math.min(row.gridColumns, 2)}`;
           const className = row.type === "two-column" ? "row-two-column" : "row-columns";
-          return `<div class="project-row ${className}" style="${escapeHtml(style)}">${columns.map((html) => `<div class="row-column">${html}</div>`).join("")}</div>`;
+          return `<div class="project-row ${className}" style="${escapeHtml(`${style};${gridStyle}`)}">${columns.map((html) => `<div class="row-column">${html}</div>`).join("")}</div>`;
         }
         const blocks = row.blocks.map((block, index) => rowBlockHtml(block, index, title)).join("");
-        return blocks ? `<div class="project-row row-single">${blocks}</div>` : "";
+        const gridStyle = `--row-grid-cols:${row.gridColumns};--row-grid-cols-sm:${Math.min(row.gridColumns, 2)}`;
+        return blocks ? `<div class="project-row row-single" style="${escapeHtml(gridStyle)}">${blocks}</div>` : "";
       }).filter(Boolean).join("");
     }
 

@@ -38,3 +38,33 @@ body::before {
   margin-inline: 0;
   padding-inline: var(--page-gutter);
 }
+
+/* Project card grids. Column counts are applied by site-settings.js. */
+.projects-grid {
+  --grid-cols: var(--projects-grid-cols, 3);
+  --grid-cols-sm: var(--projects-grid-sm, 2);
+  --grid-cols-lg: var(--projects-grid-lg, 3);
+  --grid-cols-xl: var(--projects-grid-xl, 3);
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  gap: clamp(1rem, 1.5vw, 1.75rem);
+}
+
+body[data-site-page="home"] .projects-grid {
+  --grid-cols: var(--home-grid-cols, 3);
+  --grid-cols-sm: var(--home-grid-sm, 2);
+  --grid-cols-lg: var(--home-grid-lg, 3);
+  --grid-cols-xl: var(--home-grid-xl, 3);
+}
+
+@media (min-width: 640px) {
+  .projects-grid { grid-template-columns: repeat(var(--grid-cols-sm), minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .projects-grid { grid-template-columns: repeat(var(--grid-cols-lg), minmax(0, 1fr)); }
+}
+
+@media (min-width: 1280px) {
+  .projects-grid { grid-template-columns: repeat(var(--grid-cols-xl), minmax(0, 1fr)); }
+}

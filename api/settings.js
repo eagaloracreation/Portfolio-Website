@@ -14,6 +14,11 @@ const MAX_MEDIA = 2000000;
 const ACCENT_PATTERN = /^#[0-9a-f]{6}$/i;
 const SOCIAL_KEYS = ["instagram", "youtube", "linkedin", "github", "behance", "artstation", "twitter", "email"];
 
+function gridColumns(value) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? Math.min(4, Math.max(1, Math.round(parsed))) : 3;
+}
+
 function field(value, max = MAX_TEXT) {
   return String(value ?? "").trim().slice(0, max);
 }
@@ -79,6 +84,8 @@ function normalizeSettings(source = {}) {
     favicon: safeMedia(input.favicon),
     accent,
     accentSoft: accentSoft(accent),
+    homeProjectsPerRow: gridColumns(input.homeProjectsPerRow),
+    projectsProjectsPerRow: gridColumns(input.projectsProjectsPerRow),
     socials,
     customSocials: normalizeCustomSocials(input.customSocials),
     contactEmail: safeUrl(input.contactEmail),

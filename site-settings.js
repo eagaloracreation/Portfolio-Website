@@ -9,6 +9,8 @@
     favicon: "",
     accent: "#d8b88a",
     accentSoft: "rgba(216, 184, 138, 0.12)",
+    homeProjectsPerRow: 3,
+    projectsProjectsPerRow: 3,
     socials: {
       instagram: "https://www.instagram.com/",
       youtube: "https://www.youtube.com/",
@@ -67,6 +69,27 @@
     return "." + name.replace(/([:#\[\]\/])/g, "\\$1");
   }
 
+  function gridColumns(value) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? Math.min(4, Math.max(1, Math.round(parsed))) : 3;
+  }
+
+  function applyGridSettings(settings) {
+    const values = {
+      home: gridColumns(settings.homeProjectsPerRow),
+      projects: gridColumns(settings.projectsProjectsPerRow)
+    };
+    Object.entries(values).forEach(([scope, columns]) => {
+      const prefix = scope === "home" ? "home-grid" : "projects-grid";
+      rootStyle.setProperty(`--${prefix}-cols`, String(columns));
+      rootStyle.setProperty(`--${prefix}-sm`, String(Math.min(columns, 2)));
+      rootStyle.setProperty(`--${prefix}-lg`, String(Math.min(columns, 3)));
+      rootStyle.setProperty(`--${prefix}-xl`, String(columns));
+    });
+  }
+
+  const rootStyle = document.documentElement.style;
+
   function buildAccentCss(parts) {
     return [
       `:root { --accent: ${parts.hex}; --accent-soft: ${parts.soft}; }`,
@@ -97,6 +120,7 @@
     const root = document.documentElement;
     root.style.setProperty("--accent", parts.hex);
     root.style.setProperty("--accent-soft", parts.soft);
+    applyGridSettings(next);
 
     let style = document.getElementById("siteAccentStyle");
     if (!style) {

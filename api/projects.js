@@ -139,6 +139,10 @@ function normalizeRows(value, field) {
     const parsed = Number(raw);
     return Number.isFinite(parsed) ? Math.min(75, Math.max(25, Math.round(parsed))) : 50;
   };
+  const gridColumns = (raw) => {
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? Math.min(MAX_COLUMNS, Math.max(1, Math.round(parsed))) : 3;
+  };
 
   const block = (raw, fallbackType, prefix) => {
     const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
@@ -215,17 +219,18 @@ function normalizeRows(value, field) {
             type: "two-column",
             align: "center",
             split: 50,
+            gridColumns: gridColumns(item.gridColumns ?? item.columnsPerRow),
             blocks: [],
             columns: kind === "text-image" ? [[text], [image]] : [[image], [text]]
           };
         }
         if (kind === "two-images" || kind === "three-images") {
-          return { id, type: "photo-grid", align: "center", split: 50, blocks: [gridBlock(item, urls)], columns: [] };
+          return { id, type: "photo-grid", align: "center", split: 50, gridColumns: gridColumns(item.gridColumns ?? item.columnsPerRow), blocks: [gridBlock(item, urls)], columns: [] };
         }
         if (kind === "image") {
-          return { id, type: "image", align: "center", split: 50, blocks: [mediaBlock(item, urls[0] || "")], columns: [] };
+          return { id, type: "image", align: "center", split: 50, gridColumns: gridColumns(item.gridColumns ?? item.columnsPerRow), blocks: [mediaBlock(item, urls[0] || "")], columns: [] };
         }
-        return { id, type: "text", align: "center", split: 50, blocks: [textBlock(item)], columns: [] };
+        return { id, type: "text", align: "center", split: 50, gridColumns: gridColumns(item.gridColumns ?? item.columnsPerRow), blocks: [textBlock(item)], columns: [] };
       }
 
       const type = ROW_TYPES.includes(item.type) ? item.type : "text";
@@ -251,6 +256,7 @@ function normalizeRows(value, field) {
         type: columnType,
         align: align(item.align),
         split: split(item.split),
+        gridColumns: gridColumns(item.gridColumns ?? item.columnsPerRow),
         blocks: isColumnType ? [] : blocks,
         columns: isColumnType ? columns : []
       };
