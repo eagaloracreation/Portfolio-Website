@@ -1265,17 +1265,22 @@
 
       const jitterX = isMobile ? 12 : 14;
       const jitterY = isMobile ? 6 : 7;
-      const layout = base.map((n) => ({
-        ...n,
-        x: Math.min(90, Math.max(12, n.x + (Math.random() - 0.5) * jitterX)),
-        y: Math.min(94, Math.max(8, n.y + (Math.random() - 0.5) * jitterY)),
-        phaseX: Math.random() * Math.PI * 2,
-        phaseY: Math.random() * Math.PI * 2,
-        ampX: (isMobile ? 1.8 : 3.0) + Math.random() * (isMobile ? 1.8 : 3.0),
-        ampY: (isMobile ? 1.4 : 2.2) + Math.random() * (isMobile ? 1.4 : 2.4),
-        speedX: 0.00012 + Math.random() * 0.00018,
-        speedY: 0.0001 + Math.random() * 0.00016
-      }));
+      const savedPos = Array.isArray(pipeline.nodePositions) ? pipeline.nodePositions : [];
+      const layout = base.map((n, i) => {
+        const sp = savedPos[i];
+        const hasSaved = sp && Number.isFinite(Number(sp.x)) && Number.isFinite(Number(sp.y));
+        return {
+          ...n,
+          x: hasSaved ? Math.min(98, Math.max(2, Number(sp.x))) : Math.min(90, Math.max(12, n.x + (Math.random() - 0.5) * jitterX)),
+          y: hasSaved ? Math.min(98, Math.max(2, Number(sp.y))) : Math.min(94, Math.max(8, n.y + (Math.random() - 0.5) * jitterY)),
+          phaseX: Math.random() * Math.PI * 2,
+          phaseY: Math.random() * Math.PI * 2,
+          ampX: hasSaved ? 0 : (isMobile ? 1.8 : 3.0) + Math.random() * (isMobile ? 1.8 : 3.0),
+          ampY: hasSaved ? 0 : (isMobile ? 1.4 : 2.2) + Math.random() * (isMobile ? 1.4 : 2.4),
+          speedX: 0.00012 + Math.random() * 0.00018,
+          speedY: 0.0001 + Math.random() * 0.00016
+        };
+      });
 
       container.querySelectorAll(".hero-node").forEach((el) => el.remove());
       svg.innerHTML = "";

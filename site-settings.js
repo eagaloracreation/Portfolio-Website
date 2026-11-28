@@ -42,7 +42,8 @@
       nodeOpacity: 0.72,
       pathColor: "rgba(155,155,155,0.22)",
       pulseColor: "rgba(255,214,150,0.95)",
-      pulseEnabled: true
+      pulseEnabled: true,
+      nodePositions: []
     }
   };
 
@@ -111,6 +112,16 @@
     return fallback;
   }
 
+  function normalizeHeroPositions(value) {
+    if (!Array.isArray(value)) return [];
+    return value.slice(0, 20).map((p) => {
+      if (!p || typeof p !== "object") return null;
+      const x = Number(p.x), y = Number(p.y);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+      return { x: Math.min(98, Math.max(2, x)), y: Math.min(98, Math.max(2, y)) };
+    }).filter(Boolean);
+  }
+
   function normalizeHeroPipeline(value) {
     const p = value && typeof value === "object" ? value : {};
     const d = DEFAULTS.heroPipeline;
@@ -125,7 +136,8 @@
       nodeOpacity: Number.isFinite(opacity) ? Math.min(1, Math.max(0.1, opacity)) : d.nodeOpacity,
       pathColor: hexOrRgba(p.pathColor, d.pathColor),
       pulseColor: hexOrRgba(p.pulseColor, d.pulseColor),
-      pulseEnabled: p.pulseEnabled !== false
+      pulseEnabled: p.pulseEnabled !== false,
+      nodePositions: normalizeHeroPositions(p.nodePositions)
     };
   }
 

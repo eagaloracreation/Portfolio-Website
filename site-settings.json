@@ -53,6 +53,7 @@
     "nodeOpacity": 0.72,
     "pathColor": "rgba(155,155,155,0.22)",
     "pulseColor": "rgba(255,214,150,0.95)",
-    "pulseEnabled": true
+    "pulseEnabled": true,
+    "nodePositions": []
   }
 }

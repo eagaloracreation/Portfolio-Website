@@ -40,7 +40,7 @@ function safeMedia(value) {
 
 const DEFAULT_HERO_SKILLS = ["3D Modelling", "Shading & Texturing", "3D Animation", "3D Tracking", "Lighting", "Rendering", "Compositing", "Sound Design"];
 const DEFAULT_HERO_SOFTWARE = [{ name: "Blender", detail: "3D & Animation" }, { name: "DaVinci Resolve", detail: "Color & Editing" }];
-const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true };
+const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: [] };
 
 function hexOrRgba(value, fallback) {
   const raw = field(value, 40);
@@ -65,6 +65,16 @@ function normalizeHeroSoftware(value) {
   return items.length ? items : DEFAULT_HERO_SOFTWARE.map((s) => ({ ...s }));
 }
 
+function normalizeHeroPositions(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 20).map((p) => {
+    if (!p || typeof p !== "object") return null;
+    const x = Number(p.x), y = Number(p.y);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    return { x: Math.min(98, Math.max(2, x)), y: Math.min(98, Math.max(2, y)) };
+  }).filter(Boolean);
+}
+
 function normalizeHeroPipeline(value) {
   const p = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const d = DEFAULT_HERO_PIPELINE;
@@ -79,7 +89,8 @@ function normalizeHeroPipeline(value) {
     nodeOpacity: Number.isFinite(opacity) ? Math.min(1, Math.max(0.1, opacity)) : d.nodeOpacity,
     pathColor: hexOrRgba(p.pathColor, d.pathColor),
     pulseColor: hexOrRgba(p.pulseColor, d.pulseColor),
-    pulseEnabled: p.pulseEnabled !== false
+    pulseEnabled: p.pulseEnabled !== false,
+    nodePositions: normalizeHeroPositions(p.nodePositions)
   };
 }
 
