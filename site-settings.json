@@ -66,7 +66,7 @@
         "y": 20.18
       },
       {
-        "x": 47.17,
+        "x": 49.67,
         "y": 12.6
       },
       {
@@ -82,12 +82,12 @@
         "y": 42.44
       },
       {
-        "x": 41.47,
-        "y": 67.12
+        "x": 38.67,
+        "y": 68.73
       },
       {
-        "x": 69.67,
-        "y": 66.96
+        "x": 71.27,
+        "y": 62.12
       },
       {
         "x": 51.32,
@@ -104,7 +104,7 @@
       {
         "id": "n2",
         "label": "Shading & Texturing",
-        "x": 47.17,
+        "x": 49.67,
         "y": 12.6
       },
       {
@@ -128,14 +128,14 @@
       {
         "id": "n6",
         "label": "Rendering",
-        "x": 41.47,
-        "y": 67.12
+        "x": 38.67,
+        "y": 68.73
       },
       {
         "id": "n7",
         "label": "Compositing",
-        "x": 69.67,
-        "y": 66.96
+        "x": 71.27,
+        "y": 62.12
       },
       {
         "id": "n8",
@@ -151,7 +151,7 @@
         "fromPoint": 0,
         "to": 0,
         "toPoint": 3,
-        "preset": "smooth",
+        "preset": "custom",
         "c1x": 8,
         "c1y": 0,
         "c2x": -8,
@@ -175,23 +175,11 @@
         "fromPoint": 1,
         "to": 2,
         "toPoint": 3,
-        "preset": "smooth",
-        "c1x": 11.98,
-        "c1y": 0,
-        "c2x": -11.98,
-        "c2y": 0
-      },
-      {
-        "id": "c6",
-        "from": 4,
-        "fromPoint": 1,
-        "to": 5,
-        "toPoint": 3,
-        "preset": "smooth",
-        "c1x": 11.5,
-        "c1y": 0,
-        "c2x": -11.5,
-        "c2y": 0
+        "preset": "custom",
+        "c1x": 7.2,
+        "c1y": -0.16,
+        "c2x": -6.77,
+        "c2y": 0.16
       },
       {
         "id": "c7",
@@ -206,64 +194,76 @@
         "c2y": 0
       },
       {
-        "id": "c9",
+        "id": "c14",
         "from": 7,
-        "fromPoint": 1,
+        "fromPoint": 2,
         "to": -2,
         "toPoint": 0,
         "preset": "smooth",
-        "c1x": 8,
-        "c1y": 0,
-        "c2x": -8,
-        "c2y": 0
-      },
-      {
-        "id": "c11",
-        "from": 6,
-        "fromPoint": 2,
-        "to": 7,
-        "toPoint": 3,
-        "preset": "custom",
         "c1x": 0,
-        "c1y": 14.09,
-        "c2x": -15.43,
-        "c2y": -11.52
+        "c1y": 8,
+        "c2x": 0,
+        "c2y": -8
       },
       {
-        "id": "c12",
+        "id": "c15",
         "from": 2,
         "fromPoint": 1,
         "to": 3,
-        "toPoint": 3,
+        "toPoint": 1,
         "preset": "custom",
-        "c1x": 16.98,
-        "c1y": 9.19,
-        "c2x": -14.87,
-        "c2y": -7.49
+        "c1x": 9.59,
+        "c1y": 11.93,
+        "c2x": 10.85,
+        "c2y": 0
       },
       {
-        "id": "c13",
+        "id": "c16",
         "from": 3,
-        "fromPoint": 1,
+        "fromPoint": 3,
         "to": 4,
+        "toPoint": 1,
+        "preset": "custom",
+        "c1x": -10.11,
+        "c1y": 0,
+        "c2x": 5.08,
+        "c2y": 0.81
+      },
+      {
+        "id": "c17",
+        "from": 4,
+        "fromPoint": 3,
+        "to": 5,
         "toPoint": 3,
         "preset": "custom",
-        "c1x": 10.27,
-        "c1y": 26.94,
-        "c2x": -14.31,
-        "c2y": -24.16
+        "c1x": -10.37,
+        "c1y": 14.35,
+        "c2x": -10.97,
+        "c2y": 1.61
+      },
+      {
+        "id": "c18",
+        "from": 6,
+        "fromPoint": 1,
+        "to": 7,
+        "toPoint": 0,
+        "preset": "custom",
+        "c1x": 16.89,
+        "c1y": 15.64,
+        "c2x": -0.75,
+        "c2y": -4.26
       }
     ],
-    "graphReady": true,
     "start": {
-      "x": 2.88,
-      "y": 20.18,
+      "x": -1.63,
+      "y": 19.37,
       "angle": 0
     },
     "end": {
-      "x": 67.32,
-      "y": 94.93,
-      "angle": 180
-    }
+      "x": 57.76,
+      "y": 110,
+      "angle": 270
+    },
+    "graphReady": true
   }
 }
