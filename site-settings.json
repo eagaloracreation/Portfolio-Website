@@ -62,32 +62,32 @@
     "pulseEnabled": true,
     "nodePositions": [
       {
-        "x": 7.25,
-        "y": 11.31
+        "x": 18.88,
+        "y": 20.18
       },
       {
-        "x": 40.32,
-        "y": 13.21
+        "x": 47.17,
+        "y": 12.6
       },
       {
-        "x": 82.89,
-        "y": 11.5
+        "x": 82.17,
+        "y": 18.41
       },
       {
-        "x": 64.07,
-        "y": 34.17
+        "x": 67.38,
+        "y": 37.44
       },
       {
-        "x": 20.21,
-        "y": 39.5
+        "x": 29.47,
+        "y": 42.44
       },
       {
-        "x": 39.64,
-        "y": 64.83
+        "x": 41.47,
+        "y": 67.12
       },
       {
-        "x": 70.28,
-        "y": 64.45
+        "x": 69.67,
+        "y": 66.96
       },
       {
         "x": 51.32,
@@ -95,25 +95,155 @@
       }
     ],
     "nodes": [
-      { "id": "n1", "label": "3D Modelling", "x": 7.25, "y": 11.31 },
-      { "id": "n2", "label": "Shading & Texturing", "x": 40.32, "y": 13.21 },
-      { "id": "n3", "label": "3D Animation", "x": 82.89, "y": 11.5 },
-      { "id": "n4", "label": "3D Tracking", "x": 64.07, "y": 34.17 },
-      { "id": "n5", "label": "Lighting", "x": 20.21, "y": 39.5 },
-      { "id": "n6", "label": "Rendering", "x": 39.64, "y": 64.83 },
-      { "id": "n7", "label": "Compositing", "x": 70.28, "y": 64.45 },
-      { "id": "n8", "label": "Sound Design", "x": 51.32, "y": 94.93 }
+      {
+        "id": "n1",
+        "label": "3D Modelling",
+        "x": 18.88,
+        "y": 20.18
+      },
+      {
+        "id": "n2",
+        "label": "Shading & Texturing",
+        "x": 47.17,
+        "y": 12.6
+      },
+      {
+        "id": "n3",
+        "label": "3D Animation",
+        "x": 82.17,
+        "y": 18.41
+      },
+      {
+        "id": "n4",
+        "label": "3D Tracking",
+        "x": 67.38,
+        "y": 37.44
+      },
+      {
+        "id": "n5",
+        "label": "Lighting",
+        "x": 29.47,
+        "y": 42.44
+      },
+      {
+        "id": "n6",
+        "label": "Rendering",
+        "x": 41.47,
+        "y": 67.12
+      },
+      {
+        "id": "n7",
+        "label": "Compositing",
+        "x": 69.67,
+        "y": 66.96
+      },
+      {
+        "id": "n8",
+        "label": "Sound Design",
+        "x": 51.32,
+        "y": 94.93
+      }
     ],
     "connections": [
-      { "id": "c1", "from": -1, "to": 0, "fromPin": "right", "preset": "smooth", "c1x": 8, "c1y": 0, "c2x": -8, "c2y": 0 },
-      { "id": "c2", "from": 0, "to": 1, "fromPin": "right", "preset": "smooth", "c1x": 8, "c1y": 0, "c2x": -8, "c2y": 0 },
-      { "id": "c3", "from": 1, "to": 2, "fromPin": "right", "preset": "smooth", "c1x": 11.98, "c1y": 0, "c2x": -11.98, "c2y": 0 },
-      { "id": "c4", "from": 2, "to": 3, "fromPin": "right", "preset": "smooth", "c1x": 18.7, "c1y": 0, "c2x": -18.7, "c2y": 0 },
-      { "id": "c5", "from": 3, "to": 4, "fromPin": "right", "preset": "smooth", "c1x": 22, "c1y": 0, "c2x": -22, "c2y": 0 },
-      { "id": "c6", "from": 4, "to": 5, "fromPin": "right", "preset": "smooth", "c1x": 11.5, "c1y": 0, "c2x": -11.5, "c2y": 0 },
-      { "id": "c7", "from": 5, "to": 6, "fromPin": "right", "preset": "smooth", "c1x": 8, "c1y": 0, "c2x": -8, "c2y": 0 },
-      { "id": "c8", "from": 6, "to": 7, "fromPin": "right", "preset": "smooth", "c1x": 20.87, "c1y": 0, "c2x": -20.87, "c2y": 0 },
-      { "id": "c9", "from": 7, "to": -1, "fromPin": "right", "preset": "smooth", "c1x": 8, "c1y": 0, "c2x": -8, "c2y": 0 }
+      {
+        "id": "c1",
+        "from": -1,
+        "to": 0,
+        "fromPin": "right",
+        "preset": "smooth",
+        "c1x": 8,
+        "c1y": 0,
+        "c2x": -8,
+        "c2y": 0
+      },
+      {
+        "id": "c2",
+        "from": 0,
+        "to": 1,
+        "fromPin": "right",
+        "preset": "custom",
+        "c1x": 4.88,
+        "c1y": 2.26,
+        "c2x": -5.1,
+        "c2y": -1.94
+      },
+      {
+        "id": "c3",
+        "from": 1,
+        "to": 2,
+        "fromPin": "right",
+        "preset": "smooth",
+        "c1x": 11.98,
+        "c1y": 0,
+        "c2x": -11.98,
+        "c2y": 0
+      },
+      {
+        "id": "c6",
+        "from": 4,
+        "to": 5,
+        "fromPin": "right",
+        "preset": "smooth",
+        "c1x": 11.5,
+        "c1y": 0,
+        "c2x": -11.5,
+        "c2y": 0
+      },
+      {
+        "id": "c7",
+        "from": 5,
+        "to": 6,
+        "fromPin": "right",
+        "preset": "smooth",
+        "c1x": 8,
+        "c1y": 0,
+        "c2x": -8,
+        "c2y": 0
+      },
+      {
+        "id": "c9",
+        "from": 7,
+        "to": -1,
+        "fromPin": "right",
+        "preset": "smooth",
+        "c1x": 8,
+        "c1y": 0,
+        "c2x": -8,
+        "c2y": 0
+      },
+      {
+        "id": "c11",
+        "from": 6,
+        "to": 7,
+        "fromPin": "bottom",
+        "preset": "custom",
+        "c1x": 0,
+        "c1y": 14.09,
+        "c2x": -15.43,
+        "c2y": -11.52
+      },
+      {
+        "id": "c12",
+        "from": 2,
+        "to": 3,
+        "fromPin": "right",
+        "preset": "custom",
+        "c1x": 16.98,
+        "c1y": 9.19,
+        "c2x": -14.87,
+        "c2y": -7.49
+      },
+      {
+        "id": "c13",
+        "from": 3,
+        "to": 4,
+        "fromPin": "right",
+        "preset": "custom",
+        "c1x": 10.27,
+        "c1y": 26.94,
+        "c2x": -14.31,
+        "c2y": -24.16
+      }
     ],
     "graphReady": true
   }
