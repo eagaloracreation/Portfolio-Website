@@ -1248,9 +1248,31 @@
 
       const hs = (window.siteSettings && window.siteSettings.heroSettings) || {};
       const pipeline = hs.pipeline || {};
-      const skills = Array.isArray(hs.skills) && hs.skills.length
-        ? hs.skills
-        : ["3D Modelling","Shading & Texturing","3D Animation","3D Tracking","Lighting","Rendering","Compositing","Sound Design"];
+      const enabled = pipeline.enabled !== false;
+      container.style.display = enabled ? "" : "none";
+      if (!enabled) {
+        container.querySelectorAll(".hero-node").forEach((node) => node.remove());
+        svg.innerHTML = "";
+        return;
+      }
+
+      const savedNodes = Array.isArray(pipeline.nodes)
+        ? pipeline.nodes.filter((node) => node && Number.isFinite(Number(node.x)) && Number.isFinite(Number(node.y)))
+        : [];
+      const useGraph = pipeline.graphReady === true;
+      const graphConnections = useGraph && Array.isArray(pipeline.connections)
+        ? pipeline.connections.filter((conn) => {
+            if (!conn) return false;
+            const f = Math.round(Number(conn.from));
+            const t = Math.round(Number(conn.to));
+            return f >= -1 && t >= -1 && f < savedNodes.length && t < savedNodes.length && f !== t;
+          })
+        : [];
+      const skills = useGraph
+        ? savedNodes.map((node) => String(node.label || "Skill"))
+        : (Array.isArray(hs.skills) && hs.skills.length
+          ? hs.skills
+          : ["3D Modelling","Shading & Texturing","3D Animation","3D Tracking","Lighting","Rendering","Compositing","Sound Design"]);
       const nodeBar = pipeline.nodeBarColor || "#d8b88a";
       const basePos = isMobile
         ? [{x:20,y:14},{x:62,y:18},{x:78,y:34},{x:44,y:42},{x:24,y:58},{x:66,y:62},{x:46,y:78},{x:76,y:90}]
@@ -1268,11 +1290,13 @@
       const savedPos = Array.isArray(pipeline.nodePositions) ? pipeline.nodePositions : [];
       const layout = base.map((n, i) => {
         const sp = savedPos[i];
-        const hasSaved = sp && Number.isFinite(Number(sp.x)) && Number.isFinite(Number(sp.y));
+        const graphNode = useGraph ? savedNodes[i] : null;
+        const hasSaved = Boolean(graphNode) || Boolean(sp && Number.isFinite(Number(sp.x)) && Number.isFinite(Number(sp.y)));
+        const source = graphNode || sp || n;
         return {
           ...n,
-          x: hasSaved ? Math.min(98, Math.max(2, Number(sp.x))) : Math.min(90, Math.max(12, n.x + (Math.random() - 0.5) * jitterX)),
-          y: hasSaved ? Math.min(98, Math.max(2, Number(sp.y))) : Math.min(94, Math.max(8, n.y + (Math.random() - 0.5) * jitterY)),
+          x: hasSaved ? Math.min(98, Math.max(2, Number(source.x))) : Math.min(90, Math.max(12, n.x + (Math.random() - 0.5) * jitterX)),
+          y: hasSaved ? Math.min(98, Math.max(2, Number(source.y))) : Math.min(94, Math.max(8, n.y + (Math.random() - 0.5) * jitterY)),
           phaseX: Math.random() * Math.PI * 2,
           phaseY: Math.random() * Math.PI * 2,
           ampX: hasSaved ? 0 : (isMobile ? 1.8 : 3.0) + Math.random() * (isMobile ? 1.8 : 3.0),
@@ -1314,7 +1338,7 @@
       svg.appendChild(defs);
 
       // One path/pulse/dot per connection to avoid clutter
-      const segmentCount = layout.length + 1; // lead + between nodes + tail
+      const segmentCount = useGraph ? graphConnections.length : layout.length + 1; // explicit wires, or legacy lead + chain + tail
       const segments = [];
       for (let i = 0; i < segmentCount; i++) {
         const segPath = document.createElementNS(ns, "path");
@@ -1405,6 +1429,40 @@
         return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)}, ${c2.x.toFixed(2)} ${c2.y.toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
       }
 
+      function graphEndpoint(index, pinType, pinPts) {
+        if (index === -1) {
+          if (!pinPts.length) return { x: pinType === "in" ? 110 : -10, y: 50 };
+          if (pinType === "in") {
+            const last = pinPts[pinPts.length - 1].outRight;
+            return { x: Math.min(110, last.x + 18), y: last.y + 2 };
+          }
+          const first = pinPts[0].in;
+          return { x: Math.max(-10, first.x - 18), y: first.y - 2 };
+        }
+        const point = pinPts[index] || {};
+        if (pinType === "in") return point.in || { x: 50, y: 50 };
+        if (pinType === "bottom") return point.outBottom || point.outRight || { x: 50, y: 50 };
+        return point.outRight || { x: 50, y: 50 };
+      }
+
+      function buildGraphSegments(pinPts) {
+        return graphConnections.map((conn) => {
+          const from = Math.round(Number(conn.from));
+          const to = Math.round(Number(conn.to));
+          const fromPin = conn.fromPin === "bottom" ? "bottom" : "right";
+          const a = graphEndpoint(from, fromPin, pinPts);
+          const b = graphEndpoint(to, "in", pinPts);
+          const c1 = { x: a.x + Number(conn.c1x || 0), y: a.y + Number(conn.c1y || 0) };
+          const c2 = { x: b.x + Number(conn.c2x || 0), y: b.y + Number(conn.c2y || 0) };
+          return {
+            d: `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)}, ${c2.x.toFixed(2)} ${c2.y.toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`,
+            fade: "none",
+            a,
+            b
+          };
+        });
+      }
+
       function buildSegments(pinPts) {
         const firstIn = pinPts[0].in;
         const last = pinPts[pinPts.length - 1];
@@ -1454,7 +1512,7 @@
         });
 
         const pinPts = getNodePins();
-        const segs = buildSegments(pinPts);
+        const segs = useGraph ? buildGraphSegments(pinPts) : buildSegments(pinPts);
 
         segs.forEach((seg, i) => {
           const s = segments[i];

@@ -93,6 +93,28 @@
         "x": 51.32,
         "y": 94.93
       }
-    ]
+    ],
+    "nodes": [
+      { "id": "n1", "label": "3D Modelling", "x": 7.25, "y": 11.31 },
+      { "id": "n2", "label": "Shading & Texturing", "x": 40.32, "y": 13.21 },
+      { "id": "n3", "label": "3D Animation", "x": 82.89, "y": 11.5 },
+      { "id": "n4", "label": "3D Tracking", "x": 64.07, "y": 34.17 },
+      { "id": "n5", "label": "Lighting", "x": 20.21, "y": 39.5 },
+      { "id": "n6", "label": "Rendering", "x": 39.64, "y": 64.83 },
+      { "id": "n7", "label": "Compositing", "x": 70.28, "y": 64.45 },
+      { "id": "n8", "label": "Sound Design", "x": 51.32, "y": 94.93 }
+    ],
+    "connections": [
+      { "id": "c1", "from": -1, "to": 0, "fromPin": "right", "preset": "smooth", "c1x": 8, "c1y": 0, "c2x": -8, "c2y": 0 },
+      { "id": "c2", "from": 0, "to": 1, "fromPin": "right", "preset": "smooth", "c1x": 8, "c1y": 0, "c2x": -8, "c2y": 0 },
+      { "id": "c3", "from": 1, "to": 2, "fromPin": "right", "preset": "smooth", "c1x": 11.98, "c1y": 0, "c2x": -11.98, "c2y": 0 },
+      { "id": "c4", "from": 2, "to": 3, "fromPin": "right", "preset": "smooth", "c1x": 18.7, "c1y": 0, "c2x": -18.7, "c2y": 0 },
+      { "id": "c5", "from": 3, "to": 4, "fromPin": "right", "preset": "smooth", "c1x": 22, "c1y": 0, "c2x": -22, "c2y": 0 },
+      { "id": "c6", "from": 4, "to": 5, "fromPin": "right", "preset": "smooth", "c1x": 11.5, "c1y": 0, "c2x": -11.5, "c2y": 0 },
+      { "id": "c7", "from": 5, "to": 6, "fromPin": "right", "preset": "smooth", "c1x": 8, "c1y": 0, "c2x": -8, "c2y": 0 },
+      { "id": "c8", "from": 6, "to": 7, "fromPin": "right", "preset": "smooth", "c1x": 20.87, "c1y": 0, "c2x": -20.87, "c2y": 0 },
+      { "id": "c9", "from": 7, "to": -1, "fromPin": "right", "preset": "smooth", "c1x": 8, "c1y": 0, "c2x": -8, "c2y": 0 }
+    ],
+    "graphReady": true
   }
 }

@@ -921,6 +921,136 @@
     .media-library-actions button.danger { color: #fca5a5; border-color: rgba(224, 122, 122, 0.4); }
     .media-library-actions button.danger:hover { background-color: rgba(224, 122, 122, 0.12); border-color: #e07a7a; }
 
+    /* ---------- Hero page node graph ---------- */
+    .hero-graph-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+    @media (max-width: 1100px) { .hero-graph-layout { grid-template-columns: 1fr; } }
+
+    .hero-graph-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .hero-graph-toolbar button, .hero-graph-toolbar select {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.2s var(--ease-out);
+    }
+    .hero-graph-toolbar button:hover, .hero-graph-toolbar select:hover { border-color: var(--accent); color: var(--accent); background-color: var(--accent-soft); }
+    .hero-graph-toolbar .toolbar-sep { width: 1px; height: 24px; margin: 0 3px; background-color: var(--border-subtle); }
+    .hero-graph-toolbar .zoom-label { min-width: 52px; text-align: center; font-family: var(--font-heading); font-size: 11px; color: var(--text-primary); }
+
+    .hero-graph-canvas {
+      position: relative;
+      height: 580px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background-color: #0a0a0a;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+      background-size: 22px 22px;
+      touch-action: none;
+      cursor: grab;
+    }
+    .hero-graph-canvas.panning { cursor: grabbing; }
+    .hero-graph-world {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1000px;
+      height: 620px;
+      transform-origin: center center;
+      transform: translate(-50%, -50%) translate(var(--hero-pan-x, 0px), var(--hero-pan-y, 0px)) scale(var(--hero-zoom, 1));
+    }
+    .hero-graph-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .hero-graph-wire { fill: none; stroke: rgba(155, 155, 155, 0.6); stroke-width: 2; vector-effect: non-scaling-stroke; }
+    .hero-graph-wire.selected { stroke: var(--accent); stroke-width: 3; }
+    .hero-graph-wire-hit { fill: none; stroke: transparent; stroke-width: 16; vector-effect: non-scaling-stroke; pointer-events: stroke; cursor: pointer; }
+    .hero-graph-guide { stroke: #60a5fa; stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+
+    .hero-graph-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      min-width: 150px;
+      padding: 11px 14px;
+      border: 1px solid var(--border-hover);
+      background-color: #1b1b1b;
+      color: #e8e8e8;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: grab;
+      user-select: none;
+    }
+    .hero-graph-node.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .hero-graph-node.dragging { cursor: grabbing; }
+    .hero-graph-node-bar { display: inline-block; width: 4px; height: 15px; margin-right: 8px; vertical-align: middle; background-color: var(--accent); }
+    .hero-graph-pin {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border: 2px solid #0a0a0a;
+      background-color: var(--accent);
+      cursor: crosshair;
+      z-index: 4;
+      transition: transform 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+    }
+    .hero-graph-pin:hover { background-color: #ffffff; transform: scale(1.25); }
+    .hero-graph-pin.in { left: -6px; top: 50%; margin-top: -6px; }
+    .hero-graph-pin.out-right { right: -6px; top: 50%; margin-top: -6px; }
+    .hero-graph-pin.out-bottom { bottom: -6px; left: 62%; margin-left: -6px; }
+    .hero-graph-terminal {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 7px 11px;
+      border: 1px dashed #555555;
+      background-color: #101010;
+      color: #8a8a8a;
+      font-family: var(--font-heading);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .hero-graph-handle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      transform: translate(-50%, -50%);
+      border: 2px solid #ffffff;
+      background-color: #2563eb;
+      cursor: grab;
+      z-index: 8;
+    }
+    .hero-graph-handle:active { cursor: grabbing; }
+    .hero-graph-hint {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 9;
+      padding: 6px 9px;
+      background-color: rgba(13, 13, 13, 0.88);
+      border: 1px solid var(--border-subtle);
+      color: #777777;
+      font-size: 10px;
+      pointer-events: none;
+    }
+    .hero-graph-inspector { padding: 16px; border: 1px solid var(--border-subtle); background-color: var(--bg-surface); }
+    .hero-graph-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-subtle); }
+    .hero-graph-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .hero-graph-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hero-graph-presets button {
+      flex: 1 1 auto;
+      padding: 6px 8px;
+      border: 1px solid var(--border-subtle);
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-size: 10px;
+      transition: all 0.2s var(--ease-out);
+    }
+    .hero-graph-presets button:hover, .hero-graph-presets button.active { border-color: var(--accent); color: var(--accent); background-color: var(--accent-soft); }
+    .hero-graph-empty { color: #666666; font-size: 11px; line-height: 1.65; }
+    .hero-graph-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; color: #777777; font-size: 10px; }
+
     /* Flat UI: remove rounded corners everywhere */
     *, *::before, *::after { border-radius: 0 !important; }
 
@@ -1008,6 +1138,10 @@
         <button type="button" class="nav-item" data-nav="editor">
           <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14" /></svg>
           New project
+        </button>
+        <button type="button" class="nav-item" data-nav="hero">
+          <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2" /><circle cx="19" cy="7" r="2" /><circle cx="12" cy="18" r="2" /><path stroke-linecap="round" stroke-linejoin="round" d="M7 6.6c3.5.6 5.2 4.6 3.9 8.8M17 8.8c-2.2 1.3-4.4 4.4-4 7" /></svg>
+          Hero page
         </button>
 
         <p class="nav-label">Settings</p>
@@ -1454,6 +1588,63 @@
           </div>
           <input id="mediaUploadInput" type="file" accept="image/*" multiple class="hidden" />
         </section>
+
+        <section id="view-hero" class="view hidden">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Home hero</p>
+              <h2 class="font-heading text-3xl sm:text-4xl font-semibold tracking-tight mt-3">Hero page</h2>
+              <p class="text-sm text-[#a0a0a0] mt-2">Wire the node network yourself. Drag nodes, connect pins, and shape every curve with its Bézier handles.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button id="heroOpenSiteSettingsBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium">Appearance</button>
+              <button id="heroGraphPublishBtn" type="button" class="btn-primary px-5 py-2.5 rounded-lg text-xs font-semibold" disabled>Publish changes</button>
+            </div>
+          </div>
+
+          <div class="panel rounded-xl p-4 sm:p-5 mb-5">
+            <div class="hero-graph-toolbar">
+              <button id="heroGraphAddNodeBtn" type="button">+ Add node</button>
+              <button id="heroGraphChainBtn" type="button">Build chain</button>
+              <button id="heroGraphClearBtn" type="button">Clear wires</button>
+              <button id="heroGraphResetLayoutBtn" type="button">Reset layout</button>
+              <span class="toolbar-sep"></span>
+              <button id="heroGraphZoomOutBtn" type="button" aria-label="Zoom out">−</button>
+              <span id="heroGraphZoomLabel" class="zoom-label">100%</span>
+              <button id="heroGraphZoomInBtn" type="button" aria-label="Zoom in">+</button>
+              <button id="heroGraphFitBtn" type="button">Fit</button>
+              <span class="ml-auto text-[11px] text-[#666666]">Changes stay private until you publish.</span>
+            </div>
+          </div>
+
+          <div class="hero-graph-layout">
+            <div class="min-w-0">
+              <div id="heroGraphCanvas" class="hero-graph-canvas">
+                <div id="heroGraphWorld" class="hero-graph-world">
+                  <svg id="heroGraphSvg" class="hero-graph-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+                  <div id="heroGraphNodeLayer"></div>
+                  <div id="heroGraphHandleLayer"></div>
+                </div>
+                <div class="hero-graph-hint">Drag nodes to move · Drag an output pin onto an input pin to connect · Click a wire to shape it</div>
+              </div>
+              <div class="hero-graph-legend">
+                <span>□ Skill node</span>
+                <span>● Pin — drag to connect</span>
+                <span>◆ Curve handle — drag to bend</span>
+                <span>Scroll to zoom · drag empty space to pan</span>
+              </div>
+            </div>
+
+            <aside id="heroGraphInspector" class="hero-graph-inspector">
+              <div class="flex items-center justify-between gap-3">
+                <p class="form-label mb-0">Inspector</p>
+                <span class="text-[10px] text-[#666666]">Nothing selected</span>
+              </div>
+              <p class="hero-graph-empty mt-5">Select a node or a connection on the canvas. Connections can be rewired and their curves edited freely.</p>
+            </aside>
+          </div>
+        </section>
+
         <section id="view-site" class="view hidden">
           <div class="mb-8">
             <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Settings</p>
@@ -1636,7 +1827,7 @@
               </summary>
               <div class="px-6 pb-6 pt-5 border-t border-[#262626] space-y-6">
                 <div class="flex items-center justify-between gap-3">
-                  <p class="text-xs text-[#a0a0a0]">Edit the floating Fusion-style pipeline shown in the home hero. Skills appear as nodes in order.</p>
+                  <p class="text-xs text-[#a0a0a0]">Edit the floating Fusion-style pipeline shown in the home hero. Use the <button type="button" class="text-[#d8b88a] hover:underline" data-nav="hero">Hero page</button> editor to wire nodes and shape curves.</p>
                   <label class="inline-flex items-center gap-2 text-xs text-[#a0a0a0]"><input id="heroPipelineEnabled" type="checkbox" data-hero-setting="enabled" /> Enabled</label>
                 </div>
 
@@ -2171,7 +2362,9 @@
 
     const DEFAULT_HERO_SKILLS = ["3D Modelling", "Shading & Texturing", "3D Animation", "3D Tracking", "Lighting", "Rendering", "Compositing", "Sound Design"];
     const DEFAULT_HERO_SOFTWARE = [{ name: "Blender", detail: "3D & Animation" }, { name: "DaVinci Resolve", detail: "Color & Editing" }];
-    const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: [] };
+    const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: [], nodes: [], connections: [], graphReady: false };
+    const HERO_BASE_POSITIONS = [{ x: 28, y: 14 }, { x: 56, y: 20 }, { x: 80, y: 30 }, { x: 62, y: 44 }, { x: 34, y: 54 }, { x: 72, y: 62 }, { x: 46, y: 76 }, { x: 78, y: 88 }];
+    const HERO_CURVE_PRESETS = ["smooth", "straight", "ease-in", "ease-out", "s-curve", "arc"];
 
     function hexOrRgba(value, fallback) {
       const raw = String(value ?? "").trim();
@@ -2202,6 +2395,57 @@
         return { x: Math.min(98, Math.max(2, x)), y: Math.min(98, Math.max(2, y)) };
       }).filter(Boolean);
     }
+
+    function clampNumber(value, min, max, fallback) {
+      const parsed = Number(value);
+      return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
+    }
+
+    function normalizeHeroNodes(value) {
+      if (!Array.isArray(value)) return [];
+      const seen = new Set();
+      return value.slice(0, 20).map((item, index) => {
+        if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+        const label = String(item.label ?? "").trim().slice(0, 60);
+        if (!label) return null;
+        let id = String(item.id ?? "").trim().slice(0, 40) || `n${index + 1}`;
+        if (seen.has(id)) id = `n${index + 1}`;
+        seen.add(id);
+        return {
+          id,
+          label,
+          x: clampNumber(item.x, 2, 98, 50),
+          y: clampNumber(item.y, 2, 98, 50)
+        };
+      }).filter(Boolean);
+    }
+
+    function normalizeHeroConnections(value) {
+      if (!Array.isArray(value)) return [];
+      const seen = new Set();
+      return value.slice(0, 60).map((item, index) => {
+        if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+        const from = Number(item.from), to = Number(item.to);
+        if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+        const f = Math.round(from), t = Math.round(to);
+        if (f < -1 || t < -1 || f > 19 || t > 19 || f === t) return null;
+        let id = String(item.id ?? "").trim().slice(0, 40) || `c${index + 1}`;
+        if (seen.has(id)) id = `c${index + 1}`;
+        seen.add(id);
+        return {
+          id,
+          from: f,
+          to: t,
+          fromPin: item.fromPin === "bottom" ? "bottom" : "right",
+          preset: HERO_CURVE_PRESETS.includes(item.preset) ? item.preset : "custom",
+          c1x: clampNumber(item.c1x, -60, 60, 0),
+          c1y: clampNumber(item.c1y, -60, 60, 0),
+          c2x: clampNumber(item.c2x, -60, 60, 0),
+          c2y: clampNumber(item.c2y, -60, 60, 0)
+        };
+      }).filter(Boolean);
+    }
+
     function normalizeHeroPipeline(value) {
       const p = value && typeof value === "object" && !Array.isArray(value) ? value : {};
       const d = DEFAULT_HERO_PIPELINE;
@@ -2217,7 +2461,10 @@
         pathColor: hexOrRgba(p.pathColor, d.pathColor),
         pulseColor: hexOrRgba(p.pulseColor, d.pulseColor),
         pulseEnabled: p.pulseEnabled !== false,
-        nodePositions: normalizeHeroPositions(p.nodePositions)
+        nodePositions: normalizeHeroPositions(p.nodePositions),
+        nodes: normalizeHeroNodes(p.nodes),
+        connections: normalizeHeroConnections(p.connections),
+        graphReady: p.graphReady === true
       };
     }
 
@@ -2466,6 +2713,7 @@
         projects: "Projects",
         media: "Uploaded files",
         editor: editingId ? "Edit project" : "New project",
+        hero: "Hero page",
         site: "Site settings",
         security: "Security",
         setup: "Vercel setup"
@@ -2480,6 +2728,11 @@
       el("topbarTitle").textContent = title;
       el("topbarBreadcrumb").textContent = title;
       if (name === "media") loadRepoMedia();
+      if (settingsDraft && (name === "hero" || name === "site")) {
+        ensureHeroGraph();
+        if (name === "site") renderHeroSettingsRows();
+        renderHeroPage();
+      }
       closeSidebar();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -2572,6 +2825,7 @@
       el("discardBtn").disabled = !dirty || busy;
       el("quickPublishBtn").disabled = !dirty || busy;
       if (el("sitePublishBtn")) el("sitePublishBtn").disabled = !dirty || busy;
+      if (el("heroGraphPublishBtn")) el("heroGraphPublishBtn").disabled = !dirty || busy;
       updateHistoryButtons();
     }
 
@@ -3371,6 +3625,41 @@
       renderHeroVisualEditor();
     }
 
+    function drawHeroMiniLines(pos, p) {
+      const svg = el("heroVisualSvg");
+      if (!svg) return;
+      svg.innerHTML = "";
+      svg.setAttribute("viewBox", "0 0 100 100");
+      svg.setAttribute("preserveAspectRatio", "none");
+      const ns = "http://www.w3.org/2000/svg";
+      const nodes = p.nodes && p.nodes.length ? p.nodes : pos.map((point) => ({ ...point }));
+      const addPath = (d) => {
+        const path = document.createElementNS(ns, "path");
+        path.setAttribute("d", d);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", p.pathColor || "rgba(155,155,155,0.35)");
+        path.setAttribute("stroke-width", "0.6");
+        svg.appendChild(path);
+      };
+
+      if (p.graphReady && Array.isArray(p.connections)) {
+        p.connections.forEach((conn) => {
+          const a = heroApproxEndpoint(nodes, conn.from, conn.fromPin);
+          const b = heroApproxEndpoint(nodes, conn.to, "in");
+          const c1 = { x: a.x + Number(conn.c1x || 0), y: a.y + Number(conn.c1y || 0) };
+          const c2 = { x: b.x + Number(conn.c2x || 0), y: b.y + Number(conn.c2y || 0) };
+          addPath(`M ${a.x} ${a.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`);
+        });
+        return;
+      }
+
+      for (let i = 0; i < pos.length - 1; i++) {
+        const a = pos[i], b = pos[i+1];
+        const dx = Math.max(8, Math.abs(b.x - a.x) * 0.45 + 6);
+        addPath(`M ${a.x} ${a.y} C ${a.x+dx} ${a.y}, ${b.x-dx} ${b.y}, ${b.x} ${b.y}`);
+      }
+    }
+
     function renderHeroVisualEditor() {
       const wrap = el("heroVisualEditor");
       const svg = el("heroVisualSvg");
@@ -3388,22 +3677,7 @@
       if (pos.length > skills.length) pos.length = skills.length;
 
       wrap.querySelectorAll(".hero-ve-node").forEach(n => n.remove());
-      svg.innerHTML = "";
-      svg.setAttribute("viewBox", "0 0 100 100");
-      svg.setAttribute("preserveAspectRatio", "none");
-
-      // draw lines
-      const ns = "http://www.w3.org/2000/svg";
-      for (let i = 0; i < pos.length - 1; i++) {
-        const a = pos[i], b = pos[i+1];
-        const path = document.createElementNS(ns, "path");
-        const dx = Math.max(8, Math.abs(b.x - a.x) * 0.45 + 6);
-        path.setAttribute("d", `M ${a.x} ${a.y} C ${a.x+dx} ${a.y}, ${b.x-dx} ${b.y}, ${b.x} ${b.y}`);
-        path.setAttribute("fill", "none");
-        path.setAttribute("stroke", p.pathColor || "rgba(155,155,155,0.35)");
-        path.setAttribute("stroke-width", "0.6");
-        svg.appendChild(path);
-      }
+      drawHeroMiniLines(pos, p);
 
       skills.forEach((skill, i) => {
         const pt = pos[i];
@@ -3428,25 +3702,14 @@
         let y = ((ev.clientY - r.top) / r.height) * 100;
         x = Math.min(98, Math.max(2, x));
         y = Math.min(98, Math.max(2, y));
-        settingsDraft.heroPipeline.nodePositions[index] = { x: +x.toFixed(2), y: +y.toFixed(2) };
+        const px = +x.toFixed(2);
+        const py = +y.toFixed(2);
+        const p = settingsDraft.heroPipeline;
+        p.nodePositions[index] = { x: px, y: py };
+        if (p.nodes && p.nodes[index]) { p.nodes[index].x = px; p.nodes[index].y = py; }
         node.style.left = x + "%";
         node.style.top = y + "%";
-        // redraw lines
-        const svg = el("heroVisualSvg");
-        const pos = settingsDraft.heroPipeline.nodePositions;
-        const p = settingsDraft.heroPipeline;
-        svg.innerHTML = "";
-        const ns = "http://www.w3.org/2000/svg";
-        for (let i = 0; i < pos.length - 1; i++) {
-          const a = pos[i], b = pos[i+1];
-          const path = document.createElementNS(ns, "path");
-          const dx = Math.max(8, Math.abs(b.x - a.x) * 0.45 + 6);
-          path.setAttribute("d", `M ${a.x} ${a.y} C ${a.x+dx} ${a.y}, ${b.x-dx} ${b.y}, ${b.x} ${b.y}`);
-          path.setAttribute("fill", "none");
-          path.setAttribute("stroke", p.pathColor || "rgba(155,155,155,0.35)");
-          path.setAttribute("stroke-width", "0.6");
-          svg.appendChild(path);
-        }
+        drawHeroMiniLines(p.nodePositions, p);
       };
       const onUp = () => {
         node.style.cursor = "grab";
@@ -3457,6 +3720,572 @@
       };
       node.addEventListener("pointermove", onMove);
       node.addEventListener("pointerup", onUp);
+    }
+
+    // ---------- Hero page node graph ----------
+    let heroSelection = null;
+    let heroLinkDraft = null;
+    let heroNodeEls = [];
+    let heroTerminalEls = {};
+    let heroZoom = 1;
+    let heroPanX = 0;
+    let heroPanY = 0;
+
+    function heroGraphReady() {
+      return Boolean(settingsDraft && el("heroGraphCanvas") && el("heroGraphWorld"));
+    }
+
+    function heroPipeline(target) {
+      const settings = target || settingsDraft;
+      if (!settings) return null;
+      if (!settings.heroPipeline || typeof settings.heroPipeline !== "object") settings.heroPipeline = {};
+      return settings.heroPipeline;
+    }
+
+    function heroBasePosition(index) {
+      if (index < HERO_BASE_POSITIONS.length) return { ...HERO_BASE_POSITIONS[index] };
+      return { x: 20 + ((index * 17) % 60), y: 10 + ((index * 10) % 80) };
+    }
+
+    function heroNextId(list, prefix) {
+      let max = 0;
+      (list || []).forEach((item) => {
+        const match = String(item && item.id || "").match(/(\d+)$/);
+        if (match) max = Math.max(max, Number(match[1]));
+      });
+      return `${prefix}${max + 1}`;
+    }
+
+    function heroApproxEndpoint(nodes, index, pinType) {
+      const list = Array.isArray(nodes) ? nodes : [];
+      if (index === -1) {
+        if (pinType === "in") {
+          const last = list[list.length - 1] || { x: 80, y: 50 };
+          return { x: Math.min(110, last.x + 16), y: last.y };
+        }
+        const first = list[0] || { x: 20, y: 50 };
+        return { x: Math.max(-10, first.x - 16), y: first.y };
+      }
+      const node = list[index] || { x: 50, y: 50 };
+      if (pinType === "in") return { x: node.x - 8, y: node.y };
+      if (pinType === "bottom") return { x: node.x + 6, y: node.y + 7 };
+      return { x: node.x + 8, y: node.y };
+    }
+
+    function heroApplyCurvePreset(conn, preset, nodes) {
+      const a = heroApproxEndpoint(nodes, conn.from, conn.fromPin);
+      const b = heroApproxEndpoint(nodes, conn.to, "in");
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.max(10, Math.hypot(dx, dy));
+      const handle = Math.min(22, Math.max(8, dist * 0.45));
+      let c1 = conn.fromPin === "bottom" ? { x: 0, y: handle } : { x: handle, y: 0 };
+      let c2 = { x: -handle, y: 0 };
+      if (preset === "straight") { c1 = { x: dx / 3, y: dy / 3 }; c2 = { x: -dx / 3, y: -dy / 3 }; }
+      if (preset === "ease-in") { c1 = { x: dx * 0.6, y: dy * 0.1 }; c2 = { x: 0, y: 0 }; }
+      if (preset === "ease-out") { c1 = { x: 0, y: 0 }; c2 = { x: -dx * 0.6, y: -dy * 0.1 }; }
+      if (preset === "s-curve") { c1 = { x: dx * 0.6, y: -dy * 0.25 }; c2 = { x: -dx * 0.6, y: dy * 0.25 }; }
+      if (preset === "arc") { c1 = { x: 0, y: dy * 0.6 }; c2 = { x: 0, y: -dy * 0.6 }; }
+      conn.c1x = +clampNumber(c1.x, -60, 60, 0).toFixed(2);
+      conn.c1y = +clampNumber(c1.y, -60, 60, 0).toFixed(2);
+      conn.c2x = +clampNumber(c2.x, -60, 60, 0).toFixed(2);
+      conn.c2y = +clampNumber(c2.y, -60, 60, 0).toFixed(2);
+      conn.preset = HERO_CURVE_PRESETS.includes(preset) ? preset : "custom";
+    }
+
+    function heroDefaultConnections(nodes) {
+      const list = [];
+      if (!nodes.length) return list;
+      const add = (from, fromPin, to) => {
+        const conn = { id: `c${list.length + 1}`, from, to, fromPin, preset: "smooth", c1x: 0, c1y: 0, c2x: 0, c2y: 0 };
+        heroApplyCurvePreset(conn, "smooth", nodes);
+        list.push(conn);
+      };
+      add(-1, "right", 0);
+      for (let i = 0; i < nodes.length - 1; i++) add(i, "right", i + 1);
+      add(nodes.length - 1, "right", -1);
+      return list;
+    }
+
+    function ensureHeroGraph(target) {
+      const settings = target || settingsDraft;
+      if (!settings) return null;
+      const p = heroPipeline(settings);
+      const skills = normalizeHeroSkills(settings.heroSkills);
+      settings.heroSkills = skills;
+      const oldPositions = normalizeHeroPositions(p.nodePositions);
+      let nodes = normalizeHeroNodes(p.nodes);
+      if (!nodes.length) {
+        nodes = skills.map((label, i) => ({
+          id: `n${i + 1}`,
+          label,
+          x: oldPositions[i] ? oldPositions[i].x : heroBasePosition(i).x,
+          y: oldPositions[i] ? oldPositions[i].y : heroBasePosition(i).y
+        }));
+      }
+      nodes = nodes.slice(0, skills.length);
+      while (nodes.length < skills.length) {
+        const i = nodes.length;
+        const bp = heroBasePosition(i);
+        nodes.push({ id: `n${i + 1}`, label: skills[i], x: bp.x, y: bp.y });
+      }
+      nodes.forEach((node, i) => {
+        const bp = heroBasePosition(i);
+        node.label = skills[i] || node.label;
+        node.id = node.id || `n${i + 1}`;
+        node.x = clampNumber(node.x, 2, 98, bp.x);
+        node.y = clampNumber(node.y, 2, 98, bp.y);
+      });
+      p.nodes = nodes;
+      p.nodePositions = nodes.map((node) => ({ x: node.x, y: node.y }));
+      const count = nodes.length;
+      p.connections = normalizeHeroConnections(p.connections).filter((conn) =>
+        (conn.from === -1 || conn.from < count) && (conn.to === -1 || conn.to < count)
+      );
+      if (!p.graphReady && !p.connections.length && count) p.connections = heroDefaultConnections(nodes);
+      p.graphReady = true;
+      return p;
+    }
+
+    function heroMirrorFromGraph() {
+      if (!settingsDraft) return;
+      const p = heroPipeline();
+      settingsDraft.heroSkills = (p.nodes || []).map((node) => String(node.label || "").trim().slice(0, 60) || "Skill");
+      p.nodePositions = (p.nodes || []).map((node) => ({ x: node.x, y: node.y }));
+    }
+
+    function reconcileHeroGraphFromSkills() {
+      if (!settingsDraft) return;
+      ensureHeroGraph();
+      const p = heroPipeline();
+      const skills = settingsDraft.heroSkills || [];
+      p.nodes = (p.nodes || []).slice(0, skills.length);
+      while (p.nodes.length < skills.length) {
+        const i = p.nodes.length;
+        const bp = heroBasePosition(i);
+        p.nodes.push({ id: `n${i + 1}`, label: skills[i], x: bp.x, y: bp.y });
+      }
+      p.nodes.forEach((node, i) => { node.label = skills[i] || node.label; });
+      const count = p.nodes.length;
+      p.connections = (p.connections || []).filter((conn) =>
+        (conn.from === -1 || conn.from < count) && (conn.to === -1 || conn.to < count)
+      );
+      p.nodePositions = p.nodes.map((node) => ({ x: node.x, y: node.y }));
+    }
+
+    function heroWorldRect() {
+      const world = el("heroGraphWorld");
+      return world ? world.getBoundingClientRect() : null;
+    }
+
+    function heroPointFromClient(clientX, clientY) {
+      const rect = heroWorldRect();
+      if (!rect || !rect.width || !rect.height) return { x: 50, y: 50 };
+      return { x: ((clientX - rect.left) / rect.width) * 100, y: ((clientY - rect.top) / rect.height) * 100 };
+    }
+
+    function heroPinCenter(pin) {
+      const worldRect = heroWorldRect();
+      const rect = pin && pin.getBoundingClientRect();
+      if (!worldRect || !rect || !worldRect.width || !worldRect.height) return null;
+      return {
+        x: ((rect.left + rect.width / 2 - worldRect.left) / worldRect.width) * 100,
+        y: ((rect.top + rect.height / 2 - worldRect.top) / worldRect.height) * 100
+      };
+    }
+
+    function heroEndpoint(index, pinType, nodes) {
+      if (index === -1) {
+        const terminal = pinType === "in" ? heroTerminalEls.end : heroTerminalEls.start;
+        const selector = pinType === "in" ? '[data-hero-pin="in"]' : '[data-hero-pin="out-right"]';
+        const point = terminal && heroPinCenter(terminal.querySelector(selector));
+        return point || heroApproxEndpoint(nodes, -1, pinType);
+      }
+      const list = Array.isArray(nodes) ? nodes : [];
+      const nodeEl = heroNodeEls[index];
+      const selector = pinType === "bottom" ? '[data-hero-pin="out-bottom"]' : pinType === "in" ? '[data-hero-pin="in"]' : '[data-hero-pin="out-right"]';
+      const point = nodeEl && heroPinCenter(nodeEl.querySelector(selector));
+      return point || heroApproxEndpoint(list, index, pinType);
+    }
+
+    function heroConnectionGeometry(conn, nodes) {
+      const a = heroEndpoint(conn.from, conn.fromPin, nodes);
+      const b = heroEndpoint(conn.to, "in", nodes);
+      const c1 = { x: a.x + Number(conn.c1x || 0), y: a.y + Number(conn.c1y || 0) };
+      const c2 = { x: b.x + Number(conn.c2x || 0), y: b.y + Number(conn.c2y || 0) };
+      return {
+        a, b, c1, c2,
+        d: `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)}, ${c2.x.toFixed(2)} ${c2.y.toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`
+      };
+    }
+
+    function drawHeroGraph() {
+      if (!heroGraphReady()) return;
+      const p = heroPipeline();
+      const nodes = p.nodes || [];
+      const svg = el("heroGraphSvg");
+      const handleLayer = el("heroGraphHandleLayer");
+      if (!svg || !handleLayer) return;
+      const ns = "http://www.w3.org/2000/svg";
+      svg.innerHTML = "";
+      handleLayer.innerHTML = "";
+
+      (p.connections || []).forEach((conn) => {
+        const geo = heroConnectionGeometry(conn, nodes);
+        const selected = heroSelection && heroSelection.type === "connection" && heroSelection.id === conn.id;
+        const wire = document.createElementNS(ns, "path");
+        wire.setAttribute("d", geo.d);
+        wire.setAttribute("class", `hero-graph-wire${selected ? " selected" : ""}`);
+        wire.setAttribute("vector-effect", "non-scaling-stroke");
+        wire.setAttribute("data-hero-wire", conn.id);
+        svg.appendChild(wire);
+        const hit = document.createElementNS(ns, "path");
+        hit.setAttribute("d", geo.d);
+        hit.setAttribute("class", "hero-graph-wire-hit");
+        hit.setAttribute("vector-effect", "non-scaling-stroke");
+        hit.setAttribute("data-hero-conn", conn.id);
+        svg.appendChild(hit);
+      });
+
+      if (heroLinkDraft) {
+        const a = heroEndpoint(heroLinkDraft.from, heroLinkDraft.fromPin, nodes);
+        const draft = document.createElementNS(ns, "path");
+        draft.setAttribute("d", `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${(a.x + 12).toFixed(2)} ${a.y.toFixed(2)}, ${(heroLinkDraft.x - 12).toFixed(2)} ${heroLinkDraft.y.toFixed(2)}, ${heroLinkDraft.x.toFixed(2)} ${heroLinkDraft.y.toFixed(2)}`);
+        draft.setAttribute("class", "hero-graph-wire selected");
+        draft.setAttribute("stroke-dasharray", "5 4");
+        draft.setAttribute("vector-effect", "non-scaling-stroke");
+        svg.appendChild(draft);
+      }
+
+      const selectedConn = heroSelection && heroSelection.type === "connection"
+        ? (p.connections || []).find((conn) => conn.id === heroSelection.id)
+        : null;
+      if (!selectedConn) return;
+      const geo = heroConnectionGeometry(selectedConn, nodes);
+      [["c1", geo.a, geo.c1], ["c2", geo.b, geo.c2]].forEach(([key, from, to]) => {
+        const guide = document.createElementNS(ns, "line");
+        guide.setAttribute("x1", String(from.x));
+        guide.setAttribute("y1", String(from.y));
+        guide.setAttribute("x2", String(to.x));
+        guide.setAttribute("y2", String(to.y));
+        guide.setAttribute("class", "hero-graph-guide");
+        guide.setAttribute("data-hero-guide", key);
+        svg.appendChild(guide);
+        const handle = document.createElement("div");
+        handle.className = "hero-graph-handle";
+        handle.setAttribute("data-hero-handle", key);
+        handle.style.left = `${to.x}%`;
+        handle.style.top = `${to.y}%`;
+        handle.title = key === "c1" ? "Curve handle 1" : "Curve handle 2";
+        handleLayer.appendChild(handle);
+      });
+    }
+
+    function renderHeroGraphNodes() {
+      if (!heroGraphReady()) return;
+      const p = heroPipeline();
+      const nodes = p.nodes || [];
+      const layer = el("heroGraphNodeLayer");
+      if (!layer) return;
+      layer.innerHTML = "";
+      heroNodeEls = [];
+      nodes.forEach((node, index) => {
+        const item = document.createElement("div");
+        item.className = "hero-graph-node";
+        item.setAttribute("data-hero-node", String(index));
+        item.style.left = `${node.x}%`;
+        item.style.top = `${node.y}%`;
+        item.innerHTML = '<span class="hero-graph-node-bar"></span><span class="hero-graph-node-label"></span>' +
+          '<span class="hero-graph-pin in" data-hero-pin="in" title="Input"></span>' +
+          '<span class="hero-graph-pin out-right" data-hero-pin="out-right" title="Output — right"></span>' +
+          '<span class="hero-graph-pin out-bottom" data-hero-pin="out-bottom" title="Output — bottom"></span>';
+        item.querySelector(".hero-graph-node-label").textContent = node.label;
+        item.addEventListener("pointerdown", (event) => startHeroGraphNodeDrag(event, index));
+        layer.appendChild(item);
+        heroNodeEls.push(item);
+      });
+
+      const first = nodes[0] || { x: 20, y: 50 };
+      const last = nodes[nodes.length - 1] || { x: 80, y: 50 };
+      const start = document.createElement("div");
+      start.className = "hero-graph-terminal";
+      start.setAttribute("data-hero-terminal", "start");
+      start.style.left = `${clampNumber(first.x - 16, 2, 98, 2)}%`;
+      start.style.top = `${clampNumber(first.y, 2, 98, 50)}%`;
+      start.innerHTML = '<span>Start</span><span class="hero-graph-pin out-right" data-hero-pin="out-right" title="Start output"></span>';
+      layer.appendChild(start);
+      const end = document.createElement("div");
+      end.className = "hero-graph-terminal";
+      end.setAttribute("data-hero-terminal", "end");
+      end.style.left = `${clampNumber(last.x + 16, 2, 98, 98)}%`;
+      end.style.top = `${clampNumber(last.y, 2, 98, 50)}%`;
+      end.innerHTML = '<span class="hero-graph-pin in" data-hero-pin="in" title="End input"></span><span>End</span>';
+      layer.appendChild(end);
+      heroTerminalEls = { start, end };
+    }
+
+    function startHeroGraphNodeDrag(event, index) {
+      if (event.target.closest("[data-hero-pin]")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      heroSelection = { type: "node", index };
+      renderHeroGraphInspector();
+      drawHeroGraph();
+      document.querySelectorAll(".hero-graph-node.selected").forEach((node) => node.classList.remove("selected"));
+      const nodeEl = event.currentTarget;
+      nodeEl.classList.add("selected", "dragging");
+      nodeEl.setPointerCapture(event.pointerId);
+      const onMove = (ev) => {
+        const p = heroPipeline();
+        const node = (p.nodes || [])[index];
+        if (!node) return;
+        const point = heroPointFromClient(ev.clientX, ev.clientY);
+        node.x = +clampNumber(point.x, 2, 98, node.x).toFixed(2);
+        node.y = +clampNumber(point.y, 2, 98, node.y).toFixed(2);
+        nodeEl.style.left = `${node.x}%`;
+        nodeEl.style.top = `${node.y}%`;
+        p.nodePositions[index] = { x: node.x, y: node.y };
+        const xInput = el("heroNodeX");
+        const yInput = el("heroNodeY");
+        if (xInput) xInput.value = node.x;
+        if (yInput) yInput.value = node.y;
+        drawHeroGraph();
+      };
+      const onUp = () => {
+        nodeEl.classList.remove("dragging");
+        nodeEl.removeEventListener("pointermove", onMove);
+        nodeEl.removeEventListener("pointerup", onUp);
+        updateStatus();
+        noteHistory();
+      };
+      nodeEl.addEventListener("pointermove", onMove);
+      nodeEl.addEventListener("pointerup", onUp);
+    }
+
+    function heroPinIndex(pin) {
+      const terminal = pin.closest("[data-hero-terminal]");
+      if (terminal) return terminal.getAttribute("data-hero-terminal") === "end" ? -1 : null;
+      const nodeEl = pin.closest("[data-hero-node]");
+      return nodeEl ? Number(nodeEl.getAttribute("data-hero-node")) : null;
+    }
+
+    function heroMakeConnection(from, fromPin, to) {
+      const p = heroPipeline();
+      const conn = { id: heroNextId(p.connections, "c"), from, to, fromPin, preset: "smooth", c1x: 0, c1y: 0, c2x: 0, c2y: 0 };
+      heroApplyCurvePreset(conn, "smooth", p.nodes);
+      return conn;
+    }
+
+    function startHeroGraphPinDrag(event) {
+      const pin = event.target.closest("[data-hero-pin]");
+      if (!pin) return;
+      event.preventDefault();
+      event.stopPropagation();
+      let from = null;
+      let fromPin = "right";
+      const nodeEl = pin.closest("[data-hero-node]");
+      const terminal = pin.closest("[data-hero-terminal]");
+      if (nodeEl) {
+        const type = pin.getAttribute("data-hero-pin");
+        if (type !== "out-right" && type !== "out-bottom") return;
+        from = Number(nodeEl.getAttribute("data-hero-node"));
+        fromPin = type === "out-bottom" ? "bottom" : "right";
+      } else if (terminal && terminal.getAttribute("data-hero-terminal") === "start") {
+        from = -1;
+      } else {
+        return;
+      }
+      const point = heroPointFromClient(event.clientX, event.clientY);
+      heroLinkDraft = { from, fromPin, x: point.x, y: point.y };
+      drawHeroGraph();
+      const onMove = (ev) => {
+        const moved = heroPointFromClient(ev.clientX, ev.clientY);
+        heroLinkDraft.x = moved.x;
+        heroLinkDraft.y = moved.y;
+        drawHeroGraph();
+      };
+      const onUp = (ev) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        const target = document.elementFromPoint(ev.clientX, ev.clientY);
+        const inPin = target && target.closest('[data-hero-pin="in"]');
+        const to = inPin ? heroPinIndex(inPin) : null;
+        heroLinkDraft = null;
+        if (to !== null && to !== from) {
+          const conn = heroMakeConnection(from, fromPin, to);
+          heroPipeline().connections.push(conn);
+          heroSelection = { type: "connection", id: conn.id };
+          renderHeroGraphInspector();
+          showToast("Connection added. Publish to apply on the hero.");
+        }
+        drawHeroGraph();
+        updateStatus();
+        noteHistory();
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    }
+
+    function selectHeroConnection(event) {
+      const hit = event.target.closest("[data-hero-conn]");
+      if (!hit) return;
+      event.preventDefault();
+      event.stopPropagation();
+      heroSelection = { type: "connection", id: hit.getAttribute("data-hero-conn") };
+      renderHeroGraphInspector();
+      drawHeroGraph();
+    }
+
+    function startHeroGraphHandleDrag(event) {
+      const handle = event.target.closest("[data-hero-handle]");
+      if (!handle) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const p = heroPipeline();
+      const conn = (p.connections || []).find((item) => item.id === (heroSelection && heroSelection.id));
+      if (!conn) return;
+      const key = handle.getAttribute("data-hero-handle") === "c2" ? "c2" : "c1";
+      handle.setPointerCapture(event.pointerId);
+      const onMove = (ev) => {
+        const point = heroPointFromClient(ev.clientX, ev.clientY);
+        const nodes = p.nodes || [];
+        const a = heroEndpoint(conn.from, conn.fromPin, nodes);
+        const b = heroEndpoint(conn.to, "in", nodes);
+        const base = key === "c1" ? a : b;
+        const x = +clampNumber(point.x - base.x, -60, 60, 0).toFixed(2);
+        const y = +clampNumber(point.y - base.y, -60, 60, 0).toFixed(2);
+        conn[key === "c1" ? "c1x" : "c2x"] = x;
+        conn[key === "c1" ? "c1y" : "c2y"] = y;
+        conn.preset = "custom";
+        handle.style.left = `${base.x + x}%`;
+        handle.style.top = `${base.y + y}%`;
+        const geometry = heroConnectionGeometry(conn, nodes);
+        const wire = el("heroGraphSvg").querySelector(`[data-hero-wire="${conn.id}"]`);
+        const hitWire = el("heroGraphSvg").querySelector(`[data-hero-conn="${conn.id}"]`);
+        if (wire) wire.setAttribute("d", geometry.d);
+        if (hitWire) hitWire.setAttribute("d", geometry.d);
+        const guide = el("heroGraphSvg").querySelector(`[data-hero-guide="${key}"]`);
+        if (guide) {
+          guide.setAttribute("x2", String(key === "c1" ? geometry.c1.x : geometry.c2.x));
+          guide.setAttribute("y2", String(key === "c1" ? geometry.c1.y : geometry.c2.y));
+        }
+        syncHeroCurveInputs(conn);
+      };
+      const onUp = () => {
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onUp);
+        renderHeroGraphInspector();
+        drawHeroGraph();
+        updateStatus();
+        noteHistory();
+      };
+      handle.addEventListener("pointermove", onMove);
+      handle.addEventListener("pointerup", onUp);
+    }
+
+    function syncHeroCurveInputs(conn) {
+      const fields = {
+        heroCurveC1X: conn.c1x, heroCurveC1Y: conn.c1y,
+        heroCurveC2X: conn.c2x, heroCurveC2Y: conn.c2y
+      };
+      Object.entries(fields).forEach(([id, value]) => {
+        const input = el(id);
+        if (input && document.activeElement !== input) input.value = value;
+      });
+    }
+
+    function renderHeroGraphInspector() {
+      const box = el("heroGraphInspector");
+      if (!box || !settingsDraft) return;
+      const p = heroPipeline();
+      if (!heroSelection) {
+        box.innerHTML = '<div class="flex items-center justify-between gap-3"><p class="form-label mb-0">Inspector</p><span class="text-[10px] text-[#666666]">Nothing selected</span></div>' +
+          '<p class="hero-graph-empty mt-5">Select a node or a connection on the canvas. Connections can be rewired and their curves edited freely.</p>';
+        return;
+      }
+      if (heroSelection.type === "node") {
+        const node = (p.nodes || [])[heroSelection.index];
+        if (!node) { heroSelection = null; renderHeroGraphInspector(); return; }
+        box.innerHTML = '<div class="flex items-center justify-between gap-3"><div><p class="form-label mb-0">Node</p>' +
+          `<p class="text-[10px] text-[#666666] mt-1">${escapeHtml(node.label)}</p></div><span class="text-[10px] text-[#666666]">#${heroSelection.index + 1}</span></div>` +
+          '<div class="hero-graph-section"><label class="form-label" for="heroNodeLabel">Label</label>' +
+          `<input id="heroNodeLabel" class="form-input" type="text" maxlength="60" value="${escapeAttr(node.label)}" />` +
+          '<div class="hero-graph-row mt-3"><div><label class="form-label" for="heroNodeX">X %</label>' +
+          `<input id="heroNodeX" class="form-input" type="number" min="2" max="98" step="0.5" value="${node.x}" /></div>` +
+          `<div><label class="form-label" for="heroNodeY">Y %</label><input id="heroNodeY" class="form-input" type="number" min="2" max="98" step="0.5" value="${node.y}" /></div></div></div>` +
+          '<div class="hero-graph-section"><button id="heroNodeDisconnectBtn" type="button" class="btn-secondary w-full px-3 py-2 text-xs">Disconnect this node</button>' +
+          '<button id="heroNodeDeleteBtn" type="button" class="inspector-delete">Delete node</button></div>';
+        return;
+      }
+      const conn = (p.connections || []).find((item) => item.id === heroSelection.id);
+      if (!conn) { heroSelection = null; renderHeroGraphInspector(); return; }
+      const fromLabel = conn.from === -1 ? "Start" : ((p.nodes || [])[conn.from] || {}).label || `Node ${conn.from + 1}`;
+      const toLabel = conn.to === -1 ? "End" : ((p.nodes || [])[conn.to] || {}).label || `Node ${conn.to + 1}`;
+      box.innerHTML = '<div class="flex items-center justify-between gap-3"><div><p class="form-label mb-0">Connection</p>' +
+        `<p class="text-[10px] text-[#666666] mt-1">${escapeHtml(fromLabel)} → ${escapeHtml(toLabel)}</p></div>` +
+        `<span class="text-[10px] text-[#666666]">${conn.from === -1 ? "start" : conn.fromPin}</span></div>` +
+        '<div class="hero-graph-section"><p class="form-label">Curve preset</p><div class="hero-graph-presets">' +
+        HERO_CURVE_PRESETS.map((preset) => `<button type="button" data-hero-curve-preset="${preset}" class="${conn.preset === preset ? "active" : ""}">${preset}</button>`).join("") +
+        '</div></div>' +
+        (conn.from === -1 ? "" : '<div class="hero-graph-section"><label class="form-label" for="heroConnPin">Output pin</label>' +
+          `<select id="heroConnPin" class="form-input"><option value="right"${conn.fromPin === "right" ? " selected" : ""}>Right</option><option value="bottom"${conn.fromPin === "bottom" ? " selected" : ""}>Bottom</option></select></div>`) +
+        '<div class="hero-graph-section"><p class="form-label">Bézier handles <span class="normal-case tracking-normal text-[#5c5c5c]">offset from pin</span></p>' +
+        '<div class="hero-graph-row">' +
+        `<div><label class="form-label" for="heroCurveC1X">Handle 1 X</label><input id="heroCurveC1X" class="form-input" type="number" step="0.5" min="-60" max="60" value="${conn.c1x}" /></div>` +
+        `<div><label class="form-label" for="heroCurveC1Y">Handle 1 Y</label><input id="heroCurveC1Y" class="form-input" type="number" step="0.5" min="-60" max="60" value="${conn.c1y}" /></div>` +
+        `<div><label class="form-label" for="heroCurveC2X">Handle 2 X</label><input id="heroCurveC2X" class="form-input" type="number" step="0.5" min="-60" max="60" value="${conn.c2x}" /></div>` +
+        `<div><label class="form-label" for="heroCurveC2Y">Handle 2 Y</label><input id="heroCurveC2Y" class="form-input" type="number" step="0.5" min="-60" max="60" value="${conn.c2y}" /></div>` +
+        '</div><p class="settings-note mt-3">Drag the white handles on the canvas or type exact offsets here.</p></div>' +
+        '<div class="hero-graph-section"><button id="heroConnDeleteBtn" type="button" class="inspector-delete">Delete connection</button></div>';
+    }
+
+    function renderHeroPage() {
+      if (!heroGraphReady()) return;
+      ensureHeroGraph();
+      if (heroSelection && heroSelection.type === "node" && !((heroPipeline().nodes || [])[heroSelection.index])) heroSelection = null;
+      if (heroSelection && heroSelection.type === "connection" && !(heroPipeline().connections || []).some((conn) => conn.id === heroSelection.id)) heroSelection = null;
+      renderHeroGraphNodes();
+      drawHeroGraph();
+      renderHeroGraphInspector();
+      const world = el("heroGraphWorld");
+      world.style.setProperty("--hero-zoom", String(heroZoom));
+      world.style.setProperty("--hero-pan-x", `${heroPanX}px`);
+      world.style.setProperty("--hero-pan-y", `${heroPanY}px`);
+      el("heroGraphZoomLabel").textContent = `${Math.round(heroZoom * 100)}%`;
+    }
+
+    function addHeroGraphNode() {
+      const p = heroPipeline();
+      if (!p.nodes) p.nodes = [];
+      if (p.nodes.length >= 20) { showToast("The hero supports up to 20 nodes.", true); return; }
+      const index = p.nodes.length;
+      const bp = heroBasePosition(index);
+      p.nodes.push({ id: heroNextId(p.nodes, "n"), label: "New Skill", x: bp.x, y: bp.y });
+      p.graphReady = true;
+      heroMirrorFromGraph();
+      heroSelection = { type: "node", index };
+      renderHeroPage();
+      renderHeroSettingsRows();
+      updateStatus();
+      noteHistory();
+    }
+
+    function deleteHeroGraphNode(index) {
+      const p = heroPipeline();
+      if (!(p.nodes || [])[index]) return;
+      if ((p.nodes || []).length <= 1) { showToast("Keep at least one hero node.", true); return; }
+      p.nodes.splice(index, 1);
+      p.connections = (p.connections || []).filter((conn) => conn.from !== index && conn.to !== index).map((conn) => ({
+        ...conn,
+        from: conn.from > index ? conn.from - 1 : conn.from,
+        to: conn.to > index ? conn.to - 1 : conn.to
+      }));
+      heroMirrorFromGraph();
+      heroSelection = null;
+      renderHeroPage();
+      renderHeroSettingsRows();
+      updateStatus();
+      noteHistory();
     }
 
     function renderSiteSettings() {
@@ -3477,6 +4306,7 @@
       applySiteAccent(settingsDraft.accent);
       if (el("accentPreview")) el("accentPreview").style.color = settingsDraft.accent;
       renderSiteLogoPreview();
+      renderHeroPage();
       updateStatus();
     }
 
@@ -3523,6 +4353,7 @@
         else if (input.type === "number") settingsDraft.heroPipeline[key] = parseFloat(input.value);
         else settingsDraft.heroPipeline[key] = input.value;
       });
+      reconcileHeroGraphFromSkills();
 
       applySiteAccent(settingsDraft.accent);
       if (el("accentPreview")) el("accentPreview").style.color = settingsDraft.accent;
@@ -3556,6 +4387,7 @@
         if (!response.ok) throw new Error(data.error || `Could not load site settings (HTTP ${response.status}).`);
       }
       savedSettings = normalizeSiteSettings(data.settings || data);
+      ensureHeroGraph(savedSettings);
       settingsDraft = clone(savedSettings);
       renderSiteSettings();
     }
@@ -5446,11 +6278,170 @@
     el("resetHeroPositionsBtn").addEventListener("click", () => {
       if (!settingsDraft) return;
       syncSiteSettingsFromForm();
-      settingsDraft.heroPipeline.nodePositions = [];
+      const p = heroPipeline();
+      (p.nodes || []).forEach((node, i) => {
+        const bp = heroBasePosition(i);
+        node.x = bp.x;
+        node.y = bp.y;
+      });
+      heroMirrorFromGraph();
       renderSiteSettings();
       noteHistory();
       showToast("Hero node positions reset. Publish to apply on site.");
     });
+
+    el("heroGraphAddNodeBtn").addEventListener("click", addHeroGraphNode);
+    el("heroGraphChainBtn").addEventListener("click", () => {
+      if (!settingsDraft) return;
+      const p = heroPipeline();
+      p.connections = heroDefaultConnections(p.nodes || []);
+      heroSelection = null;
+      renderHeroPage();
+      updateStatus();
+      noteHistory();
+      showToast("Default chain rebuilt. Publish to apply on the hero.");
+    });
+    el("heroGraphClearBtn").addEventListener("click", () => {
+      if (!settingsDraft) return;
+      heroPipeline().connections = [];
+      heroSelection = null;
+      renderHeroPage();
+      updateStatus();
+      noteHistory();
+      showToast("All hero connections cleared in the draft.");
+    });
+    el("heroGraphResetLayoutBtn").addEventListener("click", () => {
+      if (!settingsDraft) return;
+      const p = heroPipeline();
+      (p.nodes || []).forEach((node, i) => {
+        const bp = heroBasePosition(i);
+        node.x = bp.x;
+        node.y = bp.y;
+      });
+      heroMirrorFromGraph();
+      renderHeroPage();
+      updateStatus();
+      noteHistory();
+      showToast("Hero layout reset. Publish to apply on the site.");
+    });
+    el("heroGraphZoomOutBtn").addEventListener("click", () => { heroZoom = Math.max(0.5, +(heroZoom - 0.1).toFixed(2)); renderHeroPage(); });
+    el("heroGraphZoomInBtn").addEventListener("click", () => { heroZoom = Math.min(2, +(heroZoom + 0.1).toFixed(2)); renderHeroPage(); });
+    el("heroGraphFitBtn").addEventListener("click", () => { heroZoom = 1; heroPanX = 0; heroPanY = 0; renderHeroPage(); });
+    el("heroOpenSiteSettingsBtn").addEventListener("click", () => setView("site"));
+    el("heroGraphPublishBtn").addEventListener("click", publish);
+    el("heroGraphCanvas").addEventListener("wheel", (event) => {
+      event.preventDefault();
+      heroZoom = Math.min(2, Math.max(0.5, +(heroZoom + (event.deltaY > 0 ? -0.1 : 0.1)).toFixed(2)));
+      renderHeroPage();
+    }, { passive: false });
+    el("heroGraphCanvas").addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      if (event.target.closest("[data-hero-node], [data-hero-pin], [data-hero-conn], [data-hero-handle], [data-hero-terminal]")) return;
+      heroSelection = null;
+      renderHeroGraphInspector();
+      drawHeroGraph();
+      const canvas = event.currentTarget;
+      const startX = event.clientX, startY = event.clientY, originX = heroPanX, originY = heroPanY;
+      canvas.classList.add("panning");
+      const onMove = (ev) => {
+        heroPanX = originX + (ev.clientX - startX);
+        heroPanY = originY + (ev.clientY - startY);
+        const world = el("heroGraphWorld");
+        world.style.setProperty("--hero-pan-x", `${heroPanX}px`);
+        world.style.setProperty("--hero-pan-y", `${heroPanY}px`);
+      };
+      const onUp = () => {
+        canvas.classList.remove("panning");
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
+    el("heroGraphNodeLayer").addEventListener("pointerdown", startHeroGraphPinDrag);
+    el("heroGraphSvg").addEventListener("pointerdown", selectHeroConnection);
+    el("heroGraphHandleLayer").addEventListener("pointerdown", startHeroGraphHandleDrag);
+
+    el("heroGraphInspector").addEventListener("input", (event) => {
+      const input = event.target;
+      if (!settingsDraft || !heroSelection) return;
+      const p = heroPipeline();
+      if (heroSelection.type === "node") {
+        const node = (p.nodes || [])[heroSelection.index];
+        if (!node) return;
+        if (input.id === "heroNodeLabel") {
+          node.label = String(input.value || "").trim().slice(0, 60) || "Skill";
+          heroMirrorFromGraph();
+          const label = heroNodeEls[heroSelection.index] && heroNodeEls[heroSelection.index].querySelector(".hero-graph-node-label");
+          if (label) label.textContent = node.label;
+          drawHeroGraph();
+        }
+        if (input.id === "heroNodeX" || input.id === "heroNodeY") {
+          const bp = heroBasePosition(heroSelection.index);
+          node.x = input.id === "heroNodeX" ? clampNumber(input.value, 2, 98, node.x) : node.x;
+          node.y = input.id === "heroNodeY" ? clampNumber(input.value, 2, 98, node.y) : node.y;
+          node.x = +node.x.toFixed(2);
+          node.y = +node.y.toFixed(2);
+          p.nodePositions[heroSelection.index] = { x: node.x, y: node.y };
+          const nodeEl = heroNodeEls[heroSelection.index];
+          if (nodeEl) { nodeEl.style.left = `${node.x}%`; nodeEl.style.top = `${node.y}%`; }
+          drawHeroGraph();
+        }
+      } else if (heroSelection.type === "connection") {
+        const conn = (p.connections || []).find((item) => item.id === heroSelection.id);
+        if (!conn) return;
+        if (input.id === "heroConnPin") {
+          conn.fromPin = input.value === "bottom" ? "bottom" : "right";
+          drawHeroGraph();
+        }
+        const curveFields = { heroCurveC1X: "c1x", heroCurveC1Y: "c1y", heroCurveC2X: "c2x", heroCurveC2Y: "c2y" };
+        if (curveFields[input.id]) {
+          conn[curveFields[input.id]] = +clampNumber(input.value, -60, 60, 0).toFixed(2);
+          conn.preset = "custom";
+          p.connections.forEach((item) => { if (item.id === conn.id) item.preset = "custom"; });
+          el("heroGraphInspector").querySelectorAll("[data-hero-curve-preset]").forEach((button) => button.classList.remove("active"));
+          drawHeroGraph();
+        }
+      }
+      updateStatus();
+      scheduleHistory();
+    });
+    el("heroGraphInspector").addEventListener("click", (event) => {
+      const button = event.target.closest("button");
+      if (!button || !settingsDraft || !heroSelection) return;
+      const p = heroPipeline();
+      const preset = button.getAttribute("data-hero-curve-preset");
+      if (preset && heroSelection.type === "connection") {
+        const conn = (p.connections || []).find((item) => item.id === heroSelection.id);
+        if (!conn) return;
+        heroApplyCurvePreset(conn, preset, p.nodes);
+        renderHeroGraphInspector();
+        drawHeroGraph();
+        updateStatus();
+        noteHistory();
+        return;
+      }
+      if (button.id === "heroConnDeleteBtn" && heroSelection.type === "connection") {
+        p.connections = (p.connections || []).filter((conn) => conn.id !== heroSelection.id);
+        heroSelection = null;
+        renderHeroPage();
+        updateStatus();
+        noteHistory();
+        return;
+      }
+      if (button.id === "heroNodeDisconnectBtn" && heroSelection.type === "node") {
+        const index = heroSelection.index;
+        p.connections = (p.connections || []).filter((conn) => conn.from !== index && conn.to !== index);
+        renderHeroPage();
+        updateStatus();
+        noteHistory();
+        return;
+      }
+      if (button.id === "heroNodeDeleteBtn" && heroSelection.type === "node") {
+        deleteHeroGraphNode(heroSelection.index);
+      }
+    });
+
     document.querySelectorAll("[data-accent]").forEach((button) => {
       button.addEventListener("click", () => {
         if (!settingsDraft) return;

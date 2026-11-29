@@ -43,7 +43,10 @@
       pathColor: "rgba(155,155,155,0.22)",
       pulseColor: "rgba(255,214,150,0.95)",
       pulseEnabled: true,
-      nodePositions: []
+      nodePositions: [],
+      nodes: [],
+      connections: [],
+      graphReady: false
     }
   };
 
@@ -122,6 +125,56 @@
     }).filter(Boolean);
   }
 
+  function clampNumber(value, min, max, fallback) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
+  }
+
+  function normalizeHeroNodes(value) {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set();
+    return value.slice(0, 20).map((item, index) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+      const label = String(item.label ?? "").trim().slice(0, 60);
+      if (!label) return null;
+      let id = String(item.id ?? "").trim().slice(0, 40) || `n${index + 1}`;
+      if (seen.has(id)) id = `n${index + 1}`;
+      seen.add(id);
+      return {
+        id,
+        label,
+        x: clampNumber(item.x, 2, 98, 50),
+        y: clampNumber(item.y, 2, 98, 50)
+      };
+    }).filter(Boolean);
+  }
+
+  function normalizeHeroConnections(value) {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set();
+    return value.slice(0, 60).map((item, index) => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+      const from = Number(item.from), to = Number(item.to);
+      if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+      const f = Math.round(from), t = Math.round(to);
+      if (f < -1 || t < -1 || f > 19 || t > 19 || f === t) return null;
+      let id = String(item.id ?? "").trim().slice(0, 40) || `c${index + 1}`;
+      if (seen.has(id)) id = `c${index + 1}`;
+      seen.add(id);
+      return {
+        id,
+        from: f,
+        to: t,
+        fromPin: item.fromPin === "bottom" ? "bottom" : "right",
+        preset: String(item.preset ?? "custom").trim().slice(0, 24) || "custom",
+        c1x: clampNumber(item.c1x, -60, 60, 0),
+        c1y: clampNumber(item.c1y, -60, 60, 0),
+        c2x: clampNumber(item.c2x, -60, 60, 0),
+        c2y: clampNumber(item.c2y, -60, 60, 0)
+      };
+    }).filter(Boolean);
+  }
+
   function normalizeHeroPipeline(value) {
     const p = value && typeof value === "object" ? value : {};
     const d = DEFAULTS.heroPipeline;
@@ -137,7 +190,10 @@
       pathColor: hexOrRgba(p.pathColor, d.pathColor),
       pulseColor: hexOrRgba(p.pulseColor, d.pulseColor),
       pulseEnabled: p.pulseEnabled !== false,
-      nodePositions: normalizeHeroPositions(p.nodePositions)
+      nodePositions: normalizeHeroPositions(p.nodePositions),
+      nodes: normalizeHeroNodes(p.nodes),
+      connections: normalizeHeroConnections(p.connections),
+      graphReady: p.graphReady === true
     };
   }
 

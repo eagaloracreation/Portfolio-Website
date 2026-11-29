@@ -40,7 +40,7 @@ function safeMedia(value) {
 
 const DEFAULT_HERO_SKILLS = ["3D Modelling", "Shading & Texturing", "3D Animation", "3D Tracking", "Lighting", "Rendering", "Compositing", "Sound Design"];
 const DEFAULT_HERO_SOFTWARE = [{ name: "Blender", detail: "3D & Animation" }, { name: "DaVinci Resolve", detail: "Color & Editing" }];
-const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: [] };
+const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: [], nodes: [], connections: [], graphReady: false };
 
 function hexOrRgba(value, fallback) {
   const raw = field(value, 40);
@@ -75,6 +75,56 @@ function normalizeHeroPositions(value) {
   }).filter(Boolean);
 }
 
+function clampNumber(value, min, max, fallback) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
+}
+
+function normalizeHeroNodes(value) {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set();
+  return value.slice(0, 20).map((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const label = field(item.label, 60);
+    if (!label) return null;
+    let id = field(item.id, 40) || `n${index + 1}`;
+    if (seen.has(id)) id = `n${index + 1}`;
+    seen.add(id);
+    return {
+      id,
+      label,
+      x: clampNumber(item.x, 2, 98, 50),
+      y: clampNumber(item.y, 2, 98, 50)
+    };
+  }).filter(Boolean);
+}
+
+function normalizeHeroConnections(value) {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set();
+  return value.slice(0, 60).map((item, index) => {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+    const from = Number(item.from), to = Number(item.to);
+    if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+    const f = Math.round(from), t = Math.round(to);
+    if (f < -1 || t < -1 || f > 19 || t > 19 || f === t) return null;
+    let id = field(item.id, 40) || `c${index + 1}`;
+    if (seen.has(id)) id = `c${index + 1}`;
+    seen.add(id);
+    return {
+      id,
+      from: f,
+      to: t,
+      fromPin: item.fromPin === "bottom" ? "bottom" : "right",
+      preset: field(item.preset, 24) || "custom",
+      c1x: clampNumber(item.c1x, -60, 60, 0),
+      c1y: clampNumber(item.c1y, -60, 60, 0),
+      c2x: clampNumber(item.c2x, -60, 60, 0),
+      c2y: clampNumber(item.c2y, -60, 60, 0)
+    };
+  }).filter(Boolean);
+}
+
 function normalizeHeroPipeline(value) {
   const p = value && typeof value === "object" && !Array.isArray(value) ? value : {};
   const d = DEFAULT_HERO_PIPELINE;
@@ -90,7 +140,10 @@ function normalizeHeroPipeline(value) {
     pathColor: hexOrRgba(p.pathColor, d.pathColor),
     pulseColor: hexOrRgba(p.pulseColor, d.pulseColor),
     pulseEnabled: p.pulseEnabled !== false,
-    nodePositions: normalizeHeroPositions(p.nodePositions)
+    nodePositions: normalizeHeroPositions(p.nodePositions),
+    nodes: normalizeHeroNodes(p.nodes),
+    connections: normalizeHeroConnections(p.connections),
+    graphReady: p.graphReady === true
   };
 }
 
