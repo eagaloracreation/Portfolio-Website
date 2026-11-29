@@ -1,4 +1,166 @@
 (function () {
+  const DEFAULT_HERO_NODES = [
+    {
+      id: "n1",
+      label: "3D Modelling",
+      x: 18.88,
+      y: 20.18
+    },
+    {
+      id: "n2",
+      label: "Shading & Texturing",
+      x: 47.17,
+      y: 12.6
+    },
+    {
+      id: "n3",
+      label: "3D Animation",
+      x: 82.17,
+      y: 18.41
+    },
+    {
+      id: "n4",
+      label: "3D Tracking",
+      x: 67.38,
+      y: 37.44
+    },
+    {
+      id: "n5",
+      label: "Lighting",
+      x: 29.47,
+      y: 42.44
+    },
+    {
+      id: "n6",
+      label: "Rendering",
+      x: 41.47,
+      y: 67.12
+    },
+    {
+      id: "n7",
+      label: "Compositing",
+      x: 69.67,
+      y: 66.96
+    },
+    {
+      id: "n8",
+      label: "Sound Design",
+      x: 51.32,
+      y: 94.93
+    }
+  ];
+  const DEFAULT_HERO_CONNECTIONS = [
+    {
+      id: "c1",
+      from: -1,
+      fromPoint: 0,
+      to: 0,
+      toPoint: 3,
+      preset: "smooth",
+      c1x: 8,
+      c1y: 0,
+      c2x: -8,
+      c2y: 0
+    },
+    {
+      id: "c2",
+      from: 0,
+      fromPoint: 1,
+      to: 1,
+      toPoint: 3,
+      preset: "custom",
+      c1x: 4.88,
+      c1y: 2.26,
+      c2x: -5.1,
+      c2y: -1.94
+    },
+    {
+      id: "c3",
+      from: 1,
+      fromPoint: 1,
+      to: 2,
+      toPoint: 3,
+      preset: "smooth",
+      c1x: 11.98,
+      c1y: 0,
+      c2x: -11.98,
+      c2y: 0
+    },
+    {
+      id: "c6",
+      from: 4,
+      fromPoint: 1,
+      to: 5,
+      toPoint: 3,
+      preset: "smooth",
+      c1x: 11.5,
+      c1y: 0,
+      c2x: -11.5,
+      c2y: 0
+    },
+    {
+      id: "c7",
+      from: 5,
+      fromPoint: 1,
+      to: 6,
+      toPoint: 3,
+      preset: "smooth",
+      c1x: 8,
+      c1y: 0,
+      c2x: -8,
+      c2y: 0
+    },
+    {
+      id: "c9",
+      from: 7,
+      fromPoint: 1,
+      to: -2,
+      toPoint: 0,
+      preset: "smooth",
+      c1x: 8,
+      c1y: 0,
+      c2x: -8,
+      c2y: 0
+    },
+    {
+      id: "c11",
+      from: 6,
+      fromPoint: 2,
+      to: 7,
+      toPoint: 3,
+      preset: "custom",
+      c1x: 0,
+      c1y: 14.09,
+      c2x: -15.43,
+      c2y: -11.52
+    },
+    {
+      id: "c12",
+      from: 2,
+      fromPoint: 1,
+      to: 3,
+      toPoint: 3,
+      preset: "custom",
+      c1x: 16.98,
+      c1y: 9.19,
+      c2x: -14.87,
+      c2y: -7.49
+    },
+    {
+      id: "c13",
+      from: 3,
+      fromPoint: 1,
+      to: 4,
+      toPoint: 3,
+      preset: "custom",
+      c1x: 10.27,
+      c1y: 26.94,
+      c2x: -14.31,
+      c2y: -24.16
+    }
+  ];
+  const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 1, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: DEFAULT_HERO_NODES.map(({ x, y }) => ({ x, y })), nodes: DEFAULT_HERO_NODES, connections: DEFAULT_HERO_CONNECTIONS, start: { x: 2.88, y: 20.18, angle: 0 }, end: { x: 67.32, y: 94.93, angle: 180 }, graphReady: true };
+
   const DEFAULTS = {
     siteName: "Atharva Muthal",
     brandMark: "AM",
@@ -7,8 +169,8 @@
     logo: "",
     logoDark: "",
     favicon: "",
-    accent: "#d8b88a",
-    accentSoft: "rgba(216, 184, 138, 0.12)",
+    accent: "#2dd4bf",
+    accentSoft: "rgba(45, 212, 191, 0.12)",
     homeProjectsPerRow: 3,
     projectsProjectsPerRow: 3,
     socials: {
@@ -32,24 +194,7 @@
     seoDescription: "Portfolio of Atharva Muthal, a 3D artist and video editor creating cinematic animation, product visuals and post-production work.",
     heroSkills: ["3D Modelling", "Shading & Texturing", "3D Animation", "3D Tracking", "Lighting", "Rendering", "Compositing", "Sound Design"],
     heroSoftware: [{ name: "Blender", detail: "3D & Animation" }, { name: "DaVinci Resolve", detail: "Color & Editing" }],
-    heroPipeline: {
-      enabled: true,
-      bgColor: "rgba(0,0,0,0)",
-      nodeColor: "#3a3a3a",
-      nodeBorderColor: "#5a5a5a",
-      nodeTextColor: "#efefef",
-      nodeBarColor: "#d8b88a",
-      nodeOpacity: 0.72,
-      pathColor: "rgba(155,155,155,0.22)",
-      pulseColor: "rgba(255,214,150,0.95)",
-      pulseEnabled: true,
-      nodePositions: [],
-      nodes: [],
-      connections: [],
-      start: { x: 12, y: 14, angle: 0 },
-      end: { x: 90, y: 88, angle: 180 },
-      graphReady: false
-    }
+    heroPipeline: DEFAULT_HERO_PIPELINE
   };
 
   const HERO_POINT_NAMES = ["top", "right", "bottom", "left"];
@@ -204,7 +349,7 @@
   }
 
   function normalizeHeroPipeline(value) {
-    const p = value && typeof value === "object" ? value : {};
+    const p = value && typeof value === "object" && !Array.isArray(value) ? value : {};
     const d = DEFAULTS.heroPipeline;
     const opacity = Number(p.nodeOpacity);
     return {
@@ -218,12 +363,12 @@
       pathColor: hexOrRgba(p.pathColor, d.pathColor),
       pulseColor: hexOrRgba(p.pulseColor, d.pulseColor),
       pulseEnabled: p.pulseEnabled !== false,
-      nodePositions: normalizeHeroPositions(p.nodePositions),
-      nodes: normalizeHeroNodes(p.nodes),
-      connections: normalizeHeroConnections(p.connections),
+      nodePositions: normalizeHeroPositions(Array.isArray(p.nodePositions) ? p.nodePositions : d.nodePositions),
+      nodes: normalizeHeroNodes(Array.isArray(p.nodes) ? p.nodes : d.nodes),
+      connections: normalizeHeroConnections(Array.isArray(p.connections) ? p.connections : d.connections),
       start: normalizeHeroTerminal(p.start, d.start),
       end: normalizeHeroTerminal(p.end, d.end),
-      graphReady: p.graphReady === true
+      graphReady: p.graphReady === undefined ? d.graphReady : p.graphReady === true
     };
   }
 
@@ -258,6 +403,205 @@
     ].join("\n");
   }
 
+  function installSiteSurface() {
+    let style = document.getElementById("siteSurfaceStyle");
+    if (!style) {
+      style = document.createElement("style");
+      style.id = "siteSurfaceStyle";
+      document.head.appendChild(style);
+    }
+    style.textContent = [
+      ":root { --timeline-progress: 0; }",
+      "html { background-color: var(--bg-primary, #0d0d0d); }",
+      "body { background-color: transparent !important; }",
+      "body::before {",
+      "  content: \"\";",
+      "  position: fixed;",
+      "  inset: 0;",
+      "  z-index: -1;",
+      "  pointer-events: none;",
+      "  background-color: var(--bg-primary, #0d0d0d);",
+      "  background-image:",
+      "    url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='46' viewBox='0 0 80 46'%3E%3Cpath d='M0 23 L40 0 L80 23 L40 46 Z' fill='none' stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1'/%3E%3Cpath d='M40 0 V46 M0 23 H80' fill='none' stroke='%23ffffff' stroke-opacity='0.025' stroke-width='1'/%3E%3C/svg%3E\"),",
+      "    url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='0.075'/%3E%3C/svg%3E\");",
+      "  background-size: 80px 46px, 180px 180px;",
+      "  background-position: 0 0, 13px 29px;",
+      "  background-repeat: repeat, repeat;",
+      "}",
+      "#siteScrollTimeline {",
+      "  position: absolute;",
+      "  top: 100%;",
+      "  left: 0;",
+      "  right: 0;",
+      "  height: 16px;",
+      "  z-index: 80;",
+      "  background-color: rgba(8, 8, 8, 0.72);",
+      "  border-bottom: 1px solid rgba(255, 255, 255, 0.1);",
+      "  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.32);",
+      "  backdrop-filter: blur(6px);",
+      "  -webkit-backdrop-filter: blur(6px);",
+      "  cursor: ew-resize;",
+      "  touch-action: none;",
+      "  user-select: none;",
+      "}",
+      "body > #siteScrollTimeline { position: fixed; top: 64px; }",
+      "#siteScrollTimeline:focus-visible { outline: 1px solid var(--accent, #2dd4bf); outline-offset: -1px; }",
+      "#siteScrollTimeline .site-scroll-timeline-ticks {",
+      "  position: absolute;",
+      "  inset: 0;",
+      "  pointer-events: none;",
+      "  opacity: 0.92;",
+      "  background-image:",
+      "    repeating-linear-gradient(to right, rgba(255,255,255,0.32) 0 1px, transparent 1px 10%),",
+      "    repeating-linear-gradient(to right, rgba(255,255,255,0.16) 0 1px, transparent 1px 2%),",
+      "    repeating-linear-gradient(to right, rgba(255,255,255,0.07) 0 1px, transparent 1px 14px);",
+      "  background-size: 100% 16px, 100% 11px, 100% 5px;",
+      "  background-position: left bottom, left bottom, left bottom;",
+      "  background-repeat: no-repeat;",
+      "}",
+      "#siteScrollTimeline .site-scroll-timeline-fill {",
+      "  position: absolute;",
+      "  inset: 0 auto 0 0;",
+      "  width: calc(9px + var(--timeline-progress, 0) * (100% - 18px));",
+      "  background: linear-gradient(90deg, transparent, var(--accent-soft, rgba(45,212,191,0.12)));",
+      "  opacity: 0.9;",
+      "  pointer-events: none;",
+      "}",
+      "#siteScrollTimeline .site-scroll-timeline-playhead {",
+      "  position: absolute;",
+      "  top: 0;",
+      "  bottom: 0;",
+      "  left: calc(9px + var(--timeline-progress, 0) * (100% - 18px));",
+      "  width: 18px;",
+      "  transform: translateX(-50%);",
+      "  pointer-events: none;",
+      "}",
+      "#siteScrollTimeline .site-scroll-timeline-line {",
+      "  position: absolute;",
+      "  top: 0;",
+      "  bottom: 0;",
+      "  left: 50%;",
+      "  width: 2px;",
+      "  transform: translateX(-50%);",
+      "  background-color: var(--accent, #2dd4bf);",
+      "  opacity: 0.95;",
+      "  box-shadow: 0 0 10px var(--accent, #2dd4bf);",
+      "}",
+      "#siteScrollTimeline .site-scroll-timeline-cap {",
+      "  position: absolute;",
+      "  top: 0;",
+      "  left: 50%;",
+      "  width: 0;",
+      "  height: 0;",
+      "  transform: translateX(-50%);",
+      "  border-left: 5px solid transparent;",
+      "  border-right: 5px solid transparent;",
+      "  border-top: 7px solid var(--accent, #2dd4bf);",
+      "  opacity: 0.95;",
+      "  filter: drop-shadow(0 0 5px var(--accent, #2dd4bf));",
+      "}"
+    ].join("\n");
+  }
+
+  function getMaxScroll() {
+    const root = document.documentElement;
+    const bodyHeight = document.body ? document.body.scrollHeight : 0;
+    return Math.max(0, Math.max(root.scrollHeight, bodyHeight) - root.clientHeight);
+  }
+
+  function setTimelineProgress(ratio) {
+    const clamped = Math.min(1, Math.max(0, Number(ratio) || 0));
+    document.documentElement.style.setProperty("--timeline-progress", clamped.toFixed(4));
+    window.__siteScrollProgress = clamped;
+    const bar = document.getElementById("siteScrollTimeline");
+    if (bar) bar.setAttribute("aria-valuenow", String(Math.round(clamped * 100)));
+  }
+
+  function updateScrollTimeline() {
+    const max = getMaxScroll();
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    setTimelineProgress(max > 0 ? y / max : 0);
+  }
+
+  function scrubTimelineTo(clientX) {
+    const bar = document.getElementById("siteScrollTimeline");
+    if (!bar) return;
+    const rect = bar.getBoundingClientRect();
+    if (!rect.width) return;
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    setTimelineProgress(ratio);
+    window.scrollTo({ top: ratio * getMaxScroll(), behavior: "auto" });
+  }
+
+  function installScrollTimeline() {
+    if (!document.body) return;
+    let bar = document.getElementById("siteScrollTimeline");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "siteScrollTimeline";
+      bar.setAttribute("role", "slider");
+      bar.setAttribute("aria-label", "Scroll timeline");
+      bar.setAttribute("aria-valuemin", "0");
+      bar.setAttribute("aria-valuemax", "100");
+      bar.setAttribute("aria-valuenow", "0");
+      bar.setAttribute("tabindex", "0");
+      bar.innerHTML = '<div class="site-scroll-timeline-ticks"></div>' +
+        '<div class="site-scroll-timeline-fill"></div>' +
+        '<div class="site-scroll-timeline-playhead"><span class="site-scroll-timeline-line"></span><span class="site-scroll-timeline-cap"></span></div>';
+      const header = document.querySelector("header");
+      const anchor = header && (header.querySelector("nav") || header.querySelector(".page-container"));
+      if (header && anchor) anchor.insertAdjacentElement("afterend", bar);
+      else document.body.appendChild(bar);
+    }
+    if (!bar.dataset.timelineReady) {
+      bar.dataset.timelineReady = "1";
+      let dragging = false;
+      bar.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        dragging = true;
+        try { bar.setPointerCapture(event.pointerId); } catch (_) {}
+        scrubTimelineTo(event.clientX);
+      });
+      bar.addEventListener("pointermove", (event) => {
+        if (dragging) scrubTimelineTo(event.clientX);
+      });
+      const endDrag = (event) => {
+        if (!dragging) return;
+        dragging = false;
+        try { if (event && event.pointerId !== undefined) bar.releasePointerCapture(event.pointerId); } catch (_) {}
+      };
+      bar.addEventListener("pointerup", endDrag);
+      bar.addEventListener("pointercancel", endDrag);
+      bar.addEventListener("keydown", (event) => {
+        const step = event.shiftKey ? 0.1 : 0.02;
+        const current = window.__siteScrollProgress || 0;
+        let next = current;
+        if (event.key === "ArrowRight" || event.key === "ArrowUp") next = current + step;
+        else if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = current - step;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = 1;
+        else return;
+        event.preventDefault();
+        next = Math.min(1, Math.max(0, next));
+        setTimelineProgress(next);
+        window.scrollTo({ top: next * getMaxScroll(), behavior: "auto" });
+      });
+    }
+    updateScrollTimeline();
+  }
+
+  let timelineTicking = false;
+  function queueTimelineUpdate() {
+    if (timelineTicking) return;
+    timelineTicking = true;
+    const run = () => {
+      timelineTicking = false;
+      updateScrollTimeline();
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(run);
+    else run();
+  }
+
   function setOptionalText(selector, value) {
     const node = document.querySelector(selector);
     if (!node) return;
@@ -279,6 +623,7 @@
     const root = document.documentElement;
     root.style.setProperty("--accent", parts.hex);
     root.style.setProperty("--accent-soft", parts.soft);
+    window.__siteAccent = parts.hex;
     applyGridSettings(next);
 
     let style = document.getElementById("siteAccentStyle");
@@ -380,6 +725,15 @@
 
     window.dispatchEvent(new CustomEvent("siteSettingsApplied", { detail: next }));
   }
+
+  installSiteSurface();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", installScrollTimeline, { once: true });
+  } else {
+    installScrollTimeline();
+  }
+  window.addEventListener("scroll", queueTimelineUpdate, { passive: true });
+  window.addEventListener("resize", queueTimelineUpdate);
 
   fetch(`site-settings.json?v=${Date.now()}`, { cache: "no-store" })
     .then((response) => (response.ok ? response.json() : Promise.reject(new Error("Settings unavailable"))))

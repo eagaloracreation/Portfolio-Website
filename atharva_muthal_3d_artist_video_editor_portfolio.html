@@ -16,8 +16,8 @@
 
   <!-- Tailwind CSS CDN for responsive layout utilities -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/site-texture.css" />
-  <script src="/site-settings.js"></script>
+  <link rel="stylesheet" href="site-texture.css" />
+  <script src="site-settings.js"></script>
 
   <!-- Design Tokens, Minimalist Styling & Animations -->
   <style>
@@ -29,8 +29,8 @@
       --text-secondary: #a0a0a0;
       --border-subtle: #262626;
       --border-hover: #3d3d3d;
-      --accent: #d8b88a;
-      --accent-soft: rgba(216, 184, 138, 0.12);
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.12);
       --font-heading: 'Space Grotesk', sans-serif;
       --font-body: 'Inter', sans-serif;
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -72,6 +72,29 @@
       border: 1px solid var(--border-subtle);
     }
 
+    /* Hero ambient depth: soft radial wash + wireframe viewport */
+    #home::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 74% 24%, var(--accent-soft, rgba(45, 212, 191, 0.12)), transparent 48%),
+        radial-gradient(circle at 16% 78%, rgba(255, 255, 255, 0.018), transparent 44%);
+    }
+
+    #heroViewportCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.95;
+    }
+
     /* Hero floating skill network - dynamic Fusion-style pipeline */
     .hero-network {
       position: absolute;
@@ -79,7 +102,7 @@
       right: 0;
       bottom: 0;
       width: min(56%, 640px);
-      z-index: 0;
+      z-index: 1;
       pointer-events: none;
       overflow: visible;
       background: var(--hero-network-bg, transparent);
@@ -104,14 +127,16 @@
     .hero-network-pulse {
       fill: none;
       stroke: rgba(255, 214, 150, 0.95);
-      stroke-width: 2.4;
+      stroke-width: 3.1;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
-    .hero-pulse-dot {
-      fill: #ffe0ad;
-      filter: drop-shadow(0 0 3px rgba(255, 220, 170, 1)) drop-shadow(0 0 10px rgba(216, 184, 138, 0.85));
+    .hero-software-icon {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      display: block;
     }
 
     /* DaVinci Resolve Fusion-style node */
@@ -482,6 +507,16 @@
 
 <body data-site-page="home" class="min-h-screen flex flex-col selection:bg-[#d8b88a]/25 selection:text-[#f5f5f5]">
 
+  <!-- Software logos used by the hero software strip -->
+  <svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="softwareLogoBlender" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12.51 13.214c.046-.8.438-1.506 1.03-2.006a3.424 3.424 0 0 1 2.212-.79c.85 0 1.631.3 2.211.79.592.5.983 1.206 1.028 2.005.045.823-.285 1.586-.865 2.153a3.389 3.389 0 0 1-2.374.938 3.393 3.393 0 0 1-2.376-.938c-.58-.567-.91-1.33-.865-2.152M7.35 14.831c.006.314.106.922.256 1.398a7.372 7.372 0 0 0 1.593 2.757 8.227 8.227 0 0 0 2.787 2.001 8.947 8.947 0 0 0 3.66.76 8.964 8.964 0 0 0 3.657-.772 8.285 8.285 0 0 0 2.785-2.01 7.428 7.428 0 0 0 1.592-2.762 6.964 6.964 0 0 0 .25-3.074 7.123 7.123 0 0 0-1.016-2.779 7.764 7.764 0 0 0-1.852-2.043h.002L13.566 2.55l-.02-.015c-.492-.378-1.319-.376-1.86.002-.547.382-.609 1.015-.123 1.415l-.001.001 3.126 2.543-9.53.01h-.013c-.788.001-1.545.518-1.695 1.172-.154.665.38 1.217 1.2 1.22V8.9l4.83-.01-8.62 6.617-.034.025c-.813.622-1.075 1.658-.563 2.313.52.667 1.625.668 2.447.004L7.414 14s-.069.52-.063.831zm12.09 1.741c-.97.988-2.326 1.548-3.795 1.55-1.47.004-2.827-.552-3.797-1.538a4.51 4.51 0 0 1-1.036-1.622 4.282 4.282 0 0 1 .282-3.519 4.702 4.702 0 0 1 1.153-1.371c.942-.768 2.141-1.183 3.396-1.185 1.256-.002 2.455.41 3.398 1.175.48.391.87.854 1.152 1.367a4.28 4.28 0 0 1 .522 1.706 4.236 4.236 0 0 1-.239 1.811 4.54 4.54 0 0 1-1.035 1.626"/>
+    </symbol>
+    <symbol id="softwareLogoResolve" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M17.621 0 5.977.004c-1.37 0-2.756.345-3.762 1.11a4.925 4.925 0 0 0-1.61 2.003C.233 3.93 0 5.02 0 5.951l.012 12.2c.002 1.604.479 3.057 1.461 4.112.984 1.056 2.462 1.683 4.331 1.691L16.856 24c1.26.005 3.095-.036 4.303-.714 1.075-.605 2.025-1.556 2.497-2.984.278-.84.345-2.084.344-3.147l-.021-11.13c-.002-.888-.15-2.023-.547-2.934-.425-.976-1.181-1.815-2.322-2.425C20.353.26 19.123 0 17.622 0zm0 .93c1.378 0 2.538.295 3.04.565.977.523 1.544 1.166 1.889 1.96.315.721.47 1.793.473 2.572l.018 11.13c.002 1.013-.097 2.257-.298 2.86-.396 1.202-1.146 1.946-2.063 2.462-.814.457-2.612.593-3.82.588l-11.05-.044c-1.657-.007-2.832-.534-3.626-1.386-.792-.851-1.212-2.06-1.212-3.485L.999 5.95c0-.829.196-1.827.474-2.437.345-.757.75-1.207 1.365-1.674C3.585 1.27 4.868.97 6.08.97zm-5.66 3.423c-1.976.089-3.204 1.658-3.214 3.29.019 1.443 1.635 3.481 2.884 4.53.12.099.154.109.33.18.062.025.198-.047.327-.135.36-.245.993-.947 1.648-1.738a7.67 7.67 0 0 0 1.031-1.683c.409-.89.261-1.599.235-1.888a3.983 3.983 0 0 0-.99-1.692 3.36 3.36 0 0 0-2.251-.864zm4.172 7.922a10.185 10.185 0 0 0-3.244.61c-.15.058-.26.1-.374.17-.057.036-.11.135-.105.292.017.433.29 1.278.624 2.27.384 1.135 1.066 2.27 1.844 2.74a3.23 3.23 0 0 0 2.53.342c.832-.243 1.595-.868 1.962-1.546.986-1.818.19-3.548-1.121-4.417-.447-.296-1.133-.445-1.89-.46-.074 0-.15-.002-.226-.001zm-8.432.038a6.201 6.201 0 0 0-.752.047c-.596.078-.932.273-1.29.51a3.177 3.177 0 0 0-1.365 1.979c-.075.552-.086 1.053.033 1.507.433 1.389 1.326 2.222 2.847 2.452.636.028 1.37-.063 1.99-.45 1.269-.782 2.08-3.17 2.412-4.742.053-.176.035-.357-.013-.42-.005-.067-.044-.113-.19-.183-.398-.192-1.32-.417-2.375-.6a7.68 7.68 0 0 0-1.297-.1z"/>
+    </symbol>
+  </svg>
+
   <!-- ==================== 1. MINIMAL STICKY NAVBAR ==================== -->
   <header class="glass-nav sticky top-0 z-50 w-full">
     <nav class="page-container h-16 flex items-center justify-between" aria-label="Primary Navigation">
@@ -529,6 +564,9 @@
 
     <!-- ==================== 2. HERO SECTION ==================== -->
     <section id="home" class="relative overflow-hidden">
+      <!-- Live wireframe viewport behind the pipeline -->
+      <canvas id="heroViewportCanvas" aria-hidden="true"></canvas>
+
       <!-- Floating production pipeline background -->
       <div id="heroNetwork" class="hero-network" aria-hidden="true">
         <svg id="heroNetworkSvg" class="hero-network-svg" preserveAspectRatio="none"></svg>
@@ -574,8 +612,14 @@
 
           <div id="heroSoftwareList" class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-[#a0a0a0]">
             <span class="font-heading uppercase tracking-[0.14em] text-[#666666]">Software</span>
-            <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#d8b88a]/70"></span>Blender</span>
-            <span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-[#f5f5f5]/35"></span>DaVinci Resolve</span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="hero-software-icon" viewBox="0 0 24 24" aria-hidden="true" style="color:#f28c3c"><use href="#softwareLogoBlender"></use></svg>
+              <span>Blender</span>
+            </span>
+            <span class="inline-flex items-center gap-2">
+              <svg class="hero-software-icon" viewBox="0 0 24 24" aria-hidden="true" style="color:rgba(245,245,245,0.72)"><use href="#softwareLogoResolve"></use></svg>
+              <span>DaVinci Resolve</span>
+            </span>
           </div>
         </div>
       </div>
@@ -1248,6 +1292,213 @@
       elements.forEach((el) => observer.observe(el));
     }
 
+    // ==================== HERO WIREFRAME VIEWPORT ====================
+    function initHeroViewport() {
+      const canvas = document.getElementById("heroViewportCanvas");
+      const hero = document.getElementById("home");
+      if (!canvas || !hero || !canvas.getContext) return;
+
+      if (window.__heroViewportCleanup) {
+        window.__heroViewportCleanup();
+        window.__heroViewportCleanup = null;
+      }
+
+      const ctx = canvas.getContext("2d");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = 0;
+      let height = 0;
+      let raf = 0;
+      let visible = true;
+      let pointerX = 0;
+      let pointerY = 0;
+      let targetX = 0;
+      let targetY = 0;
+      let opacity = 0.82;
+
+      const cube = {
+        verts: [
+          [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+          [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
+        ],
+        edges: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]
+      };
+      const diamond = {
+        verts: [[0,1,0],[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,-1,0]],
+        edges: [[0,1],[0,2],[0,3],[0,4],[5,1],[5,2],[5,3],[5,4],[1,2],[2,3],[3,4],[4,1]]
+      };
+      const ring = { verts: [], edges: [] };
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        ring.verts.push([Math.cos(a), 0, Math.sin(a)]);
+        ring.edges.push([i, (i + 1) % 18]);
+      }
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        width = Math.max(1, rect.width || hero.clientWidth || window.innerWidth);
+        height = Math.max(1, rect.height || hero.clientHeight || window.innerHeight);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (reduceMotion) draw(0);
+      }
+
+      function accent() {
+        return (window.__siteAccent || getComputedStyle(document.documentElement).getPropertyValue("(--accent)") || "#2dd4bf").trim();
+      }
+
+      function stroke(color, alpha) {
+        const value = color || "#ffffff";
+        if (/^#([\da-f]{6})$/i.test(value)) {
+          const n = parseInt(value.slice(1), 16);
+          return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+        }
+        if (value.startsWith("rgba(")) return value.replace(/,\s*[\d.]+\s*\)$/, `, ${alpha})`);
+        if (value.startsWith("rgb(")) return value.replace("rgb(", "rgba(").replace(")", `, ${alpha})`);
+        return value;
+      }
+
+      function project(point) {
+        const scale = Math.min(width, height) * (width < 768 ? 0.052 : 0.072);
+        return [
+          width * 0.54 + (point[0] - point[2]) * scale + pointerX * 20,
+          height * 0.56 + (point[0] + point[2]) * scale * 0.5 - point[1] * scale + pointerY * 14
+        ];
+      }
+
+      function rotate(point, rx, ry) {
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const x1 = point[0] * cy + point[2] * sy;
+        const z1 = -point[0] * sy + point[2] * cy;
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        return [x1, point[1] * cx - z1 * sx, point[1] * sx + z1 * cx];
+      }
+
+      function line(a, b, color, lineWidth) {
+        const p = project(a);
+        const q = project(b);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth || 1;
+        ctx.beginPath();
+        ctx.moveTo(p[0], p[1]);
+        ctx.lineTo(q[0], q[1]);
+        ctx.stroke();
+      }
+
+      function drawMesh(mesh, origin, scale, rx, ry, color, alpha) {
+        const pts = mesh.verts.map((v) => {
+          const r = rotate([v[0] * scale, v[1] * scale, v[2] * scale], rx, ry);
+          return project([r[0] + origin[0], r[1] + origin[1], r[2] + origin[2]]);
+        });
+        ctx.strokeStyle = stroke(color, alpha * opacity);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        mesh.edges.forEach(([a, b]) => {
+          ctx.moveTo(pts[a][0], pts[a][1]);
+          ctx.lineTo(pts[b][0], pts[b][1]);
+        });
+        ctx.stroke();
+      }
+
+      function draw(time) {
+        if (!width || !height) return;
+        ctx.clearRect(0, 0, width, height);
+        const baseAccent = accent();
+        const scroll = window.__siteScrollProgress || 0;
+        const drift = time * (reduceMotion ? 0.25 : 1);
+        const spin = drift * 0.00016 + scroll * 0.72;
+        const floorY = -1.85;
+
+        for (let i = -9; i <= 9; i++) {
+          const major = i % 4 === 0;
+          const tint = major ? stroke(baseAccent, 0.055 * opacity) : "rgba(255,255,255,0.032)";
+          line([i, floorY, -9], [i, floorY, 9], tint, 1);
+          line([-9, floorY, i], [9, floorY, i], tint, 1);
+        }
+        line([-9, floorY, 0], [9, floorY, 0], stroke(baseAccent, 0.12 * opacity), 1);
+        line([0, floorY, -9], [0, floorY, 9], "rgba(255,255,255,0.09)", 1);
+
+        if (!reduceMotion && (Math.abs(pointerX) > 0.002 || Math.abs(pointerY) > 0.002)) {
+          const cx = width * (0.5 + pointerX);
+          const cy = height * (0.5 + pointerY);
+          ctx.strokeStyle = stroke(baseAccent, 0.16 * opacity);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+          ctx.moveTo(cx - 24, cy);
+          ctx.lineTo(cx - 19, cy);
+          ctx.moveTo(cx + 19, cy);
+          ctx.lineTo(cx + 24, cy);
+          ctx.moveTo(cx, cy - 24);
+          ctx.lineTo(cx, cy - 19);
+          ctx.moveTo(cx, cy + 19);
+          ctx.lineTo(cx, cy + 24);
+          ctx.stroke();
+        }
+
+        drawMesh(cube, [3.1, 0.55, -0.8], 1.05, 0.32 + Math.sin(drift * 0.00012) * 0.06, spin, "#ffffff", 0.16);
+        drawMesh(diamond, [-3.2, 0.85, 0.35], 0.95, -0.2, -spin * 0.85 + 0.4, baseAccent, 0.18);
+        drawMesh(ring, [1.5, 0.1, 2.1], 1.25, 0.72, spin * 0.45, "#ffffff", 0.11);
+      }
+
+      function frame(time) {
+        pointerX += (targetX - pointerX) * 0.045;
+        pointerY += (targetY - pointerY) * 0.045;
+        draw(time);
+        raf = visible && !document.hidden ? requestAnimationFrame(frame) : 0;
+      }
+
+      function start() {
+        if (raf || document.hidden || !visible) return;
+        raf = requestAnimationFrame(frame);
+      }
+
+      function onPointerMove(event) {
+        const rect = hero.getBoundingClientRect();
+        if (event.clientY < rect.top || event.clientY > rect.bottom) return;
+        const rx = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+        const ry = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+        targetX = rx - 0.5;
+        targetY = ry - 0.5;
+        if (reduceMotion) draw(0);
+      }
+
+      const onResize = () => { resize(); if (!reduceMotion) start(); };
+      window.addEventListener("resize", onResize);
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          if (raf) cancelAnimationFrame(raf);
+          raf = 0;
+        } else {
+          start();
+        }
+      });
+
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+          visible = entries.some((entry) => entry.isIntersecting);
+          if (visible) start();
+          else if (raf) {
+            cancelAnimationFrame(raf);
+            raf = 0;
+          }
+        }, { threshold: 0.02 });
+        observer.observe(hero);
+      }
+
+      resize();
+      start();
+
+      window.__heroViewportCleanup = () => {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        window.removeEventListener("resize", onResize);
+        window.removeEventListener("pointermove", onPointerMove);
+      };
+    }
+
     // ==================== HERO FLOATING SKILL NETWORK ====================
     function initHeroNetwork() {
       const container = document.getElementById("heroNetwork");
@@ -1361,14 +1612,19 @@
 
       const pulseFilter = document.createElementNS(ns, "filter");
       pulseFilter.setAttribute("id", "heroPulseGlow");
-      pulseFilter.setAttribute("x", "-50%"); pulseFilter.setAttribute("y", "-50%");
-      pulseFilter.setAttribute("width", "200%"); pulseFilter.setAttribute("height", "200%");
-      const blur = document.createElementNS(ns, "feGaussianBlur");
-      blur.setAttribute("stdDeviation", "1.4"); blur.setAttribute("result", "blur");
+      pulseFilter.setAttribute("x", "-60%"); pulseFilter.setAttribute("y", "-60%");
+      pulseFilter.setAttribute("width", "220%"); pulseFilter.setAttribute("height", "220%");
+      const softBlur = document.createElementNS(ns, "feGaussianBlur");
+      softBlur.setAttribute("in", "SourceGraphic");
+      softBlur.setAttribute("stdDeviation", "4.2"); softBlur.setAttribute("result", "softGlow");
+      const tightBlur = document.createElementNS(ns, "feGaussianBlur");
+      tightBlur.setAttribute("in", "SourceGraphic");
+      tightBlur.setAttribute("stdDeviation", "1.4"); tightBlur.setAttribute("result", "tightGlow");
       const merge = document.createElementNS(ns, "feMerge");
-      const m1 = document.createElementNS(ns, "feMergeNode"); m1.setAttribute("in", "blur");
-      const m2 = document.createElementNS(ns, "feMergeNode"); m2.setAttribute("in", "SourceGraphic");
-      merge.append(m1, m2); pulseFilter.append(blur, merge); defs.appendChild(pulseFilter);
+      const m1 = document.createElementNS(ns, "feMergeNode"); m1.setAttribute("in", "softGlow");
+      const m2 = document.createElementNS(ns, "feMergeNode"); m2.setAttribute("in", "tightGlow");
+      const m3 = document.createElementNS(ns, "feMergeNode"); m3.setAttribute("in", "SourceGraphic");
+      merge.append(m1, m2, m3); pulseFilter.append(softBlur, tightBlur, merge); defs.appendChild(pulseFilter);
 
       const mkGrad = (id, stops) => {
         const g = document.createElementNS(ns, "linearGradient");
@@ -1380,7 +1636,7 @@
       const fadeGradOut = mkGrad("heroFadeGradOut", [["0%", pathColor],["100%","rgba(155,155,155,0)"]]);
       svg.appendChild(defs);
 
-      // One path/pulse/dot per connection to avoid clutter
+      // One base path per connection, plus a single shared traveling pulse
       const segmentCount = useGraph ? graphConnections.length : layout.length + 1; // explicit wires, or legacy lead + chain + tail
       const segments = [];
       for (let i = 0; i < segmentCount; i++) {
@@ -1388,22 +1644,16 @@
         segPath.setAttribute("class", "hero-network-path");
         segPath.setAttribute("vector-effect", "non-scaling-stroke");
         svg.appendChild(segPath);
-
-        const segPulse = document.createElementNS(ns, "path");
-        segPulse.setAttribute("class", "hero-network-pulse");
-        segPulse.setAttribute("vector-effect", "non-scaling-stroke");
-        segPulse.setAttribute("filter", "url(#heroPulseGlow)");
-        segPulse.setAttribute("stroke", pulseColor);
-        svg.appendChild(segPulse);
-
-        const segDot = document.createElementNS(ns, "circle");
-        segDot.setAttribute("class", "hero-pulse-dot");
-        segDot.setAttribute("r", isMobile ? "1.4" : "1.7");
-        segDot.setAttribute("fill", pulseColor);
-        svg.appendChild(segDot);
-
-        segments.push({ path: segPath, pulse: segPulse, dot: segDot });
+        segments.push({ path: segPath });
       }
+
+      const travelPulse = document.createElementNS(ns, "path");
+      travelPulse.setAttribute("class", "hero-network-pulse");
+      travelPulse.setAttribute("vector-effect", "non-scaling-stroke");
+      travelPulse.setAttribute("filter", "url(#heroPulseGlow)");
+      travelPulse.setAttribute("stroke", pulseColor);
+      svg.appendChild(travelPulse);
+
 
       // Helper to map node center to pin positions in SVG coords (approximate; refined each frame)
       const nodeEls = layout.map((node) => {
@@ -1553,7 +1803,29 @@
       }
 
       let raf = 0;
-      const pulseDuration = 5000;
+      const pulseDuration = reduceMotion ? 4500 : 1500;
+
+      function orderedSegmentIndices() {
+        if (!useGraph || graphConnections.length < 2) return segments.map((_, i) => i);
+        const byFrom = new Map();
+        graphConnections.forEach((conn, i) => {
+          const from = Math.round(Number(conn.from));
+          if (!byFrom.has(from)) byFrom.set(from, i);
+        });
+        const order = [];
+        const seen = new Set();
+        let cursor = -1;
+        while (cursor !== -2 && !seen.has(cursor)) {
+          const idx = byFrom.get(cursor);
+          if (idx === undefined) break;
+          order.push(idx);
+          seen.add(cursor);
+          cursor = Math.round(Number(graphConnections[idx].to));
+        }
+        if (cursor !== -2 || order.length !== graphConnections.length) return segments.map((_, i) => i);
+        return order;
+      }
+      const travelOrder = orderedSegmentIndices();
 
       function frame(t) {
         const pts = layout.map((n) => {
@@ -1577,39 +1849,70 @@
           const s = segments[i];
           if (!s) return;
           s.path.setAttribute("d", seg.d);
-          s.pulse.setAttribute("d", seg.d);
           if (seg.fade === "in") s.path.setAttribute("stroke", "url(#heroFadeGradIn)");
           else if (seg.fade === "out") s.path.setAttribute("stroke", "url(#heroFadeGradOut)");
           else s.path.setAttribute("stroke", pathColor);
-
-          const total = s.path.getTotalLength();
-          if (total <= 0) { s.dot.style.opacity = "0"; return; }
-
-          if (!reduceMotion && pulseEnabled) {
-            const progress = ((t / pulseDuration) - (i * 0.085)) % 1;
-            const p = progress < 0 ? progress + 1 : progress;
-            const dash = Math.max(6, total * 0.28);
-            s.pulse.style.display = "";
-            s.dot.style.display = "";
-            s.pulse.setAttribute("stroke-dasharray", `${dash.toFixed(2)} ${(total - dash).toFixed(2)}`);
-            s.pulse.setAttribute("stroke-dashoffset", String(total * (1 - p)));
-            const pt = s.path.getPointAtLength(total * p);
-            s.dot.setAttribute("cx", pt.x.toFixed(2));
-            s.dot.setAttribute("cy", pt.y.toFixed(2));
-            const edgeFade = (p < 0.06 || p > 0.94) ? 0.3 : 1;
-            s.dot.style.opacity = String(edgeFade);
-            s.pulse.style.opacity = String(0.45 + edgeFade * 0.55);
-          } else {
-            s.pulse.style.opacity = "0";
-            s.dot.style.opacity = "0";
-          }
         });
 
-        if (!reduceMotion) raf = requestAnimationFrame(frame);
+        // Ride the existing connection curves one at a time, in Start -> End order.
+        const route = travelOrder.map((i) => {
+          const s = segments[i];
+          const seg = segs[i];
+          const len = s ? s.path.getTotalLength() : 0;
+          return s && seg && len > 0 ? { d: seg.d, len } : null;
+        }).filter(Boolean);
+
+        const total = route.reduce((sum, item) => sum + item.len, 0);
+        if (!pulseEnabled || !route.length || total <= 0) {
+          travelPulse.style.opacity = "0";
+          raf = requestAnimationFrame(frame);
+          return;
+        }
+
+        const scrollShift = (window.__siteScrollProgress || 0) * 0.08;
+        const raw = ((t / pulseDuration) + scrollShift) % 1;
+        const progress = raw < 0 ? raw + 1 : raw;
+        let travelled = progress * total;
+        let active = route[route.length - 1];
+        let before = total - active.len;
+        for (let i = 0; i < route.length; i++) {
+          if (travelled <= before + route[i].len) {
+            active = route[i];
+            before = route.slice(0, i).reduce((sum, item) => sum + item.len, 0);
+            break;
+          }
+        }
+
+        const local = Math.min(1, Math.max(0, (travelled - before) / active.len));
+        const dash = Math.min(18, Math.max(4, active.len * 0.4));
+        const cycle = dash + active.len;
+        travelPulse.style.display = "";
+        travelPulse.setAttribute("d", active.d);
+        travelPulse.setAttribute("stroke-dasharray", `${dash.toFixed(2)} ${active.len.toFixed(2)}`);
+        travelPulse.setAttribute("stroke-dashoffset", ((cycle - local * active.len) % cycle).toFixed(2));
+        const edgeFade = Math.min(1, local / 0.1, (1 - local) / 0.1);
+        travelPulse.style.opacity = String(0.8 + edgeFade * 0.2);
+
+        raf = requestAnimationFrame(frame);
       }
 
       raf = requestAnimationFrame(frame);
       window.__heroNetworkCleanup = () => { if (raf) cancelAnimationFrame(raf); };
+    }
+
+    function softwareIcon(name, index) {
+      const lower = String(name || "").trim().toLowerCase();
+      let logo = null;
+      if (lower.includes("blender")) {
+        logo = { id: "softwareLogoBlender", color: "#f28c3c" };
+      } else if (lower.includes("resolve") || lower.includes("davinci")) {
+        logo = { id: "softwareLogoResolve", color: "rgba(245,245,245,0.72)" };
+      }
+      if (logo) {
+        return `<svg class="hero-software-icon" viewBox="0 0 24 24" aria-hidden="true" style="color:${logo.color}"><use href="#${logo.id}"></use></svg>`;
+      }
+      const dot = index === 0 ? "var(--hero-node-bar, #d8b88a)" : "rgba(245,245,245,0.35)";
+      return `<span class="w-1.5 h-1.5 rounded-full" style="background:${dot}"></span>`;
     }
 
     function applyHeroSettings() {
@@ -1627,7 +1930,7 @@
       const swEl = document.getElementById("heroSoftwareList");
       if (swEl && sw.length) {
         swEl.innerHTML = `<span class="font-heading uppercase tracking-[0.14em] text-[#666666]">Software</span>` +
-          sw.map((s, i) => `<span class="inline-flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full" style="background:${i===0?'var(--hero-node-bar, #d8b88a)':'rgba(245,245,245,0.35)'}"></span>${escapeHtml(s.name)}</span>`).join("");
+          sw.map((s, i) => `<span class="inline-flex items-center gap-2">${softwareIcon(s.name, i)}<span>${escapeHtml(s.name)}</span></span>`).join("");
       }
       initHeroNetwork();
     }
@@ -1635,6 +1938,7 @@
     // ==================== INITIALIZE ====================
     document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("yearSpan").textContent = new Date().getFullYear();
+      initHeroViewport();
       applyHeroSettings();
       window.addEventListener("siteSettingsApplied", applyHeroSettings);
       let heroResizeTimer;

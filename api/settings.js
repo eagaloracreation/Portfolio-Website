@@ -40,7 +40,167 @@ function safeMedia(value) {
 
 const DEFAULT_HERO_SKILLS = ["3D Modelling", "Shading & Texturing", "3D Animation", "3D Tracking", "Lighting", "Rendering", "Compositing", "Sound Design"];
 const DEFAULT_HERO_SOFTWARE = [{ name: "Blender", detail: "3D & Animation" }, { name: "DaVinci Resolve", detail: "Color & Editing" }];
-const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: [], nodes: [], connections: [], start: { x: 12, y: 14, angle: 0 }, end: { x: 90, y: 88, angle: 180 }, graphReady: false };
+const DEFAULT_HERO_NODES = [
+  {
+    id: "n1",
+    label: "3D Modelling",
+    x: 18.88,
+    y: 20.18
+  },
+  {
+    id: "n2",
+    label: "Shading & Texturing",
+    x: 47.17,
+    y: 12.6
+  },
+  {
+    id: "n3",
+    label: "3D Animation",
+    x: 82.17,
+    y: 18.41
+  },
+  {
+    id: "n4",
+    label: "3D Tracking",
+    x: 67.38,
+    y: 37.44
+  },
+  {
+    id: "n5",
+    label: "Lighting",
+    x: 29.47,
+    y: 42.44
+  },
+  {
+    id: "n6",
+    label: "Rendering",
+    x: 41.47,
+    y: 67.12
+  },
+  {
+    id: "n7",
+    label: "Compositing",
+    x: 69.67,
+    y: 66.96
+  },
+  {
+    id: "n8",
+    label: "Sound Design",
+    x: 51.32,
+    y: 94.93
+  }
+];
+const DEFAULT_HERO_CONNECTIONS = [
+  {
+    id: "c1",
+    from: -1,
+    fromPoint: 0,
+    to: 0,
+    toPoint: 3,
+    preset: "smooth",
+    c1x: 8,
+    c1y: 0,
+    c2x: -8,
+    c2y: 0
+  },
+  {
+    id: "c2",
+    from: 0,
+    fromPoint: 1,
+    to: 1,
+    toPoint: 3,
+    preset: "custom",
+    c1x: 4.88,
+    c1y: 2.26,
+    c2x: -5.1,
+    c2y: -1.94
+  },
+  {
+    id: "c3",
+    from: 1,
+    fromPoint: 1,
+    to: 2,
+    toPoint: 3,
+    preset: "smooth",
+    c1x: 11.98,
+    c1y: 0,
+    c2x: -11.98,
+    c2y: 0
+  },
+  {
+    id: "c6",
+    from: 4,
+    fromPoint: 1,
+    to: 5,
+    toPoint: 3,
+    preset: "smooth",
+    c1x: 11.5,
+    c1y: 0,
+    c2x: -11.5,
+    c2y: 0
+  },
+  {
+    id: "c7",
+    from: 5,
+    fromPoint: 1,
+    to: 6,
+    toPoint: 3,
+    preset: "smooth",
+    c1x: 8,
+    c1y: 0,
+    c2x: -8,
+    c2y: 0
+  },
+  {
+    id: "c9",
+    from: 7,
+    fromPoint: 1,
+    to: -2,
+    toPoint: 0,
+    preset: "smooth",
+    c1x: 8,
+    c1y: 0,
+    c2x: -8,
+    c2y: 0
+  },
+  {
+    id: "c11",
+    from: 6,
+    fromPoint: 2,
+    to: 7,
+    toPoint: 3,
+    preset: "custom",
+    c1x: 0,
+    c1y: 14.09,
+    c2x: -15.43,
+    c2y: -11.52
+  },
+  {
+    id: "c12",
+    from: 2,
+    fromPoint: 1,
+    to: 3,
+    toPoint: 3,
+    preset: "custom",
+    c1x: 16.98,
+    c1y: 9.19,
+    c2x: -14.87,
+    c2y: -7.49
+  },
+  {
+    id: "c13",
+    from: 3,
+    fromPoint: 1,
+    to: 4,
+    toPoint: 3,
+    preset: "custom",
+    c1x: 10.27,
+    c1y: 26.94,
+    c2x: -14.31,
+    c2y: -24.16
+  }
+];
+const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 1, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: DEFAULT_HERO_NODES.map(({ x, y }) => ({ x, y })), nodes: DEFAULT_HERO_NODES, connections: DEFAULT_HERO_CONNECTIONS, start: { x: 2.88, y: 20.18, angle: 0 }, end: { x: 67.32, y: 94.93, angle: 180 }, graphReady: true };
 const HERO_POINT_NAMES = ["top", "right", "bottom", "left"];
 const HERO_START = -1;
 const HERO_END = -2;
@@ -165,12 +325,12 @@ function normalizeHeroPipeline(value) {
     pathColor: hexOrRgba(p.pathColor, d.pathColor),
     pulseColor: hexOrRgba(p.pulseColor, d.pulseColor),
     pulseEnabled: p.pulseEnabled !== false,
-    nodePositions: normalizeHeroPositions(p.nodePositions),
-    nodes: normalizeHeroNodes(p.nodes),
-    connections: normalizeHeroConnections(p.connections),
+    nodePositions: normalizeHeroPositions(Array.isArray(p.nodePositions) ? p.nodePositions : d.nodePositions),
+    nodes: normalizeHeroNodes(Array.isArray(p.nodes) ? p.nodes : d.nodes),
+    connections: normalizeHeroConnections(Array.isArray(p.connections) ? p.connections : d.connections),
     start: normalizeHeroTerminal(p.start, d.start),
     end: normalizeHeroTerminal(p.end, d.end),
-    graphReady: p.graphReady === true
+    graphReady: p.graphReady === undefined ? d.graphReady : p.graphReady === true
   };
 }
 
@@ -204,7 +364,7 @@ function normalizeCustomSocials(value) {
 
 function normalizeSettings(source = {}) {
   const input = source && typeof source === "object" && !Array.isArray(source) ? source : {};
-  const accent = ACCENT_PATTERN.test(field(input.accent)) ? field(input.accent) : "#d8b88a";
+  const accent = ACCENT_PATTERN.test(field(input.accent)) ? field(input.accent) : "#2dd4bf";
   const socials = {};
   SOCIAL_KEYS.forEach((key) => {
     socials[key] = safeUrl(input.socials && input.socials[key]);
