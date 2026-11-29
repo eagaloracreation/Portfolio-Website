@@ -40,7 +40,10 @@ function safeMedia(value) {
 
 const DEFAULT_HERO_SKILLS = ["3D Modelling", "Shading & Texturing", "3D Animation", "3D Tracking", "Lighting", "Rendering", "Compositing", "Sound Design"];
 const DEFAULT_HERO_SOFTWARE = [{ name: "Blender", detail: "3D & Animation" }, { name: "DaVinci Resolve", detail: "Color & Editing" }];
-const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: [], nodes: [], connections: [], graphReady: false };
+const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: [], nodes: [], connections: [], start: { x: 12, y: 14, angle: 0 }, end: { x: 90, y: 88, angle: 180 }, graphReady: false };
+const HERO_POINT_NAMES = ["top", "right", "bottom", "left"];
+const HERO_START = -1;
+const HERO_END = -2;
 
 function hexOrRgba(value, fallback) {
   const raw = field(value, 40);
@@ -99,23 +102,45 @@ function normalizeHeroNodes(value) {
   }).filter(Boolean);
 }
 
+function normalizeHeroPoint(value, fallback) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  const rounded = Math.round(parsed);
+  return ((rounded % HERO_POINT_NAMES.length) + HERO_POINT_NAMES.length) % HERO_POINT_NAMES.length;
+}
+
+function normalizeHeroTerminal(value, fallback) {
+  const src = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const angle = clampNumber(src.angle, 0, 359, fallback.angle);
+  return {
+    x: +clampNumber(src.x, -10, 110, fallback.x).toFixed(2),
+    y: +clampNumber(src.y, -10, 110, fallback.y).toFixed(2),
+    angle: Math.round(((angle % 360) + 360) % 360)
+  };
+}
+
 function normalizeHeroConnections(value) {
   if (!Array.isArray(value)) return [];
   const seen = new Set();
   return value.slice(0, 60).map((item, index) => {
     if (!item || typeof item !== "object" || Array.isArray(item)) return null;
-    const from = Number(item.from), to = Number(item.to);
-    if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
-    const f = Math.round(from), t = Math.round(to);
-    if (f < -1 || t < -1 || f > 19 || t > 19 || f === t) return null;
+    const fromRaw = Number(item.from), toRaw = Number(item.to);
+    if (!Number.isFinite(fromRaw) || !Number.isFinite(toRaw)) return null;
+    let f = Math.round(fromRaw), t = Math.round(toRaw);
+    if (t === HERO_START) t = HERO_END;
+    const fromPoint = normalizeHeroPoint(item.fromPoint, item.fromPin === "bottom" ? 2 : 1);
+    const toPoint = normalizeHeroPoint(item.toPoint, 3);
+    if (f < HERO_END || t < HERO_END || f > 19 || t > 19) return null;
+    if (f === t && fromPoint === toPoint) return null;
     let id = field(item.id, 40) || `c${index + 1}`;
     if (seen.has(id)) id = `c${index + 1}`;
     seen.add(id);
     return {
       id,
       from: f,
+      fromPoint,
       to: t,
-      fromPin: item.fromPin === "bottom" ? "bottom" : "right",
+      toPoint,
       preset: field(item.preset, 24) || "custom",
       c1x: clampNumber(item.c1x, -60, 60, 0),
       c1y: clampNumber(item.c1y, -60, 60, 0),
@@ -143,6 +168,8 @@ function normalizeHeroPipeline(value) {
     nodePositions: normalizeHeroPositions(p.nodePositions),
     nodes: normalizeHeroNodes(p.nodes),
     connections: normalizeHeroConnections(p.connections),
+    start: normalizeHeroTerminal(p.start, d.start),
+    end: normalizeHeroTerminal(p.end, d.end),
     graphReady: p.graphReady === true
   };
 }

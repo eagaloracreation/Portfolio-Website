@@ -184,24 +184,41 @@
       background: rgba(40,40,40,0.65);
     }
 
-    .hero-node-pin.in {
-      left: -5.5px;
-      top: 50%;
-      margin-top: -4.5px;
-    }
-    .hero-node-pin.in.extra-1 { top: 28%; margin-top: -4.5px; }
-    .hero-node-pin.in.extra-2 { top: 72%; margin-top: -4.5px; }
+    .hero-node-pin.point-top { left: 50%; top: -5.5px; margin-left: -4.5px; }
+    .hero-node-pin.point-right { right: -5.5px; top: 50%; margin-top: -4.5px; }
+    .hero-node-pin.point-bottom { left: 50%; bottom: -5.5px; margin-left: -4.5px; }
+    .hero-node-pin.point-left { left: -5.5px; top: 50%; margin-top: -4.5px; }
 
-    .hero-node-pin.out {
-      right: -5.5px;
-      top: 50%;
-      margin-top: -4.5px;
+    .hero-terminal {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(20, 20, 20, 0.9);
+      transform: translate(-50%, -50%);
+      z-index: 2;
     }
-    .hero-node-pin.out.bottom {
-      top: auto;
-      bottom: -5.5px;
-      right: 22px;
-      margin-top: 0;
+    .hero-terminal::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.24);
+      transform-origin: 0 50%;
+      transform: rotate(var(--hero-terminal-angle, 0deg));
+    }
+    .hero-terminal-pin {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1px solid #1a1a1a;
+      background: linear-gradient(180deg, #dcdcdc 0%, #9a9a9a 100%);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.5);
+      transform: translate(-50%, -50%);
     }
 
     @media (max-width: 1023px) {
@@ -225,10 +242,10 @@
       .hero-node-label { font-size: 11px; }
       .hero-node-body { padding: 0 9px 0 8px; }
       .hero-node-pin { width: 8px; height: 8px; }
-      .hero-node-pin.in { left: -5px; margin-top: -4px; }
-      .hero-node-pin.in.extra-1, .hero-node-pin.in.extra-2 { margin-top: -4px; }
-      .hero-node-pin.out { right: -5px; margin-top: -4px; }
-      .hero-node-pin.out.bottom { bottom: -5px; right: 18px; }
+      .hero-node-pin.point-top { top: -5px; margin-left: -4px; }
+      .hero-node-pin.point-right { right: -5px; margin-top: -4px; }
+      .hero-node-pin.point-bottom { bottom: -5px; margin-left: -4px; }
+      .hero-node-pin.point-left { left: -5px; margin-top: -4px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1251,7 +1268,7 @@
       const enabled = pipeline.enabled !== false;
       container.style.display = enabled ? "" : "none";
       if (!enabled) {
-        container.querySelectorAll(".hero-node").forEach((node) => node.remove());
+        container.querySelectorAll(".hero-node, .hero-terminal").forEach((node) => node.remove());
         svg.innerHTML = "";
         return;
       }
@@ -1260,12 +1277,38 @@
         ? pipeline.nodes.filter((node) => node && Number.isFinite(Number(node.x)) && Number.isFinite(Number(node.y)))
         : [];
       const useGraph = pipeline.graphReady === true;
+      const HERO_POINTS = ["top", "right", "bottom", "left"];
+      const HERO_DIRECTIONS = [{ x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
+      const heroPointIndex = (value) => {
+        const parsed = Number(value);
+        if (!Number.isFinite(parsed)) return 0;
+        const index = Math.round(parsed);
+        return ((index % HERO_POINTS.length) + HERO_POINTS.length) % HERO_POINTS.length;
+      };
+      const heroTerminal = (value, fallback) => {
+        const raw = value && typeof value === "object" ? value : {};
+        const coord = (key, min, max) => {
+          const parsed = Number(raw[key]);
+          return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback[key];
+        };
+        const angle = Number(raw.angle);
+        return { x: coord("x", -10, 110), y: coord("y", -10, 110), angle: Number.isFinite(angle) ? ((Math.round(angle) % 360) + 360) % 360 : fallback.angle };
+      };
+      const startTerminal = heroTerminal(pipeline.start, { x: -10, y: 50, angle: 0 });
+      const endTerminal = heroTerminal(pipeline.end, { x: 110, y: 50, angle: 180 });
+      const heroTerminalVector = (terminal) => {
+        const radians = (terminal.angle * Math.PI) / 180;
+        return { x: Math.cos(radians), y: Math.sin(radians) };
+      };
       const graphConnections = useGraph && Array.isArray(pipeline.connections)
         ? pipeline.connections.filter((conn) => {
             if (!conn) return false;
-            const f = Math.round(Number(conn.from));
-            const t = Math.round(Number(conn.to));
-            return f >= -1 && t >= -1 && f < savedNodes.length && t < savedNodes.length && f !== t;
+            const fromRaw = Number(conn.from), toRaw = Number(conn.to);
+            if (!Number.isFinite(fromRaw) || !Number.isFinite(toRaw)) return false;
+            const from = Math.round(fromRaw), to = Math.round(toRaw);
+            const valid = (ref) => ref === -1 || ref === -2 || (ref >= 0 && ref < savedNodes.length);
+            if (!valid(from) || !valid(to)) return false;
+            return !(from === to && heroPointIndex(conn.fromPoint) === heroPointIndex(conn.toPoint));
           })
         : [];
       const skills = useGraph
@@ -1306,7 +1349,7 @@
         };
       });
 
-      container.querySelectorAll(".hero-node").forEach((el) => el.remove());
+      container.querySelectorAll(".hero-node, .hero-terminal").forEach((el) => el.remove());
       svg.innerHTML = "";
       svg.setAttribute("viewBox", "0 0 100 100");
       svg.setAttribute("preserveAspectRatio", "none");
@@ -1370,18 +1413,33 @@
         el.innerHTML = `
           <div class="hero-node-bar"></div>
           <div class="hero-node-body">
-            <span class="hero-node-pin in extra-1"></span>
-            <span class="hero-node-pin in"></span>
-            <span class="hero-node-pin in extra-2"></span>
+            ${HERO_POINTS.map((point) => `<span class="hero-node-pin point-${point}"></span>`).join("")}
             <span class="hero-node-label"></span>
-            <span class="hero-node-pin out" data-pin="right"></span>
-            <span class="hero-node-pin out bottom" data-pin="bottom"></span>
           </div>
         `;
         el.querySelector(".hero-node-label").textContent = node.label;
         container.appendChild(el);
         return el;
       });
+
+      const terminalEls = {};
+      const makeTerminal = (which, cfg) => {
+        const item = document.createElement("div");
+        item.className = `hero-terminal hero-terminal-${which}`;
+        item.style.left = `${cfg.x}%`;
+        item.style.top = `${cfg.y}%`;
+        item.style.setProperty("--hero-terminal-angle", `${cfg.angle}deg`);
+        const pin = document.createElement("span");
+        pin.className = "hero-terminal-pin";
+        const vector = heroTerminalVector(cfg);
+        pin.style.left = `calc(50% + ${(vector.x * 17).toFixed(2)}px)`;
+        pin.style.top = `calc(50% + ${(vector.y * 17).toFixed(2)}px)`;
+        item.appendChild(pin);
+        container.appendChild(item);
+        return { el: item, pin };
+      };
+      terminalEls.start = makeTerminal("start", startTerminal);
+      terminalEls.end = makeTerminal("end", endTerminal);
 
       function pinCenter(el) {
         const cRect = container.getBoundingClientRect();
@@ -1394,29 +1452,19 @@
 
       function getNodePins() {
         const cRect = container.getBoundingClientRect();
-        if (!cRect.width || !cRect.height) return layout.map(p => ({ in: p, outRight: p, outBottom: p }));
-        return nodeEls.map((el) => {
-          const inPin = el.querySelector(".hero-node-pin.in:not(.extra-1):not(.extra-2)");
-          const outRight = el.querySelector('.hero-node-pin.out[data-pin="right"]');
-          const outBottom = el.querySelector('.hero-node-pin.out[data-pin="bottom"]');
-          return {
-            in: pinCenter(inPin),
-            outRight: pinCenter(outRight),
-            outBottom: pinCenter(outBottom)
-          };
-        });
+        if (!cRect.width || !cRect.height) return layout.map((p) => HERO_POINTS.map(() => ({ x: p.x, y: p.y })));
+        return nodeEls.map((el) => HERO_POINTS.map((point) => pinCenter(el.querySelector(`.hero-node-pin.point-${point}`))));
       }
 
-      function chooseOutPin(from, to, nextTo) {
-        // Dynamic output: prefer bottom when next is clearly below and not strongly to the right.
-        // Also consider overall flow to avoid awkward loops.
-        const dx = to.in.x - from.outRight.x;
-        const dy = to.in.y - from.outRight.y;
+      function chooseOutPin(from, to) {
+        // Legacy chain fallback: choose the lower point when the next node sits below.
+        const dx = to[3].x - from[1].x;
+        const dy = to[3].y - from[1].y;
         const goingLeft = dx < -8;
         const goingDown = dy > 7;
         const stronglyRight = dx > 12;
-        if (goingDown && (goingLeft || !stronglyRight)) return { pt: from.outBottom, dir: { x: 0, y: 1 } };
-        return { pt: from.outRight, dir: { x: 1, y: 0 } };
+        if (goingDown && (goingLeft || !stronglyRight)) return { pt: from[2], dir: HERO_DIRECTIONS[2] };
+        return { pt: from[1], dir: HERO_DIRECTIONS[1] };
       }
 
       function bezierSmart(a, b, dirA = {x:1,y:0}, dirB = {x:-1,y:0}) {
@@ -1429,57 +1477,68 @@
         return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)}, ${c2.x.toFixed(2)} ${c2.y.toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
       }
 
-      function graphEndpoint(index, pinType, pinPts) {
-        if (index === -1) {
-          if (!pinPts.length) return { x: pinType === "in" ? 110 : -10, y: 50 };
-          if (pinType === "in") {
-            const last = pinPts[pinPts.length - 1].outRight;
-            return { x: Math.min(110, last.x + 18), y: last.y + 2 };
-          }
-          const first = pinPts[0].in;
-          return { x: Math.max(-10, first.x - 18), y: first.y - 2 };
+      function graphEndpoint(ref, point, pinPts) {
+        const index = heroPointIndex(point);
+        if (ref === -1 || ref === -2) {
+          const cfg = ref === -1 ? startTerminal : endTerminal;
+          const term = ref === -1 ? terminalEls.start : terminalEls.end;
+          const center = term && term.pin ? pinCenter(term.pin) : null;
+          if (center) return center;
+          const vector = heroTerminalVector(cfg);
+          return { x: cfg.x + vector.x * 3, y: cfg.y + vector.y * 3 };
         }
-        const point = pinPts[index] || {};
-        if (pinType === "in") return point.in || { x: 50, y: 50 };
-        if (pinType === "bottom") return point.outBottom || point.outRight || { x: 50, y: 50 };
-        return point.outRight || { x: 50, y: 50 };
+        const points = pinPts[ref] || [];
+        return points[index] || points[1] || points[0] || { x: 50, y: 50 };
+      }
+
+      function graphEndpointDirection(ref, point) {
+        if (ref === -1) return heroTerminalVector(startTerminal);
+        if (ref === -2) return heroTerminalVector(endTerminal);
+        return HERO_DIRECTIONS[heroPointIndex(point)];
+      }
+
+      function connectionPath(conn, pinPts) {
+        const a = graphEndpoint(conn.from, conn.fromPoint, pinPts);
+        const b = graphEndpoint(conn.to, conn.toPoint, pinPts);
+        const dirA = graphEndpointDirection(conn.from, conn.fromPoint);
+        const dirB = graphEndpointDirection(conn.to, conn.toPoint);
+        const dist = Math.max(10, Math.hypot(b.x - a.x, b.y - a.y));
+        const handle = Math.min(22, Math.max(8, dist * 0.45));
+        const c1x = Number(conn.c1x), c1y = Number(conn.c1y);
+        const c2x = Number(conn.c2x), c2y = Number(conn.c2y);
+        const c1 = Number.isFinite(c1x) && Number.isFinite(c1y)
+          ? { x: a.x + c1x, y: a.y + c1y }
+          : { x: a.x + dirA.x * handle, y: a.y + dirA.y * handle };
+        const c2 = Number.isFinite(c2x) && Number.isFinite(c2y)
+          ? { x: b.x + c2x, y: b.y + c2y }
+          : { x: b.x + dirB.x * handle, y: b.y + dirB.y * handle };
+        return `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)}, ${c2.x.toFixed(2)} ${c2.y.toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`;
       }
 
       function buildGraphSegments(pinPts) {
-        return graphConnections.map((conn) => {
-          const from = Math.round(Number(conn.from));
-          const to = Math.round(Number(conn.to));
-          const fromPin = conn.fromPin === "bottom" ? "bottom" : "right";
-          const a = graphEndpoint(from, fromPin, pinPts);
-          const b = graphEndpoint(to, "in", pinPts);
-          const c1 = { x: a.x + Number(conn.c1x || 0), y: a.y + Number(conn.c1y || 0) };
-          const c2 = { x: b.x + Number(conn.c2x || 0), y: b.y + Number(conn.c2y || 0) };
-          return {
-            d: `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)}, ${c2.x.toFixed(2)} ${c2.y.toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`,
-            fade: "none",
-            a,
-            b
-          };
-        });
+        return graphConnections.map((conn) => ({
+          d: connectionPath(conn, pinPts),
+          fade: "none",
+          a: graphEndpoint(conn.from, conn.fromPoint, pinPts),
+          b: graphEndpoint(conn.to, conn.toPoint, pinPts)
+        }));
       }
 
       function buildSegments(pinPts) {
-        const firstIn = pinPts[0].in;
-        const last = pinPts[pinPts.length - 1];
-        const leadStart = { x: Math.max(-10, firstIn.x - 18), y: firstIn.y - 2 };
-        const tailFrom = { pt: last.outRight, dir: { x: 1, y: 0 } };
-        const tailEnd = { x: Math.min(110, tailFrom.pt.x + 18), y: tailFrom.pt.y + 2 };
+        const firstIn = pinPts[0][3];
+        const tailFrom = { pt: pinPts[pinPts.length - 1][1], dir: HERO_DIRECTIONS[1] };
+        const leadStart = graphEndpoint(-1, 0, pinPts);
+        const tailEnd = graphEndpoint(-2, 0, pinPts);
 
         const segs = [];
-        segs.push({ d: bezierSmart(leadStart, firstIn, {x:1,y:0}, {x:-1,y:0}), fade: "in", a: leadStart, b: firstIn });
+        segs.push({ d: bezierSmart(leadStart, firstIn, HERO_DIRECTIONS[1], HERO_DIRECTIONS[3]), fade: "in", a: leadStart, b: firstIn });
         for (let i = 0; i < pinPts.length - 1; i++) {
           const from = pinPts[i];
           const to = pinPts[i + 1];
-          const nextTo = pinPts[i + 2];
-          const out = chooseOutPin(from, to, nextTo);
-          segs.push({ d: bezierSmart(out.pt, to.in, out.dir, {x:-1,y:0}), fade: "none", a: out.pt, b: to.in });
+          const out = chooseOutPin(from, to);
+          segs.push({ d: bezierSmart(out.pt, to[3], out.dir, HERO_DIRECTIONS[3]), fade: "none", a: out.pt, b: to[3] });
         }
-        segs.push({ d: bezierSmart(tailFrom.pt, tailEnd, tailFrom.dir, {x:-1,y:0}), fade: "out", a: tailFrom.pt, b: tailEnd });
+        segs.push({ d: bezierSmart(tailFrom.pt, tailEnd, tailFrom.dir, HERO_DIRECTIONS[3]), fade: "out", a: tailFrom.pt, b: tailEnd });
 
         // Position per-segment fade gradients
         fadeGradIn.setAttribute("x1", leadStart.x.toFixed(2));

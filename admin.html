@@ -995,9 +995,10 @@
       transition: transform 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
     }
     .hero-graph-pin:hover { background-color: #ffffff; transform: scale(1.25); }
-    .hero-graph-pin.in { left: -6px; top: 50%; margin-top: -6px; }
-    .hero-graph-pin.out-right { right: -6px; top: 50%; margin-top: -6px; }
-    .hero-graph-pin.out-bottom { bottom: -6px; left: 62%; margin-left: -6px; }
+    .hero-graph-pin.point-top { left: 50%; top: -6px; margin-left: -6px; }
+    .hero-graph-pin.point-right { right: -6px; top: 50%; margin-top: -6px; }
+    .hero-graph-pin.point-bottom { bottom: -6px; left: 50%; margin-left: -6px; }
+    .hero-graph-pin.point-left { left: -6px; top: 50%; margin-top: -6px; }
     .hero-graph-terminal {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -1010,7 +1011,28 @@
       letter-spacing: 0.16em;
       text-transform: uppercase;
       user-select: none;
+      cursor: grab;
     }
+    .hero-graph-terminal.selected { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .hero-graph-terminal.dragging { cursor: grabbing; }
+    .hero-graph-terminal .hero-graph-pin { width: 10px; height: 10px; margin: 0; transform: translate(-50%, -50%); }
+    .hero-graph-rotate {
+      position: absolute;
+      right: -11px;
+      bottom: -11px;
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border-hover);
+      background-color: #151515;
+      color: #9a9a9a;
+      font-size: 11px;
+      line-height: 1;
+      cursor: ew-resize;
+      z-index: 5;
+    }
+    .hero-graph-rotate:hover { border-color: var(--accent); color: var(--accent); }
     .hero-graph-handle {
       position: absolute;
       width: 12px;
@@ -1594,10 +1616,9 @@
             <div>
               <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Home hero</p>
               <h2 class="font-heading text-3xl sm:text-4xl font-semibold tracking-tight mt-3">Hero page</h2>
-              <p class="text-sm text-[#a0a0a0] mt-2">Wire the node network yourself. Drag nodes, connect pins, and shape every curve with its Bézier handles.</p>
+              <p class="text-sm text-[#a0a0a0] mt-2">Wire the network with unlabelled points. Start is the source and End is the destination; drag either terminal to move it, rotate it to control string direction, and shape every curve with its Bézier handles.</p>
             </div>
             <div class="flex items-center gap-3">
-              <button id="heroOpenSiteSettingsBtn" type="button" class="btn-secondary px-4 py-2.5 rounded-lg text-xs font-medium">Appearance</button>
               <button id="heroGraphPublishBtn" type="button" class="btn-primary px-5 py-2.5 rounded-lg text-xs font-semibold" disabled>Publish changes</button>
             </div>
           </div>
@@ -1625,11 +1646,12 @@
                   <div id="heroGraphNodeLayer"></div>
                   <div id="heroGraphHandleLayer"></div>
                 </div>
-                <div class="hero-graph-hint">Drag nodes to move · Drag an output pin onto an input pin to connect · Click a wire to shape it</div>
+                <div class="hero-graph-hint">Drag any node point to another point, Start or End · Select Start/End to move or rotate it · Click a wire to shape it</div>
               </div>
               <div class="hero-graph-legend">
-                <span>□ Skill node</span>
-                <span>● Pin — drag to connect</span>
+                <span>□ Skill node — 4 unlabelled connection points</span>
+                <span>● Point — drag to connect</span>
+                <span>↻ Start/End — source/destination, drag to move, handle to rotate</span>
                 <span>◆ Curve handle — drag to bend</span>
                 <span>Scroll to zoom · drag empty space to pan</span>
               </div>
@@ -1640,9 +1662,77 @@
                 <p class="form-label mb-0">Inspector</p>
                 <span class="text-[10px] text-[#666666]">Nothing selected</span>
               </div>
-              <p class="hero-graph-empty mt-5">Select a node or a connection on the canvas. Connections can be rewired and their curves edited freely.</p>
+              <p class="hero-graph-empty mt-5">Select a node, connection, Start or End terminal on the canvas. Node points are unlabelled and connect freely.</p>
             </aside>
           </div>
+
+          <details class="panel rounded-xl mt-5" open>
+            <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
+              <span>Hero settings</span>
+              <span class="text-xs text-[#666666] font-normal">Content &amp; appearance</span>
+            </summary>
+            <div class="px-6 pb-6 pt-5 border-t border-[#262626] space-y-6">
+              <div class="flex items-center justify-between gap-3">
+                <p class="text-xs text-[#a0a0a0]">All hero content and appearance lives here. Select <span class="text-[#d8b88a]">Start</span> or <span class="text-[#d8b88a]">End</span> on the canvas to move its point or rotate its direction.</p>
+                <label class="inline-flex items-center gap-2 text-xs text-[#a0a0a0]"><input id="heroPipelineEnabled" type="checkbox" data-hero-setting="enabled" /> Enabled</label>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <label class="form-label mb-0">Skills (pipeline nodes)</label>
+                  <button type="button" id="addHeroSkillBtn" class="btn-secondary px-3 py-1.5 text-xs">Add skill</button>
+                </div>
+                <div id="heroSkillsRows" class="space-y-2"></div>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <label class="form-label mb-0">Software</label>
+                  <button type="button" id="addHeroSoftwareBtn" class="btn-secondary px-3 py-1.5 text-xs">Add software</button>
+                </div>
+                <div id="heroSoftwareRows" class="space-y-2"></div>
+              </div>
+
+              <div class="site-fields">
+                <div>
+                  <label class="form-label" for="heroBgColor">Pipeline background</label>
+                  <input id="heroBgColor" class="form-input" type="text" data-hero-setting="bgColor" placeholder="transparent or rgba(...)" />
+                </div>
+                <div>
+                  <label class="form-label" for="heroNodeOpacity">Node opacity</label>
+                  <input id="heroNodeOpacity" class="form-input" type="number" min="0.1" max="1" step="0.05" data-hero-setting="nodeOpacity" />
+                </div>
+                <div>
+                  <label class="form-label" for="heroNodeColor">Node background</label>
+                  <input id="heroNodeColor" class="form-input" type="color" data-hero-setting="nodeColor" />
+                </div>
+                <div>
+                  <label class="form-label" for="heroNodeBorderColor">Node border</label>
+                  <input id="heroNodeBorderColor" class="form-input" type="color" data-hero-setting="nodeBorderColor" />
+                </div>
+                <div>
+                  <label class="form-label" for="heroNodeTextColor">Node text</label>
+                  <input id="heroNodeTextColor" class="form-input" type="color" data-hero-setting="nodeTextColor" />
+                </div>
+                <div>
+                  <label class="form-label" for="heroNodeBarColor">Node bar/accent</label>
+                  <input id="heroNodeBarColor" class="form-input" type="color" data-hero-setting="nodeBarColor" />
+                </div>
+                <div>
+                  <label class="form-label" for="heroPathColor">String color</label>
+                  <input id="heroPathColor" class="form-input" type="text" data-hero-setting="pathColor" placeholder="rgba(155,155,155,0.22)" />
+                </div>
+                <div>
+                  <label class="form-label" for="heroPulseColor">Pulse color</label>
+                  <input id="heroPulseColor" class="form-input" type="text" data-hero-setting="pulseColor" placeholder="rgba(255,214,150,0.95)" />
+                </div>
+                <div class="flex items-end">
+                  <label class="inline-flex items-center gap-2 text-xs text-[#a0a0a0] pb-3"><input id="heroPulseEnabled" type="checkbox" data-hero-setting="pulseEnabled" /> Pulse enabled</label>
+                </div>
+              </div>
+              <p class="settings-note">Colors accept hex (#rrggbb) or rgba(). Node shadow is removed by design to blend with the background.</p>
+            </div>
+          </details>
         </section>
 
         <section id="view-site" class="view hidden">
@@ -1817,87 +1907,6 @@
                   <label class="form-label" for="siteCopyright">Footer copyright</label>
                   <input id="siteCopyright" class="form-input" type="text" maxlength="200" data-setting="copyright" placeholder="© 2026 Atharva Muthal" />
                 </div>
-              </div>
-            </details>
-
-            <details class="panel rounded-xl xl:col-span-2" open>
-              <summary class="px-6 py-5 text-sm font-medium flex items-center justify-between gap-4">
-                <span>Hero pipeline &amp; skills</span>
-                <span class="text-xs text-[#666666] font-normal">Home hero</span>
-              </summary>
-              <div class="px-6 pb-6 pt-5 border-t border-[#262626] space-y-6">
-                <div class="flex items-center justify-between gap-3">
-                  <p class="text-xs text-[#a0a0a0]">Edit the floating Fusion-style pipeline shown in the home hero. Use the <button type="button" class="text-[#d8b88a] hover:underline" data-nav="hero">Hero page</button> editor to wire nodes and shape curves.</p>
-                  <label class="inline-flex items-center gap-2 text-xs text-[#a0a0a0]"><input id="heroPipelineEnabled" type="checkbox" data-hero-setting="enabled" /> Enabled</label>
-                </div>
-
-                <div>
-                  <div class="flex items-center justify-between mb-3">
-                    <label class="form-label mb-0">Skills (pipeline nodes)</label>
-                    <button type="button" id="addHeroSkillBtn" class="btn-secondary px-3 py-1.5 text-xs">Add skill</button>
-                  </div>
-                  <div id="heroSkillsRows" class="space-y-2"></div>
-                </div>
-
-                <div>
-                  <div class="flex items-center justify-between mb-3">
-                    <label class="form-label mb-0">Software</label>
-                    <button type="button" id="addHeroSoftwareBtn" class="btn-secondary px-3 py-1.5 text-xs">Add software</button>
-                  </div>
-                  <div id="heroSoftwareRows" class="space-y-2"></div>
-                </div>
-
-                <div>
-                  <div class="flex items-center justify-between mb-3">
-                    <label class="form-label mb-0">Visual node editor</label>
-                    <div class="flex items-center gap-2">
-                      <button type="button" id="resetHeroPositionsBtn" class="btn-secondary px-3 py-1.5 text-xs">Reset positions</button>
-                    </div>
-                  </div>
-                  <p class="text-xs text-[#666666] mb-3">Drag nodes to set their position. Positions are saved per skill order and used on the home hero.</p>
-                  <div id="heroVisualEditor" style="position:relative;width:100%;height:420px;border:1px solid #262626;background:#111;overflow:hidden;border-radius:8px;">
-                    <svg id="heroVisualSvg" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></svg>
-                  </div>
-                </div>
-
-                <div class="site-fields">
-                  <div>
-                    <label class="form-label" for="heroBgColor">Pipeline background</label>
-                    <input id="heroBgColor" class="form-input" type="text" data-hero-setting="bgColor" placeholder="transparent or rgba(...)" />
-                  </div>
-                  <div>
-                    <label class="form-label" for="heroNodeOpacity">Node opacity</label>
-                    <input id="heroNodeOpacity" class="form-input" type="number" min="0.1" max="1" step="0.05" data-hero-setting="nodeOpacity" />
-                  </div>
-                  <div>
-                    <label class="form-label" for="heroNodeColor">Node background</label>
-                    <input id="heroNodeColor" class="form-input" type="color" data-hero-setting="nodeColor" />
-                  </div>
-                  <div>
-                    <label class="form-label" for="heroNodeBorderColor">Node border</label>
-                    <input id="heroNodeBorderColor" class="form-input" type="color" data-hero-setting="nodeBorderColor" />
-                  </div>
-                  <div>
-                    <label class="form-label" for="heroNodeTextColor">Node text</label>
-                    <input id="heroNodeTextColor" class="form-input" type="color" data-hero-setting="nodeTextColor" />
-                  </div>
-                  <div>
-                    <label class="form-label" for="heroNodeBarColor">Node bar/accent</label>
-                    <input id="heroNodeBarColor" class="form-input" type="color" data-hero-setting="nodeBarColor" />
-                  </div>
-                  <div>
-                    <label class="form-label" for="heroPathColor">String color</label>
-                    <input id="heroPathColor" class="form-input" type="text" data-hero-setting="pathColor" placeholder="rgba(155,155,155,0.22)" />
-                  </div>
-                  <div>
-                    <label class="form-label" for="heroPulseColor">Pulse color</label>
-                    <input id="heroPulseColor" class="form-input" type="text" data-hero-setting="pulseColor" placeholder="rgba(255,214,150,0.95)" />
-                  </div>
-                  <div class="flex items-end">
-                    <label class="inline-flex items-center gap-2 text-xs text-[#a0a0a0] pb-3"><input id="heroPulseEnabled" type="checkbox" data-hero-setting="pulseEnabled" /> Pulse enabled</label>
-                  </div>
-                </div>
-                <p class="settings-note">Colors accept hex (#rrggbb) or rgba(). Node shadow is removed by design to blend with background.</p>
               </div>
             </details>
 
@@ -2362,8 +2371,11 @@
 
     const DEFAULT_HERO_SKILLS = ["3D Modelling", "Shading & Texturing", "3D Animation", "3D Tracking", "Lighting", "Rendering", "Compositing", "Sound Design"];
     const DEFAULT_HERO_SOFTWARE = [{ name: "Blender", detail: "3D & Animation" }, { name: "DaVinci Resolve", detail: "Color & Editing" }];
-    const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: [], nodes: [], connections: [], graphReady: false };
+    const DEFAULT_HERO_PIPELINE = { enabled: true, bgColor: "rgba(0,0,0,0)", nodeColor: "#3a3a3a", nodeBorderColor: "#5a5a5a", nodeTextColor: "#efefef", nodeBarColor: "#d8b88a", nodeOpacity: 0.72, pathColor: "rgba(155,155,155,0.22)", pulseColor: "rgba(255,214,150,0.95)", pulseEnabled: true, nodePositions: [], nodes: [], connections: [], start: { x: 12, y: 14, angle: 0 }, end: { x: 90, y: 88, angle: 180 }, graphReady: false };
     const HERO_BASE_POSITIONS = [{ x: 28, y: 14 }, { x: 56, y: 20 }, { x: 80, y: 30 }, { x: 62, y: 44 }, { x: 34, y: 54 }, { x: 72, y: 62 }, { x: 46, y: 76 }, { x: 78, y: 88 }];
+    const HERO_POINT_NAMES = ["top", "right", "bottom", "left"];
+    const HERO_START = -1;
+    const HERO_END = -2;
     const HERO_CURVE_PRESETS = ["smooth", "straight", "ease-in", "ease-out", "s-curve", "arc"];
 
     function hexOrRgba(value, fallback) {
@@ -2420,23 +2432,45 @@
       }).filter(Boolean);
     }
 
+    function normalizeHeroPoint(value, fallback) {
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) return fallback;
+      const rounded = Math.round(parsed);
+      return ((rounded % HERO_POINT_NAMES.length) + HERO_POINT_NAMES.length) % HERO_POINT_NAMES.length;
+    }
+
+    function normalizeHeroTerminal(value, fallback) {
+      const src = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+      const angle = clampNumber(src.angle, 0, 359, fallback.angle);
+      return {
+        x: +clampNumber(src.x, -10, 110, fallback.x).toFixed(2),
+        y: +clampNumber(src.y, -10, 110, fallback.y).toFixed(2),
+        angle: Math.round(((angle % 360) + 360) % 360)
+      };
+    }
+
     function normalizeHeroConnections(value) {
       if (!Array.isArray(value)) return [];
       const seen = new Set();
       return value.slice(0, 60).map((item, index) => {
         if (!item || typeof item !== "object" || Array.isArray(item)) return null;
-        const from = Number(item.from), to = Number(item.to);
-        if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
-        const f = Math.round(from), t = Math.round(to);
-        if (f < -1 || t < -1 || f > 19 || t > 19 || f === t) return null;
+        const fromRaw = Number(item.from), toRaw = Number(item.to);
+        if (!Number.isFinite(fromRaw) || !Number.isFinite(toRaw)) return null;
+        let f = Math.round(fromRaw), t = Math.round(toRaw);
+        if (t === HERO_START) t = HERO_END; // legacy end terminal
+        const fromPoint = normalizeHeroPoint(item.fromPoint, item.fromPin === "bottom" ? 2 : 1);
+        const toPoint = normalizeHeroPoint(item.toPoint, 3); // legacy input was left
+        if (f < HERO_END || t < HERO_END || f > 19 || t > 19) return null;
+        if (f === t && fromPoint === toPoint) return null;
         let id = String(item.id ?? "").trim().slice(0, 40) || `c${index + 1}`;
         if (seen.has(id)) id = `c${index + 1}`;
         seen.add(id);
         return {
           id,
           from: f,
+          fromPoint,
           to: t,
-          fromPin: item.fromPin === "bottom" ? "bottom" : "right",
+          toPoint,
           preset: HERO_CURVE_PRESETS.includes(item.preset) ? item.preset : "custom",
           c1x: clampNumber(item.c1x, -60, 60, 0),
           c1y: clampNumber(item.c1y, -60, 60, 0),
@@ -2464,6 +2498,8 @@
         nodePositions: normalizeHeroPositions(p.nodePositions),
         nodes: normalizeHeroNodes(p.nodes),
         connections: normalizeHeroConnections(p.connections),
+        start: normalizeHeroTerminal(p.start, d.start),
+        end: normalizeHeroTerminal(p.end, d.end),
         graphReady: p.graphReady === true
       };
     }
@@ -3622,104 +3658,6 @@
       setVal("heroPathColor", p.pathColor);
       setVal("heroPulseColor", p.pulseColor);
       setVal("heroPulseEnabled", p.pulseEnabled);
-      renderHeroVisualEditor();
-    }
-
-    function drawHeroMiniLines(pos, p) {
-      const svg = el("heroVisualSvg");
-      if (!svg) return;
-      svg.innerHTML = "";
-      svg.setAttribute("viewBox", "0 0 100 100");
-      svg.setAttribute("preserveAspectRatio", "none");
-      const ns = "http://www.w3.org/2000/svg";
-      const nodes = p.nodes && p.nodes.length ? p.nodes : pos.map((point) => ({ ...point }));
-      const addPath = (d) => {
-        const path = document.createElementNS(ns, "path");
-        path.setAttribute("d", d);
-        path.setAttribute("fill", "none");
-        path.setAttribute("stroke", p.pathColor || "rgba(155,155,155,0.35)");
-        path.setAttribute("stroke-width", "0.6");
-        svg.appendChild(path);
-      };
-
-      if (p.graphReady && Array.isArray(p.connections)) {
-        p.connections.forEach((conn) => {
-          const a = heroApproxEndpoint(nodes, conn.from, conn.fromPin);
-          const b = heroApproxEndpoint(nodes, conn.to, "in");
-          const c1 = { x: a.x + Number(conn.c1x || 0), y: a.y + Number(conn.c1y || 0) };
-          const c2 = { x: b.x + Number(conn.c2x || 0), y: b.y + Number(conn.c2y || 0) };
-          addPath(`M ${a.x} ${a.y} C ${c1.x} ${c1.y}, ${c2.x} ${c2.y}, ${b.x} ${b.y}`);
-        });
-        return;
-      }
-
-      for (let i = 0; i < pos.length - 1; i++) {
-        const a = pos[i], b = pos[i+1];
-        const dx = Math.max(8, Math.abs(b.x - a.x) * 0.45 + 6);
-        addPath(`M ${a.x} ${a.y} C ${a.x+dx} ${a.y}, ${b.x-dx} ${b.y}, ${b.x} ${b.y}`);
-      }
-    }
-
-    function renderHeroVisualEditor() {
-      const wrap = el("heroVisualEditor");
-      const svg = el("heroVisualSvg");
-      if (!wrap || !svg || !settingsDraft) return;
-      const skills = settingsDraft.heroSkills || [];
-      const p = settingsDraft.heroPipeline || (settingsDraft.heroPipeline = {});
-      const pos = Array.isArray(p.nodePositions) ? p.nodePositions : (p.nodePositions = []);
-      // Ensure positions exist
-      const basePos = [{x:28,y:14},{x:56,y:20},{x:80,y:30},{x:62,y:44},{x:34,y:54},{x:72,y:62},{x:46,y:76},{x:78,y:88}];
-      while (pos.length < skills.length) {
-        const bp = basePos[pos.length % basePos.length];
-        const i = pos.length;
-        pos.push({ x: i >= basePos.length ? 20 + ((i * 17) % 60) : bp.x, y: i >= basePos.length ? 10 + ((i * 10) % 80) : bp.y });
-      }
-      if (pos.length > skills.length) pos.length = skills.length;
-
-      wrap.querySelectorAll(".hero-ve-node").forEach(n => n.remove());
-      drawHeroMiniLines(pos, p);
-
-      skills.forEach((skill, i) => {
-        const pt = pos[i];
-        const node = document.createElement("div");
-        node.className = "hero-ve-node";
-        node.style.cssText = `position:absolute;left:${pt.x}%;top:${pt.y}%;transform:translate(-50%,-50%);padding:6px 10px;border-radius:4px;border:1px solid ${p.nodeBorderColor||"#5a5a5a"};background:${p.nodeColor||"#3a3a3a"};color:${p.nodeTextColor||"#efefef"};font-size:11px;white-space:nowrap;cursor:grab;user-select:none;opacity:${p.nodeOpacity ?? 0.72};box-shadow:none;`;
-        node.innerHTML = `<span style="display:inline-block;width:4px;height:14px;background:${p.nodeBarColor||"#d8b88a"};vertical-align:middle;margin-right:6px;border-radius:2px;"></span>${escapeHtml(skill)}`;
-        node.addEventListener("pointerdown", (e) => startHeroNodeDrag(e, i));
-        wrap.appendChild(node);
-      });
-    }
-
-    function startHeroNodeDrag(e, index) {
-      e.preventDefault();
-      const wrap = el("heroVisualEditor");
-      const node = e.currentTarget;
-      node.setPointerCapture(e.pointerId);
-      node.style.cursor = "grabbing";
-      const onMove = (ev) => {
-        const r = wrap.getBoundingClientRect();
-        let x = ((ev.clientX - r.left) / r.width) * 100;
-        let y = ((ev.clientY - r.top) / r.height) * 100;
-        x = Math.min(98, Math.max(2, x));
-        y = Math.min(98, Math.max(2, y));
-        const px = +x.toFixed(2);
-        const py = +y.toFixed(2);
-        const p = settingsDraft.heroPipeline;
-        p.nodePositions[index] = { x: px, y: py };
-        if (p.nodes && p.nodes[index]) { p.nodes[index].x = px; p.nodes[index].y = py; }
-        node.style.left = x + "%";
-        node.style.top = y + "%";
-        drawHeroMiniLines(p.nodePositions, p);
-      };
-      const onUp = () => {
-        node.style.cursor = "grab";
-        node.removeEventListener("pointermove", onMove);
-        node.removeEventListener("pointerup", onUp);
-        updateStatus();
-        scheduleHistory();
-      };
-      node.addEventListener("pointermove", onMove);
-      node.addEventListener("pointerup", onUp);
     }
 
     // ---------- Hero page node graph ----------
@@ -3756,36 +3694,84 @@
       return `${prefix}${max + 1}`;
     }
 
-    function heroApproxEndpoint(nodes, index, pinType) {
-      const list = Array.isArray(nodes) ? nodes : [];
-      if (index === -1) {
-        if (pinType === "in") {
-          const last = list[list.length - 1] || { x: 80, y: 50 };
-          return { x: Math.min(110, last.x + 16), y: last.y };
-        }
-        const first = list[0] || { x: 20, y: 50 };
-        return { x: Math.max(-10, first.x - 16), y: first.y };
-      }
-      const node = list[index] || { x: 50, y: 50 };
-      if (pinType === "in") return { x: node.x - 8, y: node.y };
-      if (pinType === "bottom") return { x: node.x + 6, y: node.y + 7 };
-      return { x: node.x + 8, y: node.y };
+    function heroPointVector(point) {
+      return [
+        { x: 0, y: -1 },
+        { x: 1, y: 0 },
+        { x: 0, y: 1 },
+        { x: -1, y: 0 }
+      ][((Number(point) || 0) % 4 + 4) % 4];
     }
 
-    function heroApplyCurvePreset(conn, preset, nodes) {
-      const a = heroApproxEndpoint(nodes, conn.from, conn.fromPin);
-      const b = heroApproxEndpoint(nodes, conn.to, "in");
+    function heroTerminalVector(terminal) {
+      const radians = (Number(terminal && terminal.angle ? terminal.angle : 0) * Math.PI) / 180;
+      return { x: Math.cos(radians), y: Math.sin(radians) };
+    }
+
+    function heroAngleDelta(from, to) {
+      return ((Number(to) - Number(from) + 540) % 360) - 180;
+    }
+
+    function heroRotateHandle(x, y, degrees) {
+      const radians = (degrees * Math.PI) / 180;
+      const cos = Math.cos(radians), sin = Math.sin(radians);
+      return {
+        x: +(Number(x) * cos - Number(y) * sin).toFixed(2),
+        y: +(Number(x) * sin + Number(y) * cos).toFixed(2)
+      };
+    }
+
+    function heroRotateTerminalHandles(p, which, delta) {
+      if (!delta) return;
+      const ref = which === "start" ? HERO_START : HERO_END;
+      (p.connections || []).forEach((conn) => {
+        if (conn.from === ref) {
+          const rotated = heroRotateHandle(conn.c1x, conn.c1y, delta);
+          conn.c1x = rotated.x;
+          conn.c1y = rotated.y;
+          conn.preset = "custom";
+        }
+        if (conn.to === ref) {
+          const rotated = heroRotateHandle(conn.c2x, conn.c2y, delta);
+          conn.c2x = rotated.x;
+          conn.c2y = rotated.y;
+          conn.preset = "custom";
+        }
+      });
+    }
+
+    function heroEndpointVector(ref, point, p) {
+      if (ref === HERO_START) return heroTerminalVector(p.start);
+      if (ref === HERO_END) return heroTerminalVector(p.end);
+      return heroPointVector(point);
+    }
+
+    function heroApproxEndpoint(ref, point, p) {
+      const vector = heroEndpointVector(ref, point, p);
+      if (ref === HERO_START || ref === HERO_END) {
+        const terminal = ref === HERO_START ? p.start : p.end;
+        return { x: terminal.x + vector.x * 3, y: terminal.y + vector.y * 3 };
+      }
+      const node = (p.nodes || [])[ref] || { x: 50, y: 50 };
+      return { x: node.x + vector.x * 8, y: node.y + vector.y * 6 };
+    }
+
+    function heroApplyCurvePreset(conn, preset, p) {
+      const a = heroApproxEndpoint(conn.from, conn.fromPoint, p);
+      const b = heroApproxEndpoint(conn.to, conn.toPoint, p);
+      const dA = heroEndpointVector(conn.from, conn.fromPoint, p);
+      const dB = heroEndpointVector(conn.to, conn.toPoint, p);
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const dist = Math.max(10, Math.hypot(dx, dy));
       const handle = Math.min(22, Math.max(8, dist * 0.45));
-      let c1 = conn.fromPin === "bottom" ? { x: 0, y: handle } : { x: handle, y: 0 };
-      let c2 = { x: -handle, y: 0 };
+      let c1 = { x: dA.x * handle, y: dA.y * handle };
+      let c2 = { x: dB.x * handle, y: dB.y * handle };
       if (preset === "straight") { c1 = { x: dx / 3, y: dy / 3 }; c2 = { x: -dx / 3, y: -dy / 3 }; }
-      if (preset === "ease-in") { c1 = { x: dx * 0.6, y: dy * 0.1 }; c2 = { x: 0, y: 0 }; }
-      if (preset === "ease-out") { c1 = { x: 0, y: 0 }; c2 = { x: -dx * 0.6, y: -dy * 0.1 }; }
-      if (preset === "s-curve") { c1 = { x: dx * 0.6, y: -dy * 0.25 }; c2 = { x: -dx * 0.6, y: dy * 0.25 }; }
-      if (preset === "arc") { c1 = { x: 0, y: dy * 0.6 }; c2 = { x: 0, y: -dy * 0.6 }; }
+      if (preset === "ease-in") { c1 = { x: dA.x * handle * 1.3, y: dA.y * handle * 1.3 }; c2 = { x: 0, y: 0 }; }
+      if (preset === "ease-out") { c1 = { x: 0, y: 0 }; c2 = { x: dB.x * handle * 1.3, y: dB.y * handle * 1.3 }; }
+      if (preset === "s-curve") { c1 = { x: dA.x * handle + dx * 0.12, y: dA.y * handle - dy * 0.12 }; c2 = { x: dB.x * handle - dx * 0.12, y: dB.y * handle + dy * 0.12 }; }
+      if (preset === "arc") { c1 = { x: dA.x * handle * 0.35 + dx * 0.25, y: dA.y * handle * 0.35 + dy * 0.25 }; c2 = { x: dB.x * handle * 0.35 - dx * 0.25, y: dB.y * handle * 0.35 - dy * 0.25 }; }
       conn.c1x = +clampNumber(c1.x, -60, 60, 0).toFixed(2);
       conn.c1y = +clampNumber(c1.y, -60, 60, 0).toFixed(2);
       conn.c2x = +clampNumber(c2.x, -60, 60, 0).toFixed(2);
@@ -3793,17 +3779,17 @@
       conn.preset = HERO_CURVE_PRESETS.includes(preset) ? preset : "custom";
     }
 
-    function heroDefaultConnections(nodes) {
+    function heroDefaultConnections(nodes, p) {
       const list = [];
       if (!nodes.length) return list;
-      const add = (from, fromPin, to) => {
-        const conn = { id: `c${list.length + 1}`, from, to, fromPin, preset: "smooth", c1x: 0, c1y: 0, c2x: 0, c2y: 0 };
-        heroApplyCurvePreset(conn, "smooth", nodes);
+      const add = (from, fromPoint, to, toPoint) => {
+        const conn = { id: `c${list.length + 1}`, from, fromPoint, to, toPoint, preset: "smooth", c1x: 0, c1y: 0, c2x: 0, c2y: 0 };
+        heroApplyCurvePreset(conn, "smooth", p);
         list.push(conn);
       };
-      add(-1, "right", 0);
-      for (let i = 0; i < nodes.length - 1; i++) add(i, "right", i + 1);
-      add(nodes.length - 1, "right", -1);
+      add(HERO_START, 0, 0, 3);
+      for (let i = 0; i < nodes.length - 1; i++) add(i, 1, i + 1, 3);
+      add(nodes.length - 1, 1, HERO_END, 0);
       return list;
     }
 
@@ -3838,11 +3824,12 @@
       });
       p.nodes = nodes;
       p.nodePositions = nodes.map((node) => ({ x: node.x, y: node.y }));
+      p.start = normalizeHeroTerminal(p.start, DEFAULT_HERO_PIPELINE.start);
+      p.end = normalizeHeroTerminal(p.end, DEFAULT_HERO_PIPELINE.end);
       const count = nodes.length;
-      p.connections = normalizeHeroConnections(p.connections).filter((conn) =>
-        (conn.from === -1 || conn.from < count) && (conn.to === -1 || conn.to < count)
-      );
-      if (!p.graphReady && !p.connections.length && count) p.connections = heroDefaultConnections(nodes);
+      const validRef = (ref) => ref === HERO_START || ref === HERO_END || (ref >= 0 && ref < count);
+      p.connections = normalizeHeroConnections(p.connections).filter((conn) => validRef(conn.from) && validRef(conn.to));
+      if (!p.graphReady && !p.connections.length && count) p.connections = heroDefaultConnections(nodes, p);
       p.graphReady = true;
       return p;
     }
@@ -3867,9 +3854,8 @@
       }
       p.nodes.forEach((node, i) => { node.label = skills[i] || node.label; });
       const count = p.nodes.length;
-      p.connections = (p.connections || []).filter((conn) =>
-        (conn.from === -1 || conn.from < count) && (conn.to === -1 || conn.to < count)
-      );
+      const validRef = (ref) => ref === HERO_START || ref === HERO_END || (ref >= 0 && ref < count);
+      p.connections = (p.connections || []).filter((conn) => validRef(conn.from) && validRef(conn.to));
       p.nodePositions = p.nodes.map((node) => ({ x: node.x, y: node.y }));
     }
 
@@ -3894,29 +3880,35 @@
       };
     }
 
-    function heroEndpoint(index, pinType, nodes) {
-      if (index === -1) {
-        const terminal = pinType === "in" ? heroTerminalEls.end : heroTerminalEls.start;
-        const selector = pinType === "in" ? '[data-hero-pin="in"]' : '[data-hero-pin="out-right"]';
-        const point = terminal && heroPinCenter(terminal.querySelector(selector));
-        return point || heroApproxEndpoint(nodes, -1, pinType);
+    function heroEndpoint(ref, point, p) {
+      if (ref === HERO_START || ref === HERO_END) {
+        const terminal = ref === HERO_START ? heroTerminalEls.start : heroTerminalEls.end;
+        const pin = terminal && terminal.querySelector("[data-hero-point]");
+        const center = pin && heroPinCenter(pin);
+        return center || heroApproxEndpoint(ref, point, p);
       }
-      const list = Array.isArray(nodes) ? nodes : [];
-      const nodeEl = heroNodeEls[index];
-      const selector = pinType === "bottom" ? '[data-hero-pin="out-bottom"]' : pinType === "in" ? '[data-hero-pin="in"]' : '[data-hero-pin="out-right"]';
-      const point = nodeEl && heroPinCenter(nodeEl.querySelector(selector));
-      return point || heroApproxEndpoint(list, index, pinType);
+      const nodeEl = heroNodeEls[ref];
+      const pin = nodeEl && nodeEl.querySelector(`[data-hero-point="${point}"]`);
+      const center = pin && heroPinCenter(pin);
+      return center || heroApproxEndpoint(ref, point, p);
     }
 
-    function heroConnectionGeometry(conn, nodes) {
-      const a = heroEndpoint(conn.from, conn.fromPin, nodes);
-      const b = heroEndpoint(conn.to, "in", nodes);
+    function heroConnectionGeometry(conn, p) {
+      const a = heroEndpoint(conn.from, conn.fromPoint, p);
+      const b = heroEndpoint(conn.to, conn.toPoint, p);
       const c1 = { x: a.x + Number(conn.c1x || 0), y: a.y + Number(conn.c1y || 0) };
       const c2 = { x: b.x + Number(conn.c2x || 0), y: b.y + Number(conn.c2y || 0) };
       return {
         a, b, c1, c2,
         d: `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${c1.x.toFixed(2)} ${c1.y.toFixed(2)}, ${c2.x.toFixed(2)} ${c2.y.toFixed(2)}, ${b.x.toFixed(2)} ${b.y.toFixed(2)}`
       };
+    }
+
+    function heroEndpointLabel(ref, point, p) {
+      if (ref === HERO_START) return "Start";
+      if (ref === HERO_END) return "End";
+      const node = (p.nodes || [])[ref] || {};
+      return `${node.label || `Node ${ref + 1}`} · ${HERO_POINT_NAMES[point] || "point"}`;
     }
 
     function drawHeroGraph() {
@@ -3931,7 +3923,7 @@
       handleLayer.innerHTML = "";
 
       (p.connections || []).forEach((conn) => {
-        const geo = heroConnectionGeometry(conn, nodes);
+        const geo = heroConnectionGeometry(conn, p);
         const selected = heroSelection && heroSelection.type === "connection" && heroSelection.id === conn.id;
         const wire = document.createElementNS(ns, "path");
         wire.setAttribute("d", geo.d);
@@ -3948,9 +3940,10 @@
       });
 
       if (heroLinkDraft) {
-        const a = heroEndpoint(heroLinkDraft.from, heroLinkDraft.fromPin, nodes);
+        const a = heroEndpoint(heroLinkDraft.from, heroLinkDraft.fromPoint, p);
+        const dir = heroEndpointVector(heroLinkDraft.from, heroLinkDraft.fromPoint, p);
         const draft = document.createElementNS(ns, "path");
-        draft.setAttribute("d", `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${(a.x + 12).toFixed(2)} ${a.y.toFixed(2)}, ${(heroLinkDraft.x - 12).toFixed(2)} ${heroLinkDraft.y.toFixed(2)}, ${heroLinkDraft.x.toFixed(2)} ${heroLinkDraft.y.toFixed(2)}`);
+        draft.setAttribute("d", `M ${a.x.toFixed(2)} ${a.y.toFixed(2)} C ${(a.x + dir.x * 12).toFixed(2)} ${(a.y + dir.y * 12).toFixed(2)}, ${(heroLinkDraft.x - dir.x * 12).toFixed(2)} ${(heroLinkDraft.y - dir.y * 12).toFixed(2)}, ${heroLinkDraft.x.toFixed(2)} ${heroLinkDraft.y.toFixed(2)}`);
         draft.setAttribute("class", "hero-graph-wire selected");
         draft.setAttribute("stroke-dasharray", "5 4");
         draft.setAttribute("vector-effect", "non-scaling-stroke");
@@ -3961,7 +3954,7 @@
         ? (p.connections || []).find((conn) => conn.id === heroSelection.id)
         : null;
       if (!selectedConn) return;
-      const geo = heroConnectionGeometry(selectedConn, nodes);
+      const geo = heroConnectionGeometry(selectedConn, p);
       [["c1", geo.a, geo.c1], ["c2", geo.b, geo.c2]].forEach(([key, from, to]) => {
         const guide = document.createElementNS(ns, "line");
         guide.setAttribute("x1", String(from.x));
@@ -3981,6 +3974,14 @@
       });
     }
 
+    function positionHeroTerminalPin(termEl, terminal) {
+      const pin = termEl && termEl.querySelector("[data-hero-point]");
+      if (!pin) return;
+      const vector = heroTerminalVector(terminal);
+      pin.style.left = `calc(50% + ${(vector.x * 17).toFixed(2)}px)`;
+      pin.style.top = `calc(50% + ${(vector.y * 17).toFixed(2)}px)`;
+    }
+
     function renderHeroGraphNodes() {
       if (!heroGraphReady()) return;
       const p = heroPipeline();
@@ -3996,36 +3997,31 @@
         item.style.left = `${node.x}%`;
         item.style.top = `${node.y}%`;
         item.innerHTML = '<span class="hero-graph-node-bar"></span><span class="hero-graph-node-label"></span>' +
-          '<span class="hero-graph-pin in" data-hero-pin="in" title="Input"></span>' +
-          '<span class="hero-graph-pin out-right" data-hero-pin="out-right" title="Output — right"></span>' +
-          '<span class="hero-graph-pin out-bottom" data-hero-pin="out-bottom" title="Output — bottom"></span>';
+          HERO_POINT_NAMES.map((name, point) => `<span class="hero-graph-pin point-${name}" data-hero-point="${point}" title="Connection point"></span>`).join("");
         item.querySelector(".hero-graph-node-label").textContent = node.label;
         item.addEventListener("pointerdown", (event) => startHeroGraphNodeDrag(event, index));
         layer.appendChild(item);
         heroNodeEls.push(item);
       });
 
-      const first = nodes[0] || { x: 20, y: 50 };
-      const last = nodes[nodes.length - 1] || { x: 80, y: 50 };
-      const start = document.createElement("div");
-      start.className = "hero-graph-terminal";
-      start.setAttribute("data-hero-terminal", "start");
-      start.style.left = `${clampNumber(first.x - 16, 2, 98, 2)}%`;
-      start.style.top = `${clampNumber(first.y, 2, 98, 50)}%`;
-      start.innerHTML = '<span>Start</span><span class="hero-graph-pin out-right" data-hero-pin="out-right" title="Start output"></span>';
-      layer.appendChild(start);
-      const end = document.createElement("div");
-      end.className = "hero-graph-terminal";
-      end.setAttribute("data-hero-terminal", "end");
-      end.style.left = `${clampNumber(last.x + 16, 2, 98, 98)}%`;
-      end.style.top = `${clampNumber(last.y, 2, 98, 50)}%`;
-      end.innerHTML = '<span class="hero-graph-pin in" data-hero-pin="in" title="End input"></span><span>End</span>';
-      layer.appendChild(end);
-      heroTerminalEls = { start, end };
+      const makeTerminal = (which, label) => {
+        const terminal = p[which] || (which === "start" ? DEFAULT_HERO_PIPELINE.start : DEFAULT_HERO_PIPELINE.end);
+        const item = document.createElement("div");
+        item.className = "hero-graph-terminal";
+        item.setAttribute("data-hero-terminal", which);
+        item.style.left = `${terminal.x}%`;
+        item.style.top = `${terminal.y}%`;
+        item.innerHTML = `<span>${label}</span><span class="hero-graph-pin" data-hero-point="0" title="Connection point"></span><span class="hero-graph-rotate" data-hero-rotate="${which}" title="Rotate connection point">↻</span>`;
+        positionHeroTerminalPin(item, terminal);
+        item.addEventListener("pointerdown", (event) => startHeroGraphTerminalDrag(event, which));
+        layer.appendChild(item);
+        return item;
+      };
+      heroTerminalEls = { start: makeTerminal("start", "Start"), end: makeTerminal("end", "End") };
     }
 
     function startHeroGraphNodeDrag(event, index) {
-      if (event.target.closest("[data-hero-pin]")) return;
+      if (event.target.closest("[data-hero-point], [data-hero-rotate]")) return;
       event.preventDefault();
       event.stopPropagation();
       heroSelection = { type: "node", index };
@@ -4062,41 +4058,113 @@
       nodeEl.addEventListener("pointerup", onUp);
     }
 
-    function heroPinIndex(pin) {
+    function heroPinRef(pin) {
       const terminal = pin.closest("[data-hero-terminal]");
-      if (terminal) return terminal.getAttribute("data-hero-terminal") === "end" ? -1 : null;
+      if (terminal) {
+        return { ref: terminal.getAttribute("data-hero-terminal") === "end" ? HERO_END : HERO_START, point: 0 };
+      }
       const nodeEl = pin.closest("[data-hero-node]");
-      return nodeEl ? Number(nodeEl.getAttribute("data-hero-node")) : null;
+      return {
+        ref: nodeEl ? Number(nodeEl.getAttribute("data-hero-node")) : null,
+        point: normalizeHeroPoint(pin.getAttribute("data-hero-point"), 1)
+      };
     }
 
-    function heroMakeConnection(from, fromPin, to) {
+    function heroMakeConnection(from, fromPoint, to, toPoint) {
       const p = heroPipeline();
-      const conn = { id: heroNextId(p.connections, "c"), from, to, fromPin, preset: "smooth", c1x: 0, c1y: 0, c2x: 0, c2y: 0 };
-      heroApplyCurvePreset(conn, "smooth", p.nodes);
+      const conn = { id: heroNextId(p.connections, "c"), from, fromPoint, to, toPoint, preset: "smooth", c1x: 0, c1y: 0, c2x: 0, c2y: 0 };
+      heroApplyCurvePreset(conn, "smooth", p);
       return conn;
     }
 
+    function startHeroGraphTerminalDrag(event, which) {
+      if (event.target.closest("[data-hero-point], [data-hero-rotate]")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const p = heroPipeline();
+      const terminal = p[which];
+      if (!terminal) return;
+      heroSelection = { type: "terminal", which };
+      renderHeroGraphInspector();
+      drawHeroGraph();
+      document.querySelectorAll(".hero-graph-terminal.selected").forEach((item) => item.classList.remove("selected"));
+      const termEl = event.currentTarget;
+      termEl.classList.add("selected", "dragging");
+      termEl.setPointerCapture(event.pointerId);
+      const onMove = (ev) => {
+        const point = heroPointFromClient(ev.clientX, ev.clientY);
+        terminal.x = +clampNumber(point.x, -10, 110, terminal.x).toFixed(2);
+        terminal.y = +clampNumber(point.y, -10, 110, terminal.y).toFixed(2);
+        termEl.style.left = `${terminal.x}%`;
+        termEl.style.top = `${terminal.y}%`;
+        drawHeroGraph();
+        const xInput = el("heroTerminalX");
+        const yInput = el("heroTerminalY");
+        if (xInput && document.activeElement !== xInput) xInput.value = terminal.x;
+        if (yInput && document.activeElement !== yInput) yInput.value = terminal.y;
+      };
+      const onUp = () => {
+        termEl.classList.remove("dragging");
+        termEl.removeEventListener("pointermove", onMove);
+        termEl.removeEventListener("pointerup", onUp);
+        updateStatus();
+        noteHistory();
+      };
+      termEl.addEventListener("pointermove", onMove);
+      termEl.addEventListener("pointerup", onUp);
+    }
+
+    function startHeroTerminalRotate(event, rotateEl) {
+      event.preventDefault();
+      event.stopPropagation();
+      const which = rotateEl.getAttribute("data-hero-rotate");
+      const p = heroPipeline();
+      const terminal = p[which];
+      const termEl = rotateEl.closest("[data-hero-terminal]");
+      if (!terminal || !termEl) return;
+      heroSelection = { type: "terminal", which };
+      renderHeroGraphInspector();
+      const rect = termEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const onMove = (ev) => {
+        let angle = (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI;
+        angle = ((angle % 360) + 360) % 360;
+        if (!ev.shiftKey) angle = (Math.round(angle / 15) * 15) % 360;
+        const next = Math.round(angle);
+        const delta = heroAngleDelta(terminal.angle, next);
+        terminal.angle = next;
+        heroRotateTerminalHandles(p, which, delta);
+        positionHeroTerminalPin(termEl, terminal);
+        drawHeroGraph();
+        const angleInput = el("heroTerminalAngle");
+        if (angleInput && document.activeElement !== angleInput) angleInput.value = terminal.angle;
+      };
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        updateStatus();
+        noteHistory();
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    }
+
     function startHeroGraphPinDrag(event) {
-      const pin = event.target.closest("[data-hero-pin]");
+      const rotate = event.target.closest("[data-hero-rotate]");
+      if (rotate) { startHeroTerminalRotate(event, rotate); return; }
+      const pin = event.target.closest("[data-hero-point]");
       if (!pin) return;
       event.preventDefault();
       event.stopPropagation();
-      let from = null;
-      let fromPin = "right";
-      const nodeEl = pin.closest("[data-hero-node]");
-      const terminal = pin.closest("[data-hero-terminal]");
-      if (nodeEl) {
-        const type = pin.getAttribute("data-hero-pin");
-        if (type !== "out-right" && type !== "out-bottom") return;
-        from = Number(nodeEl.getAttribute("data-hero-node"));
-        fromPin = type === "out-bottom" ? "bottom" : "right";
-      } else if (terminal && terminal.getAttribute("data-hero-terminal") === "start") {
-        from = -1;
-      } else {
+      const start = heroPinRef(pin);
+      if (start.ref === null) return;
+      if (start.ref === HERO_END) {
+        showToast("End is the destination. Start from a node point or Start.", true);
         return;
       }
       const point = heroPointFromClient(event.clientX, event.clientY);
-      heroLinkDraft = { from, fromPin, x: point.x, y: point.y };
+      heroLinkDraft = { from: start.ref, fromPoint: start.point, x: point.x, y: point.y };
       drawHeroGraph();
       const onMove = (ev) => {
         const moved = heroPointFromClient(ev.clientX, ev.clientY);
@@ -4108,11 +4176,13 @@
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
         const target = document.elementFromPoint(ev.clientX, ev.clientY);
-        const inPin = target && target.closest('[data-hero-pin="in"]');
-        const to = inPin ? heroPinIndex(inPin) : null;
+        const targetPin = target && target.closest("[data-hero-point]");
+        const end = targetPin ? heroPinRef(targetPin) : null;
         heroLinkDraft = null;
-        if (to !== null && to !== from) {
-          const conn = heroMakeConnection(from, fromPin, to);
+        if (end && end.ref === HERO_START) {
+          showToast("Start is the source. Connect to a node point or End.", true);
+        } else if (end && end.ref !== null && !(end.ref === start.ref && end.point === start.point)) {
+          const conn = heroMakeConnection(start.ref, start.point, end.ref, end.point);
           heroPipeline().connections.push(conn);
           heroSelection = { type: "connection", id: conn.id };
           renderHeroGraphInspector();
@@ -4148,9 +4218,8 @@
       handle.setPointerCapture(event.pointerId);
       const onMove = (ev) => {
         const point = heroPointFromClient(ev.clientX, ev.clientY);
-        const nodes = p.nodes || [];
-        const a = heroEndpoint(conn.from, conn.fromPin, nodes);
-        const b = heroEndpoint(conn.to, "in", nodes);
+        const a = heroEndpoint(conn.from, conn.fromPoint, p);
+        const b = heroEndpoint(conn.to, conn.toPoint, p);
         const base = key === "c1" ? a : b;
         const x = +clampNumber(point.x - base.x, -60, 60, 0).toFixed(2);
         const y = +clampNumber(point.y - base.y, -60, 60, 0).toFixed(2);
@@ -4159,7 +4228,7 @@
         conn.preset = "custom";
         handle.style.left = `${base.x + x}%`;
         handle.style.top = `${base.y + y}%`;
-        const geometry = heroConnectionGeometry(conn, nodes);
+        const geometry = heroConnectionGeometry(conn, p);
         const wire = el("heroGraphSvg").querySelector(`[data-hero-wire="${conn.id}"]`);
         const hitWire = el("heroGraphSvg").querySelector(`[data-hero-conn="${conn.id}"]`);
         if (wire) wire.setAttribute("d", geometry.d);
@@ -4200,7 +4269,26 @@
       const p = heroPipeline();
       if (!heroSelection) {
         box.innerHTML = '<div class="flex items-center justify-between gap-3"><p class="form-label mb-0">Inspector</p><span class="text-[10px] text-[#666666]">Nothing selected</span></div>' +
-          '<p class="hero-graph-empty mt-5">Select a node or a connection on the canvas. Connections can be rewired and their curves edited freely.</p>';
+          '<p class="hero-graph-empty mt-5">Select a node, a connection, Start or End. Node points are unlabelled and connect freely.</p>';
+        return;
+      }
+      if (heroSelection.type === "terminal") {
+        const which = heroSelection.which;
+        const terminal = p[which];
+        if (!terminal) { heroSelection = null; renderHeroGraphInspector(); return; }
+        const label = which === "start" ? "Start" : "End";
+        box.innerHTML = '<div class="flex items-center justify-between gap-3"><div><p class="form-label mb-0">Terminal</p>' +
+          `<p class="text-[10px] text-[#666666] mt-1">${label} connection point</p></div><span class="text-[10px] text-[#666666]">${terminal.angle}°</span></div>` +
+          '<div class="hero-graph-section"><div class="hero-graph-row">' +
+          `<div><label class="form-label" for="heroTerminalX">X %</label><input id="heroTerminalX" class="form-input" type="number" min="-10" max="110" step="0.5" value="${terminal.x}" /></div>` +
+          `<div><label class="form-label" for="heroTerminalY">Y %</label><input id="heroTerminalY" class="form-input" type="number" min="-10" max="110" step="0.5" value="${terminal.y}" /></div>` +
+          '</div><div class="mt-3"><label class="form-label" for="heroTerminalAngle">Direction (degrees)</label>' +
+          `<input id="heroTerminalAngle" class="form-input" type="number" min="0" max="359" step="15" value="${terminal.angle}" /></div>` +
+          '<p class="settings-note mt-3">0° right · 90° down · 180° left · 270° up. Drag the ↻ handle on the canvas; hold Shift for fine angles.</p></div>' +
+          '<div class="hero-graph-section"><div class="flex gap-2">' +
+          '<button type="button" class="btn-secondary flex-1 px-3 py-2 text-xs" data-hero-terminal-turn="-90">−90°</button>' +
+          '<button type="button" class="btn-secondary flex-1 px-3 py-2 text-xs" data-hero-terminal-turn="90">+90°</button>' +
+          '</div></div>';
         return;
       }
       if (heroSelection.type === "node") {
@@ -4219,17 +4307,15 @@
       }
       const conn = (p.connections || []).find((item) => item.id === heroSelection.id);
       if (!conn) { heroSelection = null; renderHeroGraphInspector(); return; }
-      const fromLabel = conn.from === -1 ? "Start" : ((p.nodes || [])[conn.from] || {}).label || `Node ${conn.from + 1}`;
-      const toLabel = conn.to === -1 ? "End" : ((p.nodes || [])[conn.to] || {}).label || `Node ${conn.to + 1}`;
+      const fromLabel = heroEndpointLabel(conn.from, conn.fromPoint, p);
+      const toLabel = heroEndpointLabel(conn.to, conn.toPoint, p);
       box.innerHTML = '<div class="flex items-center justify-between gap-3"><div><p class="form-label mb-0">Connection</p>' +
         `<p class="text-[10px] text-[#666666] mt-1">${escapeHtml(fromLabel)} → ${escapeHtml(toLabel)}</p></div>` +
-        `<span class="text-[10px] text-[#666666]">${conn.from === -1 ? "start" : conn.fromPin}</span></div>` +
+        '<span class="text-[10px] text-[#666666]">any to any</span></div>' +
         '<div class="hero-graph-section"><p class="form-label">Curve preset</p><div class="hero-graph-presets">' +
         HERO_CURVE_PRESETS.map((preset) => `<button type="button" data-hero-curve-preset="${preset}" class="${conn.preset === preset ? "active" : ""}">${preset}</button>`).join("") +
         '</div></div>' +
-        (conn.from === -1 ? "" : '<div class="hero-graph-section"><label class="form-label" for="heroConnPin">Output pin</label>' +
-          `<select id="heroConnPin" class="form-input"><option value="right"${conn.fromPin === "right" ? " selected" : ""}>Right</option><option value="bottom"${conn.fromPin === "bottom" ? " selected" : ""}>Bottom</option></select></div>`) +
-        '<div class="hero-graph-section"><p class="form-label">Bézier handles <span class="normal-case tracking-normal text-[#5c5c5c]">offset from pin</span></p>' +
+        '<div class="hero-graph-section"><p class="form-label">Bézier handles <span class="normal-case tracking-normal text-[#5c5c5c]">offset from point</span></p>' +
         '<div class="hero-graph-row">' +
         `<div><label class="form-label" for="heroCurveC1X">Handle 1 X</label><input id="heroCurveC1X" class="form-input" type="number" step="0.5" min="-60" max="60" value="${conn.c1x}" /></div>` +
         `<div><label class="form-label" for="heroCurveC1Y">Handle 1 Y</label><input id="heroCurveC1Y" class="form-input" type="number" step="0.5" min="-60" max="60" value="${conn.c1y}" /></div>` +
@@ -4243,6 +4329,7 @@
       if (!heroGraphReady()) return;
       ensureHeroGraph();
       if (heroSelection && heroSelection.type === "node" && !((heroPipeline().nodes || [])[heroSelection.index])) heroSelection = null;
+      if (heroSelection && heroSelection.type === "terminal" && !heroPipeline()[heroSelection.which]) heroSelection = null;
       if (heroSelection && heroSelection.type === "connection" && !(heroPipeline().connections || []).some((conn) => conn.id === heroSelection.id)) heroSelection = null;
       renderHeroGraphNodes();
       drawHeroGraph();
@@ -4361,7 +4448,6 @@
       document.querySelectorAll("[data-accent]").forEach((button) => {
         button.classList.toggle("active", button.getAttribute("data-accent").toLowerCase() === settingsDraft.accent.toLowerCase());
       });
-      renderHeroVisualEditor();
       updateStatus();
       scheduleHistory();
     }
@@ -6218,10 +6304,16 @@
       syncSiteSettingsFromForm();
     });
     el("view-site").addEventListener("input", (event) => {
-      if (event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url], [data-hero-setting], [data-hero-skill], [data-hero-sw-name], [data-hero-sw-detail]")) syncSiteSettingsFromForm();
+      if (event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url]")) syncSiteSettingsFromForm();
     });
     el("view-site").addEventListener("change", (event) => {
-      if (event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url], [data-hero-setting], [data-hero-skill], [data-hero-sw-name], [data-hero-sw-detail]")) syncSiteSettingsFromForm();
+      if (event.target.matches("[data-setting], [data-social-setting], [data-custom-social-label], [data-custom-social-url]")) syncSiteSettingsFromForm();
+    });
+    el("view-hero").addEventListener("input", (event) => {
+      if (event.target.matches("[data-hero-setting], [data-hero-skill], [data-hero-sw-name], [data-hero-sw-detail]")) syncSiteSettingsFromForm();
+    });
+    el("view-hero").addEventListener("change", (event) => {
+      if (event.target.matches("[data-hero-setting], [data-hero-skill], [data-hero-sw-name], [data-hero-sw-detail]")) syncSiteSettingsFromForm();
     });
     el("addSocialLinkBtn").addEventListener("click", (event) => {
       event.preventDefault();
@@ -6275,26 +6367,11 @@
       settingsDraft.heroSoftware.splice(Number(btn.getAttribute("data-hero-sw-remove")), 1);
       renderSiteSettings(); noteHistory();
     });
-    el("resetHeroPositionsBtn").addEventListener("click", () => {
-      if (!settingsDraft) return;
-      syncSiteSettingsFromForm();
-      const p = heroPipeline();
-      (p.nodes || []).forEach((node, i) => {
-        const bp = heroBasePosition(i);
-        node.x = bp.x;
-        node.y = bp.y;
-      });
-      heroMirrorFromGraph();
-      renderSiteSettings();
-      noteHistory();
-      showToast("Hero node positions reset. Publish to apply on site.");
-    });
-
     el("heroGraphAddNodeBtn").addEventListener("click", addHeroGraphNode);
     el("heroGraphChainBtn").addEventListener("click", () => {
       if (!settingsDraft) return;
       const p = heroPipeline();
-      p.connections = heroDefaultConnections(p.nodes || []);
+      p.connections = heroDefaultConnections(p.nodes || [], p);
       heroSelection = null;
       renderHeroPage();
       updateStatus();
@@ -6318,16 +6395,19 @@
         node.x = bp.x;
         node.y = bp.y;
       });
+      heroRotateTerminalHandles(p, "start", heroAngleDelta(p.start.angle, DEFAULT_HERO_PIPELINE.start.angle));
+      heroRotateTerminalHandles(p, "end", heroAngleDelta(p.end.angle, DEFAULT_HERO_PIPELINE.end.angle));
+      p.start = { ...DEFAULT_HERO_PIPELINE.start };
+      p.end = { ...DEFAULT_HERO_PIPELINE.end };
       heroMirrorFromGraph();
       renderHeroPage();
       updateStatus();
       noteHistory();
-      showToast("Hero layout reset. Publish to apply on the site.");
+      showToast("Hero layout and terminals reset. Publish to apply on the site.");
     });
     el("heroGraphZoomOutBtn").addEventListener("click", () => { heroZoom = Math.max(0.5, +(heroZoom - 0.1).toFixed(2)); renderHeroPage(); });
     el("heroGraphZoomInBtn").addEventListener("click", () => { heroZoom = Math.min(2, +(heroZoom + 0.1).toFixed(2)); renderHeroPage(); });
     el("heroGraphFitBtn").addEventListener("click", () => { heroZoom = 1; heroPanX = 0; heroPanY = 0; renderHeroPage(); });
-    el("heroOpenSiteSettingsBtn").addEventListener("click", () => setView("site"));
     el("heroGraphPublishBtn").addEventListener("click", publish);
     el("heroGraphCanvas").addEventListener("wheel", (event) => {
       event.preventDefault();
@@ -6336,7 +6416,7 @@
     }, { passive: false });
     el("heroGraphCanvas").addEventListener("pointerdown", (event) => {
       if (event.button !== 0) return;
-      if (event.target.closest("[data-hero-node], [data-hero-pin], [data-hero-conn], [data-hero-handle], [data-hero-terminal]")) return;
+      if (event.target.closest("[data-hero-node], [data-hero-point], [data-hero-rotate], [data-hero-conn], [data-hero-handle], [data-hero-terminal]")) return;
       heroSelection = null;
       renderHeroGraphInspector();
       drawHeroGraph();
@@ -6366,6 +6446,27 @@
       const input = event.target;
       if (!settingsDraft || !heroSelection) return;
       const p = heroPipeline();
+      if (heroSelection.type === "terminal") {
+        const terminal = p[heroSelection.which];
+        const termEl = heroTerminalEls[heroSelection.which];
+        if (!terminal) return;
+        if (input.id === "heroTerminalX") terminal.x = +clampNumber(input.value, -10, 110, terminal.x).toFixed(2);
+        if (input.id === "heroTerminalY") terminal.y = +clampNumber(input.value, -10, 110, terminal.y).toFixed(2);
+        if (input.id === "heroTerminalAngle") {
+          const next = Math.round(clampNumber(input.value, 0, 359, terminal.angle));
+          heroRotateTerminalHandles(p, heroSelection.which, heroAngleDelta(terminal.angle, next));
+          terminal.angle = next;
+        }
+        if (termEl) {
+          termEl.style.left = `${terminal.x}%`;
+          termEl.style.top = `${terminal.y}%`;
+          positionHeroTerminalPin(termEl, terminal);
+        }
+        drawHeroGraph();
+        updateStatus();
+        scheduleHistory();
+        return;
+      }
       if (heroSelection.type === "node") {
         const node = (p.nodes || [])[heroSelection.index];
         if (!node) return;
@@ -6390,10 +6491,6 @@
       } else if (heroSelection.type === "connection") {
         const conn = (p.connections || []).find((item) => item.id === heroSelection.id);
         if (!conn) return;
-        if (input.id === "heroConnPin") {
-          conn.fromPin = input.value === "bottom" ? "bottom" : "right";
-          drawHeroGraph();
-        }
         const curveFields = { heroCurveC1X: "c1x", heroCurveC1Y: "c1y", heroCurveC2X: "c2x", heroCurveC2Y: "c2y" };
         if (curveFields[input.id]) {
           conn[curveFields[input.id]] = +clampNumber(input.value, -60, 60, 0).toFixed(2);
@@ -6414,7 +6511,22 @@
       if (preset && heroSelection.type === "connection") {
         const conn = (p.connections || []).find((item) => item.id === heroSelection.id);
         if (!conn) return;
-        heroApplyCurvePreset(conn, preset, p.nodes);
+        heroApplyCurvePreset(conn, preset, p);
+        renderHeroGraphInspector();
+        drawHeroGraph();
+        updateStatus();
+        noteHistory();
+        return;
+      }
+      const turn = button.getAttribute("data-hero-terminal-turn");
+      if (turn && heroSelection.type === "terminal") {
+        const terminal = p[heroSelection.which];
+        if (!terminal) return;
+        const delta = Number(turn);
+        heroRotateTerminalHandles(p, heroSelection.which, delta);
+        terminal.angle = ((terminal.angle + delta) % 360 + 360) % 360;
+        const termEl = heroTerminalEls[heroSelection.which];
+        if (termEl) positionHeroTerminalPin(termEl, terminal);
         renderHeroGraphInspector();
         drawHeroGraph();
         updateStatus();
