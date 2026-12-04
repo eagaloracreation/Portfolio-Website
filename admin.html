@@ -377,7 +377,7 @@
 
     .media-preview {
       position: relative;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: var(--media-aspect, 16 / 9);
       overflow: hidden;
       background-color: #0d0d0d;
     }
@@ -395,7 +395,8 @@
       background-color: #0d0d0d;
     }
 
-    .media-frame iframe { pointer-events: none; }
+    .media-frame iframe { pointer-events: none; object-fit: contain; }
+    .media-frame video { object-fit: contain; }
 
     .media-placeholder {
       width: 100%;
@@ -552,8 +553,9 @@
     .wys-eyebrow { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
     .wys-title { font-family: var(--font-heading); font-size: clamp(36px, 5vw, 56px); line-height: 1.08; font-weight: 600; letter-spacing: -0.02em; margin-top: 16px; }
     .wys-lead { font-size: 17px; line-height: 1.75; color: var(--text-secondary); margin-top: 20px; max-width: 900px; }
-    .wys-hero-media { aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border-subtle); background-color: var(--bg-surface); border-radius: 8px; margin-top: 40px; }
-    .wys-hero-media img, .wys-hero-media iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+    .wys-hero-media { aspect-ratio: var(--media-aspect, 16 / 9); overflow: hidden; border: 1px solid var(--border-subtle); background-color: var(--bg-surface); border-radius: 8px; margin-top: 40px; }
+    .wys-hero-media img, .wys-hero-media iframe, .wys-hero-media video { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+    .wys-hero-media iframe, .wys-hero-media video { object-fit: contain; background: #000; }
     .wys-hero-url { margin-top: 10px; }
     .wys-hero-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #666666; font-family: var(--font-heading); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
     .wys-about-grid { display: block; margin-top: 56px; max-width: 860px; }
@@ -581,8 +583,9 @@
     .wys-block:hover { outline: 1px dashed rgba(59, 130, 246, 0.5); outline-offset: 7px; }
     .wys-block-heading { font-family: var(--font-heading); font-size: clamp(24px, 2.6vw, 38px); line-height: 1.18; font-weight: 600; letter-spacing: -0.02em; margin-top: 10px; }
     .wys-block-body { font-size: 14px; line-height: 1.9; color: var(--text-secondary); margin-top: 16px; }
-    .wys-media-frame { aspect-ratio: 16 / 9; overflow: hidden; background-color: #161616; border: 1px solid var(--border-subtle); border-radius: 4px; }
+    .wys-media-frame { aspect-ratio: var(--media-aspect, 16 / 9); overflow: hidden; background-color: #161616; border: 1px solid var(--border-subtle); border-radius: 4px; }
     .wys-media-frame img, .wys-media-frame video, .wys-media-frame iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+    .wys-media-frame iframe, .wys-media-frame video { object-fit: contain; background: #000; }
     .wys-media-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #666666; font-size: 11px; text-align: center; padding: 18px; }
     .wys-media-placeholder svg { width: 24px; height: 24px; opacity: 0.7; }
     .wys-caption { font-size: 11px; line-height: 1.6; color: #777777; margin-top: 10px; }
@@ -2052,7 +2055,7 @@
     // TEMPORARY: skip the login screen. Set back to false to restore password login.
     const BYPASS_LOGIN = false;
     const ART_KEYS = ["ganesh", "incident25", "engineer23", "audi", "merch", "vfx", "robotech", "harmonium", "lantern", "pots"];
-    const MEDIA_TYPES = ["image", "video", "youtube"];
+    const MEDIA_TYPES = ["image", "video", "embed"];
     const BLOCK_TYPES = ["text", "image", "video", "photo-grid", "embed", "button"];
     const MAX_GRID_ITEMS = 12;
     const MAX_PUBLISH_BYTES = 4 * 1024 * 1024; // Vercel allows 4.5 MB per request; leave headroom.
@@ -2834,30 +2837,96 @@
     }
 
     function videoEmbed(url) {
-      return youtubeEmbed(url) || driveEmbed(url);
+      return youtubeEmbed(url) || driveEmbed(url) || instagramEmbed(url) || vimeoEmbed(url);
+    }
+
+    function instagramEmbed(url) {
+      try {
+        const parsed = new URL(url, window.location.href);
+        if (!/(^|\.)instagram\.com$/i.test(parsed.hostname)) return "";
+        const match = parsed.pathname.match(/^\/(p|reel|reels|tv)\/([^/?#]+)/i);
+        if (!match) return "";
+        const type = match[1].toLowerCase() === "reels" ? "reel" : match[1].toLowerCase();
+        const id = match[2];
+        return /^[A-Za-z0-9_-]+$/.test(id) ? `https://www.instagram.com/${type}/${id}/embed/` : "";
+      } catch (err) { return ""; }
+    }
+
+    function vimeoEmbed(url) {
+      try {
+        const parsed = new URL(url, window.location.href);
+        if (!/(^|\.)vimeo\.com$/i.test(parsed.hostname)) return "";
+        const match = parsed.pathname.match(/\/(?:video\/)?(\d+)/);
+        const id = match ? match[1] : "";
+        return /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : "";
+      } catch (err) { return ""; }
+    }
+
+    function isDirectVideo(url) {
+      return /\.(mp4|webm|ogg|mov|m4v)(?:[?#].*)?$/i.test(String(url || ""));
+    }
+
+    function parseAspectRatio(value) {
+      const m = String(value || "").trim().match(/^(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)$/);
+      if (!m) return null;
+      const w = Number(m[1]), h = Number(m[2]);
+      return Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0 ? w / h : null;
+    }
+
+    function applyMediaAspect(target, ratio) {
+      const el = target && target.nodeType ? target : null;
+      if (!el || !Number.isFinite(ratio) || ratio <= 0) return;
+      const clamped = Math.min(2.5, Math.max(0.45, ratio));
+      const frame = el.matches(".media-preview, .wys-hero-media, .wys-media-frame, .row-media") ? el : el.closest(".media-preview, .wys-hero-media, .wys-media-frame, .row-media");
+      (frame || el).style.setProperty("--media-aspect", String(clamped));
+    }
+
+    function observeMediaAspect(container) {
+      if (!container) return;
+      const frame = container.matches(".media-preview, .wys-hero-media, .wys-media-frame, .row-media") ? container : container.closest(".media-preview, .wys-hero-media, .wys-media-frame, .row-media") || container;
+      const video = container.tagName === "VIDEO" ? container : container.querySelector("video");
+      if (video) {
+        const set = () => { if (video.videoWidth && video.videoHeight) applyMediaAspect(frame, video.videoWidth / video.videoHeight); };
+        if (video.readyState >= 1) set(); else video.addEventListener("loadedmetadata", set, { once: true });
+        return;
+      }
+      const iframe = container.tagName === "IFRAME" ? container : container.querySelector("iframe");
+      if (iframe) {
+        const src = iframe.getAttribute("src") || "";
+        let ratio = 16 / 9;
+        if (/instagram\.com/i.test(src)) ratio = 0.8;
+        else if (/pinterest\.com|pin\.it/i.test(src)) ratio = 0.8;
+        else if (/tiktok\.com/i.test(src)) ratio = 0.5625;
+        applyMediaAspect(frame, ratio);
+      }
     }
 
     function typeLabel(type) {
-      return type === "youtube" ? "YouTube" : type === "video" ? "Video" : "Image";
+      if (type === "video") return "Video";
+      if (type === "embed") return "Embed";
+      return "Image";
     }
 
     function mediaFrameHtml(item) {
       const url = safeUrl(item.url);
       const label = escapeHtml(plainText(item.caption) || "Media preview");
+      const aspect = parseAspectRatio(item.aspectRatio);
+      const aspectAttr = aspect ? ` style="--media-aspect:${aspect}"` : "";
       if (url === "#") {
         return `<div class="media-placeholder">${ICONS.image}<span>Add a URL to see it on the site</span></div>`;
       }
-      if (item.type === "youtube") {
-        const embed = videoEmbed(url);
-        return embed
-          ? `<iframe src="${escapeHtml(embed)}" title="${label}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-          : `<div class="media-placeholder">${ICONS.image}<span>Enter a valid YouTube or Drive link</span></div>`;
+      if (item.type === "image") {
+        return `<img src="${escapeHtml(url)}" alt="${label}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="media-placeholder" style="display:none">${ICONS.image}<span>Image could not be loaded</span></div>`;
       }
-      if (item.type === "video") {
-        const embed = driveEmbed(url);
-        return embed
-          ? `<iframe src="${escapeHtml(embed)}" title="${label}" loading="lazy" allow="autoplay; fullscreen" allowfullscreen></iframe>`
-          : `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${label}"></video>`;
+      const embed = videoEmbed(url);
+      if (embed) {
+        return `<iframe src="${escapeHtml(embed)}" title="${label}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      }
+      if (item.type === "video" && isDirectVideo(url)) {
+        return `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${label}"></video>`;
+      }
+      if (item.type === "video" || item.type === "embed") {
+        return `<iframe src="${escapeHtml(url)}" title="${label}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
       }
       return `<img src="${escapeHtml(url)}" alt="${label}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="media-placeholder" style="display:none">${ICONS.image}<span>Image could not be loaded</span></div>`;
     }
@@ -2865,10 +2934,15 @@
     function updateMediaPreview(index) {
       const card = el("mediaList").querySelector(`[data-media-index="${index}"]`);
       if (!card || !mediaDraft[index]) return;
+      const preview = card.querySelector(".media-preview");
+      const aspect = parseAspectRatio(mediaDraft[index].aspectRatio);
+      if (aspect) preview.style.setProperty("--media-aspect", String(aspect));
+      else preview.style.removeProperty("--media-aspect");
       card.querySelector(".media-frame").innerHTML = mediaFrameHtml(mediaDraft[index]);
       card.querySelector(".media-type-badge").textContent = typeLabel(mediaDraft[index].type);
       card.querySelector('[data-media-action="up"]').disabled = index === 0;
       card.querySelector('[data-media-action="down"]').disabled = index === mediaDraft.length - 1;
+      observeMediaAspect(preview);
     }
 
     function updateThumbPreview() {
@@ -2883,9 +2957,16 @@
     function heroMediaHtml() {
       if (!editorProject) return "";
       const art = escapeHtml(editorProject.artKey || "vfx");
-      const embed = videoEmbed(editorProject.videoUrl);
+      const videoUrl = safeUrl(editorProject.videoUrl);
+      const embed = videoEmbed(videoUrl);
       if (embed) {
-        return `<iframe src="${escapeHtml(embed)}" title="Project video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        return `<iframe src="${escapeHtml(embed)}" title="Project video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+      }
+      if (isDirectVideo(videoUrl)) {
+        return `<video src="${escapeHtml(videoUrl)}" controls playsinline preload="metadata" aria-label="Project video"></video>`;
+      }
+      if (videoUrl !== "#") {
+        return `<iframe src="${escapeHtml(videoUrl)}" title="Project video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
       }
       const url = safeUrl(editorProject.thumbnail);
       return url !== "#"
@@ -2895,7 +2976,9 @@
 
     function updateHeroMedia() {
       if (!editorProject || !el("wysHeroMedia")) return;
-      el("wysHeroMedia").innerHTML = heroMediaHtml();
+      const hero = el("wysHeroMedia");
+      hero.innerHTML = heroMediaHtml();
+      observeMediaAspect(hero);
     }
 
     function closeSidebar() {
@@ -2950,11 +3033,12 @@
           if (!item || typeof item !== "object" || Array.isArray(item)) return null;
           const url = field(item.url ?? item.src ?? item.path);
           if (!url) return null;
-          return {
-            type: MEDIA_TYPES.includes(item.type) ? item.type : "image",
-            url,
-            caption: field(item.caption)
-          };
+          const rawType = item.type === "youtube" ? "embed" : item.type;
+          const type = MEDIA_TYPES.includes(rawType) ? rawType : "image";
+          const aspect = parseAspectRatio(item.aspectRatio ?? item.aspect);
+          const out = { type, url, caption: field(item.caption) };
+          if (aspect) out.aspectRatio = String(aspect);
+          return out;
         })
         .filter((item) => item && item.url)
         .slice(0, 100);
@@ -3038,14 +3122,16 @@
 
       const cards = mediaDraft
         .map((item, index) => {
-          const urlPlaceholder = item.type === "youtube"
-            ? "https://youtu.be/…"
-            : item.type === "video"
-              ? "projects/Project/Final.mp4"
+          const type = (item.type === "youtube" || item.type === "embed") ? "embed" : item.type === "video" ? "video" : "image";
+          const urlPlaceholder = type === "embed"
+            ? "https://youtube.com/... or instagram.com/..."
+            : type === "video"
+              ? "projects/Project/Final.mp4 or https://..."
               : "projects/Project/still.png";
+          const aspect = parseAspectRatio(item.aspectRatio);
           return `
             <article class="media-card" data-media-index="${index}">
-              <div class="media-preview">
+              <div class="media-preview"${aspect ? ` style="--media-aspect:${aspect}"` : ""}>
                 <div class="media-frame">${mediaFrameHtml(item)}</div>
                 <div class="media-chrome">
                   <span class="media-index">${String(index + 1).padStart(2, "0")}</span>
@@ -3062,9 +3148,9 @@
                 <div>
                   <label class="form-label" for="mediaType-${index}">Media type</label>
                   <select id="mediaType-${index}" class="form-input" data-media-field="type" data-index="${index}">
-                    <option value="image" ${item.type === "image" ? "selected" : ""}>Image</option>
-                    <option value="video" ${item.type === "video" ? "selected" : ""}>Video file</option>
-                    <option value="youtube" ${item.type === "youtube" ? "selected" : ""}>YouTube link</option>
+                    <option value="image" ${type === "image" ? "selected" : ""}>Image</option>
+                    <option value="video" ${type === "video" ? "selected" : ""}>Video / Direct link</option>
+                    <option value="embed" ${type === "embed" ? "selected" : ""}>Embed link (YouTube, Instagram, etc.)</option>
                   </select>
                 </div>
                 <div>
@@ -3079,8 +3165,8 @@
       const addTile = `
         <button type="button" class="add-media-tile" data-media-action="add">
           <span>${ICONS.image}</span>
-          <span class="text-sm font-medium">Add another image</span>
-          <span>Images, videos, YouTube and Drive links are previewed exactly as they appear on the site.</span>
+          <span class="text-sm font-medium">Add media</span>
+          <span>Paste links from YouTube, Instagram, Drive, Vimeo, or any embeddable/direct media URL.</span>
         </button>`;
 
       el("mediaList").innerHTML = cards + addTile;
@@ -3264,7 +3350,8 @@
             return { url: field(item.url ?? item.src), caption: sanitizeRich(field(item.caption), true).slice(0, 500) };
           }).filter((item) => item.url)
         : [];
-      return {
+      const aspect = parseAspectRatio(source.aspectRatio ?? source.aspect);
+      const out = {
         id: field(source.id).slice(0, 100) || blockId(),
         type,
         eyebrow: sanitizeRich(field(source.eyebrow), true).slice(0, 120),
@@ -3276,6 +3363,8 @@
         href: field(source.href ?? source.url),
         items
       };
+      if (aspect) out.aspectRatio = String(aspect);
+      return out;
     }
 
     function normalizeRows(value, field) {
@@ -3477,9 +3566,11 @@
         const url = safeUrl(block.url);
         const embed = videoEmbed(url);
         let media = `<div class="wys-media-placeholder">${ICONS.image}<span>Use the edit pill to add from existing or upload</span></div>`;
-        if (embed) media = `<iframe src="${escapeHtml(embed)}" title="Video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-        else if (url !== "#") media = `<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`;
-        return `<figure class="wys-block wys-video" ${coords}>${controls}<div class="wys-media-frame">${media}</div>${caption("caption")}</figure>`;
+        if (embed) media = `<iframe src="${escapeHtml(embed)}" title="Video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+        else if (isDirectVideo(url)) media = `<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`;
+        else if (url !== "#") media = `<iframe src="${escapeHtml(url)}" title="Video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+        const aspect = parseAspectRatio(block.aspectRatio);
+        return `<figure class="wys-block wys-video" ${coords}>${controls}<div class="wys-media-frame"${aspect ? ` style="--media-aspect:${aspect}"` : ""}>${media}</div>${caption("caption")}</figure>`;
       }
 
       if (block.type === "photo-grid") {
@@ -3498,10 +3589,11 @@
       if (block.type === "embed") {
         const url = safeUrl(block.url);
         const embed = videoEmbed(url);
-        const media = embed
-          ? `<iframe src="${escapeHtml(embed)}" title="Embedded media" loading="lazy" allowfullscreen></iframe>`
-          : `<div class="wys-media-placeholder">${ICONS.columns}<span>Use the edit pill to add an embed URL</span></div>`;
-        return `<figure class="wys-block wys-embed" ${coords}>${controls}<div class="wys-media-frame">${media}</div>${caption("caption")}</figure>`;
+        let media = `<div class="wys-media-placeholder">${ICONS.columns}<span>Use the edit pill to add an embed URL</span></div>`;
+        if (embed) media = `<iframe src="${escapeHtml(embed)}" title="Embedded media" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+        else if (url !== "#") media = `<iframe src="${escapeHtml(url)}" title="Embedded media" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+        const aspect = parseAspectRatio(block.aspectRatio);
+        return `<figure class="wys-block wys-embed" ${coords}>${controls}<div class="wys-media-frame"${aspect ? ` style="--media-aspect:${aspect}"` : ""}>${media}</div>${caption("caption")}</figure>`;
       }
 
       const href = safeUrl(block.href);
@@ -3581,6 +3673,7 @@
       el("wysVideoUrl").textContent = videoText;
       el("wysHeroUrl").textContent = videoText;
       el("wysBlocks").innerHTML = rowsDraft.map(rowHtml).join("") + insertZoneHtml(rowsDraft.length);
+      el("wysBlocks").querySelectorAll(".wys-media-frame, .wys-hero-media").forEach(observeMediaAspect);
       const title = editorProject.title || "Untitled project";
       el("editorTitle").textContent = title;
       el("editorPageTitle").textContent = isNewProject ? "New project" : "Edit project";
@@ -3591,6 +3684,7 @@
       hideFormatToolbar();
       const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
       el("wysBlocks").innerHTML = rowsDraft.map(rowHtml).join("") + insertZoneHtml(rowsDraft.length);
+      el("wysBlocks").querySelectorAll(".wys-media-frame, .wys-hero-media").forEach(observeMediaAspect);
       window.scrollTo(0, scrollY);
     }
 
@@ -5851,14 +5945,15 @@
       if (!input || input.tagName !== "SELECT") return;
       const index = Number(input.getAttribute("data-index"));
       if (!mediaDraft[index]) return;
-      mediaDraft[index].type = input.value;
+      const nextType = input.value === "youtube" ? "embed" : input.value;
+      mediaDraft[index].type = nextType;
       updateMediaPreview(index);
       const urlInput = el(`mediaUrl-${index}`);
       if (urlInput) {
-        urlInput.placeholder = input.value === "youtube"
-          ? "https://youtu.be/…"
-          : input.value === "video"
-            ? "projects/Project/Final.mp4"
+        urlInput.placeholder = nextType === "embed"
+          ? "https://youtube.com/... or instagram.com/..."
+          : nextType === "video"
+            ? "projects/Project/Final.mp4 or https://..."
             : "projects/Project/still.png";
       }
       syncEditorProject();

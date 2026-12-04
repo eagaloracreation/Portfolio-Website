@@ -52,6 +52,15 @@ function safeMediaUrl(value) {
   return raw;
 }
 
+function parseAspectRatio(value) {
+  const m = String(value || "").trim().match(/^(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const w = Number(m[1]);
+  const h = Number(m[2]);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return null;
+  return String(Math.min(4, Math.max(0.25, w / h)));
+}
+
 function safeRichStyle(value) {
   return String(value ?? "")
     .split(";")
@@ -114,8 +123,12 @@ function normalizeMedia(value, field) {
       if (!item || typeof item !== "object" || Array.isArray(item)) return null;
       const url = safeMediaUrl(item.url ?? item.src ?? item.path);
       if (!url) return null;
-      const type = ["image", "video", "youtube"].includes(item.type) ? item.type : "image";
-      return { type, url, caption: sanitizeRich(field(item.caption), true) };
+      const rawType = item.type === "youtube" ? "embed" : item.type;
+      const type = ["image", "video", "embed"].includes(rawType) ? rawType : "image";
+      const aspect = parseAspectRatio(item.aspectRatio ?? item.aspect);
+      const out = { type, url, caption: sanitizeRich(field(item.caption), true) };
+      if (aspect) out.aspectRatio = aspect;
+      return out;
     })
     .filter((item) => item && item.url)
     .slice(0, MAX_MEDIA_ITEMS);
@@ -161,7 +174,8 @@ function normalizeRows(value, field) {
           })
           .filter(Boolean)
       : [];
-    return {
+    const aspect = parseAspectRatio(source.aspectRatio ?? source.aspect);
+    const out = {
       id: makeId(source.id, prefix),
       type,
       eyebrow: richShort(source.eyebrow, 120),
@@ -173,6 +187,8 @@ function normalizeRows(value, field) {
       href: field(source.href),
       items
     };
+    if (aspect) out.aspectRatio = aspect;
+    return out;
   };
 
   const legacyImages = (raw) => Array.isArray(raw.imageUrls)

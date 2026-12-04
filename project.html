@@ -44,13 +44,14 @@
     }
 
     .hero-media {
-      aspect-ratio: 16 / 9;
+      aspect-ratio: var(--media-aspect, 16 / 9);
       overflow: hidden;
       border: 1px solid var(--border-subtle);
       background-color: var(--bg-surface);
     }
 
-    .hero-media img, .hero-media iframe { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+    .hero-media img, .hero-media iframe, .hero-media video { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
+    .hero-media video, .hero-media iframe { object-fit: contain; background: #000; }
 
     .gallery-item {
       overflow: hidden;
@@ -63,7 +64,7 @@
 
     .gallery-item img {
       width: 100%;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: var(--media-aspect, 16 / 9);
       object-fit: cover;
       display: block;
       transition: transform 0.6s var(--ease-out);
@@ -74,11 +75,14 @@
     .gallery-item video,
     .gallery-item iframe {
       width: 100%;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: var(--media-aspect, 16 / 9);
       display: block;
       border: 0;
       background-color: #0d0d0d;
     }
+
+    .gallery-item video,
+    .gallery-item iframe { object-fit: contain; }
 
     .gallery-caption {
       padding: 12px 14px;
@@ -122,13 +126,13 @@
     .row-grid-item img {
       display: block;
       width: 100%;
-      aspect-ratio: 16 / 9;
+      aspect-ratio: var(--media-aspect, 16 / 9);
       object-fit: cover;
       border: 0;
       background-color: var(--bg-primary);
     }
     .row-media video,
-    .row-media iframe { object-fit: contain; }
+    .row-media iframe { object-fit: contain; background: #000; }
     .row-photo-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
     .row-grid-item { border: 1px solid var(--border-subtle); border-radius: 8px; overflow: hidden; background-color: var(--bg-surface); }
     .row-button {
@@ -366,7 +370,72 @@
     }
 
     function videoEmbed(url) {
-      return youtubeEmbed(url) || driveEmbed(url);
+      return youtubeEmbed(url) || driveEmbed(url) || instagramEmbed(url) || vimeoEmbed(url);
+    }
+
+    function instagramEmbed(url) {
+      try {
+        const parsed = new URL(url, window.location.href);
+        if (!/(^|\.)instagram\.com$/i.test(parsed.hostname)) return "";
+        const match = parsed.pathname.match(/^\/(p|reel|reels|tv)\/([^/?#]+)/i);
+        if (!match) return "";
+        const type = match[1].toLowerCase() === "reels" ? "reel" : match[1].toLowerCase();
+        const id = match[2];
+        return /^[A-Za-z0-9_-]+$/.test(id) ? `https://www.instagram.com/${type}/${id}/embed/` : "";
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function vimeoEmbed(url) {
+      try {
+        const parsed = new URL(url, window.location.href);
+        if (!/(^|\.)vimeo\.com$/i.test(parsed.hostname)) return "";
+        const match = parsed.pathname.match(/\/(?:video\/)?(\d+)/);
+        const id = match ? match[1] : "";
+        return /^\d+$/.test(id) ? `https://player.vimeo.com/video/${id}` : "";
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function isDirectVideo(url) {
+      return /\.(mp4|webm|ogg|mov|m4v)(?:[?#].*)?$/i.test(String(url || ""));
+    }
+
+    function parseAspectRatio(value) {
+      const str = String(value || "").trim();
+      const m = str.match(/^(\d+(?:\.\d+)?)\s*[:/]\s*(\d+(?:\.\d+)?)$/);
+      if (!m) return null;
+      const w = Number(m[1]); const h = Number(m[2]);
+      if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return null;
+      return w / h;
+    }
+
+    function applyMediaAspect(element, ratio) {
+      if (!element || !Number.isFinite(ratio) || ratio <= 0) return;
+      const clamped = Math.min(2.5, Math.max(0.45, ratio));
+      element.style.setProperty("--media-aspect", String(clamped));
+    }
+
+    function observeMediaAspect(container) {
+      if (!container) return;
+      const frame = container.matches(".hero-media, .row-media, .gallery-item") ? container : container.closest(".hero-media, .row-media, .gallery-item");
+      const video = container.tagName === "VIDEO" ? container : container.querySelector("video");
+      if (video) {
+        const set = () => { if (video.videoWidth && video.videoHeight) applyMediaAspect(frame || video.parentElement, video.videoWidth / video.videoHeight); };
+        if (video.readyState >= 1) set();
+        else video.addEventListener("loadedmetadata", set, { once: true });
+        return;
+      }
+      const iframe = container.tagName === "IFRAME" ? container : container.querySelector("iframe");
+      if (iframe) {
+        const src = iframe.getAttribute("src") || "";
+        let ratio = 16 / 9;
+        if (/instagram\.com/i.test(src)) ratio = 0.8;
+        else if (/youtu|youtube|vimeo|drive\.google\.com/i.test(src)) ratio = 16 / 9;
+        applyMediaAspect(frame || iframe.parentElement, ratio);
+      }
     }
 
     const MAX_COLUMNS = 4;
@@ -400,6 +469,8 @@
             return { url, caption: sanitizeRich(String(item.caption ?? ""), true) };
           }).filter(Boolean)
         : [];
+      const rawAspect = source.aspectRatio ?? source.aspect ?? "";
+      const parsedAspect = parseAspectRatio(rawAspect);
       return {
         id: rowId(source.id, "block"),
         type,
@@ -410,6 +481,7 @@
         caption: sanitizeRich(String(source.caption ?? ""), true),
         label: sanitizeRich(String(source.label ?? ""), true),
         href: String(source.href ?? "").trim(),
+        aspectRatio: parsedAspect ? String(parsedAspect) : "",
         items
       };
     }
@@ -534,17 +606,18 @@
       if (block.type === "video" || block.type === "embed") {
         const embed = videoEmbed(url);
         if (embed) {
-          media = `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-        } else if (block.type === "video") {
+          media = `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+        } else if (isDirectVideo(url)) {
           media = `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${escapeHtml(label)}"></video>`;
         } else {
-          media = `<iframe src="${escapeHtml(url)}" title="${escapeHtml(label)}" loading="lazy" referrerpolicy="no-referrer"></iframe>`;
+          media = `<iframe src="${escapeHtml(url)}" title="${escapeHtml(label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
         }
       } else {
         media = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(url)}" alt="${escapeHtml(label)}" loading="lazy" /></a>`;
       }
       const caption = block.caption ? `<figcaption class="gallery-caption">${richHtml(block.caption)}</figcaption>` : "";
-      return `<figure class="row-media">${media}${caption}</figure>`;
+      const aspect = block.aspectRatio ? ` style="--media-aspect:${escapeHtml(String(block.aspectRatio))}"` : "";
+      return `<figure class="row-media"${aspect}>${media}${caption}</figure>`;
     }
 
     function rowGridHtml(block, title) {
@@ -624,12 +697,19 @@
         .join("");
 
       const thumbnail = safeUrl(project.thumbnail);
-      const heroEmbed = videoEmbed(safeUrl(project.videoUrl));
+      const heroVideoUrl = safeUrl(project.videoUrl);
+      const heroEmbed = videoEmbed(heroVideoUrl);
+      if (parseAspectRatio(project.videoAspectRatio)) el("heroMedia").style.setProperty("--media-aspect", String(parseAspectRatio(project.videoAspectRatio)));
       el("heroMedia").innerHTML = heroEmbed
-        ? `<iframe src="${escapeHtml(heroEmbed)}" title="${escapeHtml(project.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-        : thumbnail !== "#"
-          ? `<img src="${thumbnail}" alt="${escapeHtml(project.title)}" />`
-          : placeholder(project.artKey);
+        ? `<iframe src="${escapeHtml(heroEmbed)}" title="${escapeHtml(project.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
+        : isDirectVideo(heroVideoUrl)
+          ? `<video src="${escapeHtml(heroVideoUrl)}" controls playsinline preload="metadata" aria-label="${escapeHtml(project.title)}"></video>`
+          : heroVideoUrl !== "#"
+            ? `<iframe src="${escapeHtml(heroVideoUrl)}" title="${escapeHtml(project.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`
+            : thumbnail !== "#"
+              ? `<img src="${thumbnail}" alt="${escapeHtml(project.title)}" />`
+              : placeholder(project.artKey);
+      observeMediaAspect(el("heroMedia"));
 
       let rowsHtml = "";
       try {
@@ -640,6 +720,7 @@
       if (rowsHtml) {
         el("rowsSection").innerHTML = rowsHtml;
         el("rowsSection").classList.remove("hidden");
+        el("rowsSection").querySelectorAll(".row-media").forEach(observeMediaAspect);
       } else {
         el("rowsSection").classList.add("hidden");
       }
@@ -649,13 +730,15 @@
         el("galleryGrid").innerHTML = gallery
           .map((item, index) => {
             const url = safeUrl(item.url);
-            const embed = ["youtube", "video"].includes(item.type) ? videoEmbed(url) : "";
+            const embed = ["youtube", "video", "embed"].includes(item.type) ? videoEmbed(url) : "";
             const label = plainText(item.caption) || `${project.title} media ${index + 1}`;
             let media = "";
             if (embed) {
-              media = `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
-            } else if (item.type === "video") {
+              media = `<iframe src="${escapeHtml(embed)}" title="${escapeHtml(label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+            } else if (item.type === "video" || isDirectVideo(url)) {
               media = `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${escapeHtml(label)}"></video>`;
+            } else if (item.type === "embed") {
+              media = `<iframe src="${escapeHtml(url)}" title="${escapeHtml(label)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
             } else {
               media = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(url)}" alt="${escapeHtml(label)}" loading="lazy" /></a>`;
             }
@@ -666,6 +749,7 @@
           })
           .join("");
         el("gallerySection").classList.remove("hidden");
+        el("galleryGrid").querySelectorAll(".gallery-item").forEach(observeMediaAspect);
       } else {
         el("gallerySection").classList.add("hidden");
       }
