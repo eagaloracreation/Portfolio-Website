@@ -127,7 +127,15 @@
     .hero-network-pulse {
       fill: none;
       stroke: rgba(255, 214, 150, 0.95);
-      stroke-width: 3.1;
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .hero-network-pulse-core {
+      fill: none;
+      stroke: rgba(255, 244, 224, 0.96);
+      stroke-width: 1.75;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
@@ -149,8 +157,9 @@
       height: 38px;
       border-radius: 4px;
       border: 1px solid var(--hero-node-border, #5a5a5a);
+      border-color: color-mix(in srgb, var(--hero-node-border, #5a5a5a), rgb(var(--hero-pulse-rgb, 255, 214, 150)) calc(var(--node-pulse, 0) * 62%));
       background: var(--hero-node-bg, #3a3a3a);
-      box-shadow: none;
+      box-shadow: 0 0 calc(18px * var(--node-pulse, 0)) rgba(var(--hero-pulse-rgb, 255, 214, 150), calc(var(--node-pulse, 0) * 0.28));
       color: var(--hero-node-text, #efefef);
       font-size: 14px;
       font-weight: 500;
@@ -192,7 +201,10 @@
       border-radius: 50%;
       background: linear-gradient(180deg, #dcdcdc 0%, #9a9a9a 100%);
       border: 1px solid #1a1a1a;
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.5);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.05),
+        0 1px 2px rgba(0,0,0,0.5),
+        0 0 calc(10px * var(--node-pulse, 0)) rgba(var(--hero-pulse-rgb, 255, 214, 150), calc(var(--node-pulse, 0) * 0.8));
       z-index: 2;
     }
 
@@ -220,7 +232,9 @@
       height: 11px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.28);
+      border-color: color-mix(in srgb, rgba(255, 255, 255, 0.28), rgb(var(--hero-pulse-rgb, 255, 214, 150)) calc(var(--terminal-pulse, 0) * 85%));
       background: rgba(20, 20, 20, 0.9);
+      box-shadow: 0 0 calc(14px * var(--terminal-pulse, 0)) rgba(var(--hero-pulse-rgb, 255, 214, 150), calc(var(--terminal-pulse, 0) * 0.6));
       transform: translate(-50%, -50%);
       z-index: 2;
     }
@@ -231,7 +245,8 @@
       top: 50%;
       width: 14px;
       height: 1px;
-      background: rgba(255, 255, 255, 0.24);
+      background: color-mix(in srgb, rgba(255, 255, 255, 0.24), rgb(var(--hero-pulse-rgb, 255, 214, 150)) calc(var(--terminal-pulse, 0) * 90%));
+      box-shadow: 0 0 calc(8px * var(--terminal-pulse, 0)) rgba(var(--hero-pulse-rgb, 255, 214, 150), calc(var(--terminal-pulse, 0) * 0.65));
       transform-origin: 0 50%;
       transform: rotate(var(--hero-terminal-angle, 0deg));
     }
@@ -242,8 +257,150 @@
       border-radius: 50%;
       border: 1px solid #1a1a1a;
       background: linear-gradient(180deg, #dcdcdc 0%, #9a9a9a 100%);
-      box-shadow: 0 0 0 1px rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.5);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.05),
+        0 1px 2px rgba(0,0,0,0.5),
+        0 0 calc(12px * var(--terminal-pulse, 0)) rgba(var(--hero-pulse-rgb, 255, 214, 150), calc(var(--terminal-pulse, 0) * 0.85));
       transform: translate(-50%, -50%);
+    }
+
+    /* Section-to-section pulse wave (Hero -> Projects) */
+    .hero-section-divider {
+      position: relative;
+      height: 1px;
+      z-index: 4;
+    }
+
+    .hero-divider-wave,
+    .hero-divider-core {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      height: 84px;
+      pointer-events: none;
+      opacity: 0;
+      transform-origin: 50% 50%;
+      will-change: transform, opacity;
+    }
+
+    .hero-divider-wave {
+      width: min(760px, 105vw);
+      background: radial-gradient(
+        ellipse 50% 50% at 50% 50%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.9) 0%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.38) 40%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0) 76%
+      );
+      transform: translate(-50%, -50%) scaleX(0.08);
+    }
+
+    .hero-divider-core {
+      width: 110px;
+      background: radial-gradient(
+        ellipse 50% 50% at 50% 50%,
+        rgba(255, 250, 238, 1) 0%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.9) 32%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0) 78%
+      );
+      filter: blur(0.4px);
+      transform: translate(-50%, -50%) scaleX(0.6);
+    }
+
+    #projects > :not(.projects-entry-wave-layer):not(.projects-top-gradient) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .projects-entry-wave-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .projects-entry-wash,
+    .projects-entry-core,
+    .projects-entry-wave,
+    .projects-entry-wave-outer {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transform-origin: 50% 0%;
+      will-change: transform, opacity;
+    }
+
+    .projects-entry-wash {
+      width: min(820px, 115vw);
+      height: 300px;
+      background: radial-gradient(
+        ellipse 52% 86% at 50% 0%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.16) 0%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.06) 44%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0) 78%
+      );
+      transform: translateX(-50%) scale(0.7);
+    }
+
+    .projects-entry-core {
+      width: 150px;
+      height: 110px;
+      background:
+        radial-gradient(ellipse 14% 72% at 50% 0%, rgba(255, 248, 232, 0.72) 0%, rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.34) 42%, transparent 82%),
+        radial-gradient(ellipse 52% 66% at 50% 0%, rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.42) 0%, rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.12) 48%, transparent 78%);
+      filter: blur(2px);
+      transform: translateX(-50%) scaleY(0.5);
+    }
+
+    .projects-entry-wave {
+      width: min(720px, 105vw);
+      height: 310px;
+      background: radial-gradient(
+        ellipse 50% 96% at 50% 0%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0) 40%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.14) 56%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.36) 68%,
+        rgba(255, 246, 228, 0.24) 73%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.1) 82%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0) 96%
+      );
+      filter: blur(4px);
+      transform: translateX(-50%) scale(0.15);
+    }
+
+    .projects-entry-wave-outer {
+      width: min(860px, 125vw);
+      height: 360px;
+      background: radial-gradient(
+        ellipse 50% 96% at 50% 0%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0) 48%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.16) 69%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.05) 84%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0) 98%
+      );
+      filter: blur(7px);
+      transform: translateX(-50%) scale(0.12);
+    }
+
+    .projects-top-gradient {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: clamp(140px, 22vw, 220px);
+      background: linear-gradient(
+        180deg,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.12) 0%,
+        rgba(var(--hero-pulse-rgb, 255, 214, 150), 0.045) 38%,
+        rgba(13, 13, 13, 0) 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transform-origin: 50% 0%;
+      will-change: transform, opacity;
     }
 
     @media (max-width: 1023px) {
@@ -627,11 +784,21 @@
 
     <!-- Subtle Divider -->
     <div class="page-container">
-      <div class="h-px bg-[#262626]"></div>
+      <div id="heroSectionDivider" class="hero-section-divider h-px bg-[#262626]">
+        <div id="heroDividerWave" class="hero-divider-wave" aria-hidden="true"></div>
+        <div id="heroDividerCore" class="hero-divider-core" aria-hidden="true"></div>
+      </div>
     </div>
 
     <!-- ==================== 3. PROJECTS SECTION ==================== -->
-    <section id="projects" class="page-container py-20 sm:py-24">
+    <section id="projects" class="page-container py-20 sm:py-24 relative overflow-hidden">
+      <div id="projectsEntryWaveLayer" class="projects-entry-wave-layer" aria-hidden="true">
+        <div id="projectsEntryWash" class="projects-entry-wash"></div>
+        <div id="projectsEntryWaveOuter" class="projects-entry-wave-outer"></div>
+        <div id="projectsEntryWave" class="projects-entry-wave"></div>
+        <div id="projectsEntryCore" class="projects-entry-core"></div>
+      </div>
+      <div id="projectsTopGradient" class="projects-top-gradient" aria-hidden="true"></div>
 
       <!-- Heading -->
       <div class="flex items-end justify-between gap-4 mb-10 reveal">
@@ -1616,10 +1783,10 @@
       pulseFilter.setAttribute("width", "220%"); pulseFilter.setAttribute("height", "220%");
       const softBlur = document.createElementNS(ns, "feGaussianBlur");
       softBlur.setAttribute("in", "SourceGraphic");
-      softBlur.setAttribute("stdDeviation", "4.2"); softBlur.setAttribute("result", "softGlow");
+      softBlur.setAttribute("stdDeviation", "2.2"); softBlur.setAttribute("result", "softGlow");
       const tightBlur = document.createElementNS(ns, "feGaussianBlur");
       tightBlur.setAttribute("in", "SourceGraphic");
-      tightBlur.setAttribute("stdDeviation", "1.4"); tightBlur.setAttribute("result", "tightGlow");
+      tightBlur.setAttribute("stdDeviation", "0.7"); tightBlur.setAttribute("result", "tightGlow");
       const merge = document.createElementNS(ns, "feMerge");
       const m1 = document.createElementNS(ns, "feMergeNode"); m1.setAttribute("in", "softGlow");
       const m2 = document.createElementNS(ns, "feMergeNode"); m2.setAttribute("in", "tightGlow");
@@ -1634,7 +1801,91 @@
       };
       const fadeGradIn = mkGrad("heroFadeGradIn", [["0%","rgba(155,155,155,0)"],["100%", pathColor]]);
       const fadeGradOut = mkGrad("heroFadeGradOut", [["0%", pathColor],["100%","rgba(155,155,155,0)"]]);
+
+      // Alpha gradient used by the traveling pulse: transparent at both ends
+      // so the dash reads as a soft blur rather than a hard line.
+      const pulseGrad = document.createElementNS(ns, "linearGradient");
+      pulseGrad.setAttribute("id", "heroPulseGradient");
+      pulseGrad.setAttribute("gradientUnits", "userSpaceOnUse");
+      [[0, 0], [0.12, 0.04], [0.3, 0.32], [0.56, 0.78], [0.72, 1], [0.86, 0.55], [0.95, 0.12], [1, 0]].forEach(([offset, alpha]) => {
+        const stop = document.createElementNS(ns, "stop");
+        stop.setAttribute("offset", String(offset));
+        stop.setAttribute("stop-color", pulseColor);
+        stop.setAttribute("stop-opacity", String(alpha));
+        pulseGrad.appendChild(stop);
+      });
+      defs.appendChild(pulseGrad);
+
+      // Soft radial glow that lights the start of the next section as the
+      // pulse reaches a node, so the transition reads as "entering" it.
+      const entryGrad = document.createElementNS(ns, "radialGradient");
+      entryGrad.setAttribute("id", "heroEntryGlow");
+      [[0, 0.9], [0.45, 0.35], [1, 0]].forEach(([offset, alpha]) => {
+        const stop = document.createElementNS(ns, "stop");
+        stop.setAttribute("offset", String(offset));
+        stop.setAttribute("stop-color", pulseColor);
+        stop.setAttribute("stop-opacity", String(alpha));
+        entryGrad.appendChild(stop);
+      });
+      defs.appendChild(entryGrad);
       svg.appendChild(defs);
+
+      const sectionDividerWave = document.getElementById("heroDividerWave");
+      const sectionDividerCore = document.getElementById("heroDividerCore");
+      const projectsEntryWash = document.getElementById("projectsEntryWash");
+      const projectsEntryCore = document.getElementById("projectsEntryCore");
+      const projectsEntryWave = document.getElementById("projectsEntryWave");
+      const projectsEntryWaveOuter = document.getElementById("projectsEntryWaveOuter");
+      const projectsTopGradient = document.getElementById("projectsTopGradient");
+      let sectionPulseFiredAt = -Infinity;
+      function triggerSectionEntryPulse() {
+        if (reduceMotion) return;
+        const now = performance.now();
+        if (now - sectionPulseFiredAt < pulseDuration * 0.7) return;
+        sectionPulseFiredAt = now;
+        const anim = (el, keyframes, options) => {
+          if (!el || typeof el.animate !== "function") return;
+          el.getAnimations().forEach((a) => a.cancel());
+          el.animate(keyframes, options);
+        };
+        const easeOut = "cubic-bezier(0.16, 1, 0.3, 1)";
+        anim(sectionDividerCore, [
+          { opacity: 0, transform: "translate(-50%, -50%) scaleX(0.35) scaleY(0.7)" },
+          { opacity: 0.95, transform: "translate(-50%, -50%) scaleX(1) scaleY(1)", offset: 0.18 },
+          { opacity: 0, transform: "translate(-50%, -50%) scaleX(2.8) scaleY(1.3)" }
+        ], { duration: 900, easing: easeOut, fill: "forwards" });
+        anim(sectionDividerWave, [
+          { opacity: 0, transform: "translate(-50%, -50%) scaleX(0.08) scaleY(0.8)" },
+          { opacity: 0.55, transform: "translate(-50%, -50%) scaleX(0.55) scaleY(1)", offset: 0.2 },
+          { opacity: 0, transform: "translate(-50%, -50%) scaleX(1.25) scaleY(1.1)" }
+        ], { duration: 1100, easing: easeOut, fill: "forwards" });
+        anim(projectsEntryCore, [
+          { opacity: 0, transform: "translateX(-50%) scaleY(0.45) scaleX(0.7)" },
+          { opacity: 0.9, transform: "translateX(-50%) scaleY(1) scaleX(1)", offset: 0.12 },
+          { opacity: 0, transform: "translateX(-50%) scaleY(1.8) scaleX(1.35)" }
+        ], { duration: 950, easing: easeOut, fill: "forwards", delay: 40 });
+        anim(projectsEntryWash, [
+          { opacity: 0, transform: "translateX(-50%) scale(0.55)" },
+          { opacity: 0.7, transform: "translateX(-50%) scale(0.95)", offset: 0.22 },
+          { opacity: 0, transform: "translateX(-50%) scale(1.2)" }
+        ], { duration: 1400, easing: easeOut, fill: "forwards", delay: 60 });
+        anim(projectsEntryWave, [
+          { opacity: 0, transform: "translateX(-50%) scale(0.18)" },
+          { opacity: 0.72, transform: "translateX(-50%) scale(0.72)", offset: 0.2 },
+          { opacity: 0, transform: "translateX(-50%) scale(1.08)" }
+        ], { duration: 1250, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards", delay: 60 });
+        anim(projectsEntryWaveOuter, [
+          { opacity: 0, transform: "translateX(-50%) scale(0.14)" },
+          { opacity: 0.38, transform: "translateX(-50%) scale(0.62)", offset: 0.24 },
+          { opacity: 0, transform: "translateX(-50%) scale(1.02)" }
+        ], { duration: 1450, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards", delay: 90 });
+        anim(projectsTopGradient, [
+          { opacity: 0, transform: "scaleY(0.55)" },
+          { opacity: 0.55, transform: "scaleY(1)", offset: 0.2 },
+          { opacity: 0.18, transform: "scaleY(1.08)", offset: 0.55 },
+          { opacity: 0, transform: "scaleY(1.18)" }
+        ], { duration: 1700, easing: easeOut, fill: "forwards", delay: 70 });
+      }
 
       // One base path per connection, plus a single shared traveling pulse
       const segmentCount = useGraph ? graphConnections.length : layout.length + 1; // explicit wires, or legacy lead + chain + tail
@@ -1651,8 +1902,15 @@
       travelPulse.setAttribute("class", "hero-network-pulse");
       travelPulse.setAttribute("vector-effect", "non-scaling-stroke");
       travelPulse.setAttribute("filter", "url(#heroPulseGlow)");
-      travelPulse.setAttribute("stroke", pulseColor);
+      travelPulse.setAttribute("stroke", "url(#heroPulseGradient)");
       svg.appendChild(travelPulse);
+
+      const entryGlow = document.createElementNS(ns, "circle");
+      entryGlow.setAttribute("fill", "url(#heroEntryGlow)");
+      entryGlow.setAttribute("r", "4.5");
+      entryGlow.style.opacity = "0";
+      entryGlow.style.pointerEvents = "none";
+      svg.appendChild(entryGlow);
 
 
       // Helper to map node center to pin positions in SVG coords (approximate; refined each frame)
@@ -1803,7 +2061,7 @@
       }
 
       let raf = 0;
-      const pulseDuration = reduceMotion ? 4500 : 1500;
+      const pulseDuration = reduceMotion ? 12000 : 6000;
 
       function orderedSegmentIndices() {
         if (!useGraph || graphConnections.length < 2) return segments.map((_, i) => i);
@@ -1854,17 +2112,43 @@
           else s.path.setAttribute("stroke", pathColor);
         });
 
-        // Ride the existing connection curves one at a time, in Start -> End order.
-        const route = travelOrder.map((i) => {
-          const s = segments[i];
+        // Join the ordered connection curves into one continuous path so the
+        // pulse rides through nodes instead of hopping between separate paths.
+        // Record each section start so its glow can be triggered on entry.
+        const routeParts = travelOrder.map((i) => {
           const seg = segs[i];
-          const len = s ? s.path.getTotalLength() : 0;
-          return s && seg && len > 0 ? { d: seg.d, len } : null;
+          const base = segments[i];
+          return seg && seg.d && base ? { seg, base } : null;
         }).filter(Boolean);
 
-        const total = route.reduce((sum, item) => sum + item.len, 0);
-        if (!pulseEnabled || !route.length || total <= 0) {
+        let routeD = "";
+        let routeLength = 0;
+        const routeEntries = [];
+        routeParts.forEach((part, i) => {
+          const a = part.seg.a || { x: 0, y: 0 };
+          if (i === 0) {
+            routeD = part.seg.d;
+          } else {
+            const b = routeParts[i - 1].seg.b || a;
+            routeLength += Math.hypot(a.x - b.x, a.y - b.y);
+            routeD += ` L ${a.x.toFixed(2)} ${a.y.toFixed(2)} ${part.seg.d.replace(/^M\s+\S+\s+\S+\s*/, "")}`;
+          }
+          routeEntries.push({ at: routeLength, x: a.x, y: a.y });
+          routeLength += part.base.path.getTotalLength();
+        });
+
+        if (!pulseEnabled || !routeD) {
           travelPulse.style.opacity = "0";
+          entryGlow.style.opacity = "0";
+          raf = requestAnimationFrame(frame);
+          return;
+        }
+
+        travelPulse.setAttribute("d", routeD);
+        const total = travelPulse.getTotalLength();
+        if (!Number.isFinite(total) || total <= 1) {
+          travelPulse.style.opacity = "0";
+          entryGlow.style.opacity = "0";
           raf = requestAnimationFrame(frame);
           return;
         }
@@ -1872,26 +2156,68 @@
         const scrollShift = (window.__siteScrollProgress || 0) * 0.08;
         const raw = ((t / pulseDuration) + scrollShift) % 1;
         const progress = raw < 0 ? raw + 1 : raw;
-        let travelled = progress * total;
-        let active = route[route.length - 1];
-        let before = total - active.len;
-        for (let i = 0; i < route.length; i++) {
-          if (travelled <= before + route[i].len) {
-            active = route[i];
-            before = route.slice(0, i).reduce((sum, item) => sum + item.len, 0);
-            break;
-          }
+
+        // One short comet rides the joined path. The gradient is repositioned
+        // over the dash each frame so both ends fade into the glow.
+        const dash = Math.min(34, Math.max(20, total * 0.085));
+        const travel = progress * (total + dash);
+        const head = Math.min(total, travel);
+        const tail = Math.max(0, Math.min(total, travel - dash));
+        const visible = Math.max(0.001, head - tail);
+        const cycle = visible + total;
+        const offset = (cycle - tail) % cycle;
+        travelPulse.style.display = "";
+        travelPulse.setAttribute("stroke-dasharray", `${visible.toFixed(2)} ${total.toFixed(2)}`);
+        travelPulse.setAttribute("stroke-dashoffset", offset.toFixed(2));
+
+        const tailPt = travelPulse.getPointAtLength(tail);
+        const headPt = travelPulse.getPointAtLength(head);
+        pulseGrad.setAttribute("x1", tailPt.x.toFixed(2));
+        pulseGrad.setAttribute("y1", tailPt.y.toFixed(2));
+        pulseGrad.setAttribute("x2", headPt.x.toFixed(2));
+        pulseGrad.setAttribute("y2", headPt.y.toFixed(2));
+
+        // Smooth fade at both ends of the route and at the loop seam.
+        const seamFade = Math.max(0, Math.min(1, progress / 0.08, (1 - progress) / 0.08));
+        const startFade = Math.min(1, head / (dash * 0.9));
+        const endFade = Math.min(1, (total - tail) / (dash * 0.9));
+        travelPulse.style.opacity = (seamFade * startFade * endFade * 0.82).toFixed(3);
+
+        // Light the start of the next section as the pulse reaches a node,
+        // so it reads as if the pulse is entering that section.
+        const lead = Math.max(dash * 2.2, 14);
+        const trail = Math.max(dash * 1.4, 8);
+        let glow = null;
+        routeEntries.forEach((entry) => {
+          let delta = head - entry.at;
+          if (delta > total * 0.5) delta -= total;
+          else if (delta < -total * 0.5) delta += total;
+          if (delta < -lead || delta > trail) return;
+          const strength = delta < 0 ? (delta + lead) / lead : 1 - delta / trail;
+          if (!glow || strength > glow.strength) glow = { x: entry.x, y: entry.y, strength };
+        });
+        if (glow && glow.strength > 0) {
+          entryGlow.setAttribute("cx", glow.x.toFixed(2));
+          entryGlow.setAttribute("cy", glow.y.toFixed(2));
+          entryGlow.style.opacity = (glow.strength * 0.65).toFixed(3);
+        } else {
+          entryGlow.style.opacity = "0";
         }
 
-        const local = Math.min(1, Math.max(0, (travelled - before) / active.len));
-        const dash = Math.min(18, Math.max(4, active.len * 0.4));
-        const cycle = dash + active.len;
-        travelPulse.style.display = "";
-        travelPulse.setAttribute("d", active.d);
-        travelPulse.setAttribute("stroke-dasharray", `${dash.toFixed(2)} ${active.len.toFixed(2)}`);
-        travelPulse.setAttribute("stroke-dashoffset", ((cycle - local * active.len) % cycle).toFixed(2));
-        const edgeFade = Math.min(1, local / 0.1, (1 - local) / 0.1);
-        travelPulse.style.opacity = String(0.8 + edgeFade * 0.2);
+        const endTerminalEl = terminalEls.end && terminalEls.end.el;
+        if (endTerminalEl) {
+          let endDelta = head - total;
+          if (endDelta > total * 0.5) endDelta -= total;
+          else if (endDelta < -total * 0.5) endDelta += total;
+          const endLead = Math.max(dash * 1.5, 10);
+          const endTrail = Math.max(dash * 2.2, 14);
+          let endStrength = 0;
+          if (endDelta >= -endLead && endDelta <= endTrail) {
+            endStrength = endDelta < 0 ? (endDelta + endLead) / endLead : 1 - endDelta / endTrail;
+          }
+          endTerminalEl.style.setProperty("--terminal-pulse", endStrength.toFixed(3));
+          if (endStrength > 0.55 && !reduceMotion) triggerSectionEntryPulse();
+        }
 
         raf = requestAnimationFrame(frame);
       }
@@ -1937,7 +2263,8 @@
 
     // ==================== INITIALIZE ====================
     document.addEventListener("DOMContentLoaded", async () => {
-      document.getElementById("yearSpan").textContent = new Date().getFullYear();
+      const yearEl = document.getElementById("yearSpan");
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
       initHeroViewport();
       applyHeroSettings();
       window.addEventListener("siteSettingsApplied", applyHeroSettings);
