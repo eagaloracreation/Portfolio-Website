@@ -654,22 +654,6 @@
     .inspector-media-action.secondary { background-color: transparent; color: #bfdbfe; }
     .inspector-media-action:hover { background-color: #3b82f6; color: #ffffff; }
     .inspector-media-action svg { width: 12px; height: 12px; flex: none; }
-    .inspector-existing {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      max-height: 180px;
-      overflow-y: auto;
-    }
-    .inspector-existing button {
-      aspect-ratio: 16 / 9;
-      min-width: 0;
-      overflow: hidden;
-      border: 1px solid rgba(147, 197, 253, 0.28);
-      background-color: #0b1220;
-    }
-    .inspector-existing button:hover { border-color: #3b82f6; }
-    .inspector-existing img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .inspector-hint { font-size: 10px; color: #6b7280; line-height: 1.5; }
     .media-tools-group { display: grid; gap: 8px; padding: 9px; border: 1px solid rgba(147, 197, 253, 0.16); background-color: rgba(11, 18, 32, 0.45); }
     .inspector-group-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 9px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #93c5fd; }
@@ -752,13 +736,43 @@
     .media-picker-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid rgba(147, 197, 253, 0.2); }
     .media-picker-head h3 { margin: 0; font-family: var(--font-heading, Georgia, serif); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #bfdbfe; }
     .media-picker-head p { margin: 3px 0 0; font-size: 9px; color: #667085; }
+    .media-picker-toolbar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid rgba(147, 197, 253, 0.16); background-color: #0d1526; }
+    .media-picker-toolbar .media-group-tabs { border-color: rgba(147, 197, 253, 0.24); }
+    .media-picker-toolbar .media-group-tabs button { padding: 7px 13px; color: #93a4c3; }
+    .media-picker-toolbar .media-group-tabs button.active { background-color: rgba(37, 99, 235, 0.3); color: #dbeafe; }
+    .media-picker-toolbar .media-up-button { border-color: rgba(147, 197, 253, 0.24); background-color: #0b1220; color: #93c5fd; }
+    .media-picker-toolbar .media-breadcrumb { flex: 1 1 210px; min-width: 0; color: #dbeafe; }
+    .media-picker-toolbar .media-breadcrumb button { color: #93c5fd; }
+    .media-picker-toolbar .media-breadcrumb .current { color: #dbeafe; }
+    .media-picker-toolbar .media-breadcrumb .sep { color: #475569; }
+    .media-picker-toolbar .form-input { width: auto; min-width: 0; padding: 0.42rem 0.6rem; font-size: 11px; background-color: #0b1220; border-color: rgba(147, 197, 253, 0.24); color: #dbeafe; }
+    .media-picker-toolbar #mediaPickerSearch { width: 190px; }
+    .media-picker-toolbar #mediaPickerType { padding-right: 1.8rem; }
+    .media-picker-folders { grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; margin: 0; padding: 12px 12px 2px; }
+    .media-picker-folders .media-folder-card { min-height: 92px; padding: 14px; border-color: rgba(147, 197, 253, 0.22); background-color: #0b1220; color: #dbeafe; }
+    .media-picker-folders .media-folder-card:hover { border-color: #3b82f6; background-color: rgba(37, 99, 235, 0.14); }
+    .media-picker-folders .media-folder-card svg { width: 28px; height: 28px; color: #93c5fd; }
+    .media-picker-folders .media-folder-card span { font-size: 11px; }
+    .media-picker-folders .media-folder-card small { margin-top: 3px; color: #667085; font-size: 9px; }
+    .media-picker-folders .media-folder-card.is-virtual svg { color: #d8b88a; }
+    .media-picker-folders:empty { display: none; }
+    .media-picker-empty { grid-column: 1 / -1; padding: 42px 16px; border: 1px dashed rgba(147, 197, 253, 0.2); color: #667085; font-size: 12px; text-align: center; }
+    .media-picker-tile > .media-picker-type-icon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0; background: radial-gradient(circle at 50% 42%, rgba(37, 99, 235, 0.3), transparent 68%); color: #93c5fd; }
+    .media-picker-tile > .media-picker-type-icon svg { width: 42px; height: 42px; }
+    .media-picker-tile video { width: 100%; height: 100%; object-fit: cover; display: block; background-color: #060b14; }
+    .wys-cover-input-row { display: flex; align-items: stretch; gap: 6px; }
+    .wys-cover-input-row .form-input { flex: 1 1 auto; min-width: 0; }
+    .wys-cover-browse { flex: none; padding: 0.45rem 0.7rem; border: 1px solid var(--border-subtle); border-radius: 8px; background-color: var(--bg-surface); color: var(--text-secondary); font-size: 10px; letter-spacing: 0.05em; white-space: nowrap; }
+    .wys-cover-browse:hover { border-color: var(--accent); color: var(--accent); background-color: var(--accent-soft); }
     .media-picker-body { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; align-content: start; padding: 12px; }
     .media-picker-tile { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid rgba(147, 197, 253, 0.22); background-color: #0b1220; }
     .media-picker-tile:hover { border-color: #3b82f6; outline: 2px solid rgba(59, 130, 246, 0.35); outline-offset: -2px; }
     .media-picker-tile.is-selected { border-color: #60a5fa; outline: 3px solid #3b82f6; outline-offset: -3px; }
+    .media-picker-tile.is-disabled { opacity: 0.38; cursor: not-allowed; }
+    .media-picker-tile.is-disabled:hover { border-color: rgba(147, 197, 253, 0.22); outline: none; }
     .media-picker-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .media-picker-tile > span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 7px 5px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); color: #e5e7eb; font-size: 9px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .media-picker-check { position: absolute; top: 7px; right: 7px; left: auto; bottom: auto; width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; background: none; background-color: #2563eb; border: 1px solid #93c5fd; color: #ffffff; font-size: 0; }
+    .media-picker-tile > .media-picker-check { position: absolute; top: 7px; right: 7px; left: auto; bottom: auto; width: 24px; height: 24px; padding: 0; display: flex; align-items: center; justify-content: center; background: none; background-color: #2563eb; border: 1px solid #93c5fd; color: #ffffff; font-size: 0; }
     .media-picker-check svg { width: 14px; height: 14px; }
     .media-picker-upload { aspect-ratio: 4 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px dashed rgba(59, 130, 246, 0.8); background-color: rgba(37, 99, 235, 0.08); color: #bfdbfe; }
     .media-picker-upload:hover { background-color: rgba(37, 99, 235, 0.2); border-color: #60a5fa; }
@@ -1305,7 +1319,10 @@
                   <div class="wys-cover-fields">
                     <label class="wys-cover-field" for="wysThumbnail">
                       <span>Archive thumbnail</span>
-                      <input id="wysThumbnail" class="form-input" type="text" maxlength="2000" placeholder="projects/My Project/Thumbnail.png" />
+                      <div class="wys-cover-input-row">
+                        <input id="wysThumbnail" class="form-input" type="text" maxlength="2000" placeholder="projects/My Project/Thumbnail.png" />
+                        <button id="wysThumbBrowse" type="button" class="wys-cover-browse">Browse</button>
+                      </div>
                     </label>
                     <label class="wys-cover-field" for="wysArtKey">
                       <span>Placeholder artwork</span>
@@ -1392,24 +1409,39 @@
             <button id="blockInspectorDelete" type="button" class="inspector-delete">Delete block</button>
           </div>
 
-          <div id="mediaPickerModal" class="media-picker-modal hidden" role="dialog" aria-modal="true" aria-label="Choose images">
+          <div id="mediaPickerModal" class="media-picker-modal hidden" role="dialog" aria-modal="true" aria-label="Choose media">
             <div class="media-picker-dialog">
               <div class="media-picker-head">
                 <div>
                   <h3 id="mediaPickerTitle">Choose images</h3>
-                  <p>Select existing images or upload new ones</p>
+                  <p id="mediaPickerSubtitle">Browse folders and uploaded files, or upload new media</p>
                 </div>
                 <button id="mediaPickerClose" type="button" class="icon-btn" aria-label="Close media picker">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
                 </button>
               </div>
+              <div class="media-picker-toolbar">
+                <div id="mediaPickerGroups" class="media-group-tabs">
+                  <button type="button" data-picker-group="projects" class="active">projects</button>
+                  <button type="button" data-picker-group="logo">logo</button>
+                </div>
+                <button id="mediaPickerUp" type="button" class="media-up-button" title="Go to parent folder" aria-label="Go to parent folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
+                <div id="mediaPickerBreadcrumb" class="media-breadcrumb"></div>
+                <input id="mediaPickerSearch" type="search" placeholder="Search this folder" aria-label="Search this folder" />
+                <select id="mediaPickerType" class="form-input" aria-label="File type">
+                  <option value="image">Images</option>
+                  <option value="video">Videos</option>
+                  <option value="all">All files</option>
+                </select>
+              </div>
+              <div id="mediaPickerFolders" class="media-folder-grid media-picker-folders"></div>
               <div id="mediaPickerGrid" class="media-picker-body"></div>
               <div class="media-picker-foot">
-                <span id="mediaPickerCount">0 images available</span>
+                <span id="mediaPickerCount">0 files available</span>
                 <button id="mediaPickerDone" type="button">Done</button>
               </div>
             </div>
-            <input id="mediaPickerUpload" type="file" accept="image/*" multiple class="hidden" />
+            <input id="mediaPickerUpload" type="file" accept="image/*,video/*" multiple class="hidden" />
           </div>
 
           <div id="formatToolbar" class="format-toolbar hidden" role="toolbar" aria-label="Text formatting">
@@ -1612,6 +1644,7 @@
                     <label class="form-label" for="siteLogo">Logo image URL</label>
                     <input id="siteLogo" class="form-input" type="text" data-setting="logo" placeholder="/logo.png or https://…" />
                     <div class="flex flex-wrap gap-2 mt-3">
+                      <button type="button" class="btn-secondary px-3 py-2 text-xs" data-logo-pick="logo">Choose existing</button>
                       <button type="button" class="btn-secondary px-3 py-2 text-xs" data-logo-upload="logo">Upload logo</button>
                       <button type="button" class="btn-secondary px-3 py-2 text-xs" data-logo-clear="logo">Use initials</button>
                     </div>
@@ -1622,11 +1655,15 @@
                 <div>
                   <label class="form-label" for="siteLogoDark">Alternate logo URL</label>
                   <input id="siteLogoDark" class="form-input" type="text" data-setting="logoDark" placeholder="Optional second logo for light backgrounds" />
+                  <button type="button" class="btn-secondary px-3 py-2 text-xs mt-3" data-logo-pick="logoDark">Choose existing</button>
                 </div>
                 <div>
                   <label class="form-label" for="siteFavicon">Favicon URL</label>
                   <input id="siteFavicon" class="form-input" type="text" data-setting="favicon" placeholder="/favicon.png or https://…" />
-                  <button type="button" class="btn-secondary px-3 py-2 text-xs mt-3" data-logo-upload="favicon">Upload favicon</button>
+                  <div class="flex flex-wrap gap-2 mt-3">
+                    <button type="button" class="btn-secondary px-3 py-2 text-xs" data-logo-pick="favicon">Choose existing</button>
+                    <button type="button" class="btn-secondary px-3 py-2 text-xs" data-logo-upload="favicon">Upload favicon</button>
+                  </div>
                   <input id="siteFaviconFile" class="hidden" type="file" accept="image/*" data-logo-file="favicon" />
                 </div>
               </div>
@@ -2027,12 +2064,17 @@
     let popoverColumnIndex = null;
     let inspectorTarget = null;
     let uploadTarget = null;
-    let existingTarget = null;
     let inlineGridEditor = null;
     let inlineGridHost = null;
     let mediaPickerTarget = null;
     let mediaPickerItemIndex = null;
     let mediaPickerSelection = [];
+    let mediaPickerMode = "grid";
+    let mediaPickerFilter = "all";
+    let mediaPickerRequiredType = "image";
+    let mediaPickerSettingKey = "";
+    let mediaPickerGroup = "projects";
+    let mediaPickerFolder = "projects";
     let columnDrag = null;
     let activeFormatTarget = null;
     let savedFormatRange = null;
@@ -4646,10 +4688,10 @@
       return path;
     }
 
-    async function uploadRepoFiles(files) {
-      let uploaded = 0;
-      const folder = mediaCurrentPath();
-      const group = mediaActiveGroup;
+    async function uploadRepoFiles(files, options = {}) {
+      const uploadedPaths = [];
+      const folder = options.folder || mediaCurrentPath();
+      const group = options.group || mediaActiveGroup;
       for (const file of files) {
         try {
           let content = "";
@@ -4683,15 +4725,16 @@
             sha: data.sha || "",
             url: path
           });
-          uploaded += 1;
+          uploadedPaths.push(path);
         } catch (err) {
           showToast(err.message, true);
         }
       }
-      if (uploaded) {
-        showToast(`Uploaded ${uploaded} file(s) to GitHub.`);
+      if (uploadedPaths.length) {
+        showToast(`Uploaded ${uploadedPaths.length} file(s) to GitHub.`);
         renderMediaLibrary();
       }
+      return uploadedPaths;
     }
 
     async function createMediaFolder() {
@@ -5129,14 +5172,6 @@
     }
 
     function mediaButtonsHtml(block) {
-      const existing = existingMediaUrls();
-      const picker = existing.length
-        ? `<div class="inspector-group-label">Project media <span>click to use</span></div>
-           <div id="inspectorExisting" class="inspector-existing hidden">${existing.map((item) => `
-             <button type="button" data-inspector-existing="${escapeHtml(item.url)}" title="${escapeHtml(item.label)}">
-               <img src="${escapeHtml(safeUrl(item.url))}" alt="${escapeHtml(item.label)}" />
-             </button>`).join("")}</div>`
-        : `<div id="inspectorExisting" class="inspector-hint hidden">No existing media yet.</div>`;
       if (block.type === "photo-grid") {
         const ready = block.items.filter((item) => item.url && safeUrl(item.url) !== "#").length;
         return `
@@ -5144,7 +5179,6 @@
             <div class="inspector-group-label">Media source <span>grid gallery</span></div>
             <div class="inspector-grid-summary"><strong>Grid images</strong><span>${block.items.length} slot${block.items.length === 1 ? "" : "s"} · ${ready} ready</span></div>
             ${mediaActionButtonsHtml()}
-            ${picker}
           </div>`;
       }
       const hasMedia = Boolean(block.url && safeUrl(block.url) !== "#");
@@ -5162,7 +5196,6 @@
             </div>
           </div>
           ${mediaActionButtonsHtml()}
-          ${picker}
           <p class="inspector-hint">You can also paste a URL in the field below.</p>
         </div>`;
     }
@@ -5339,11 +5372,11 @@
         return;
       }
       if (name === "add-images") {
-        if (block.items.length < MAX_GRID_ITEMS) openMediaPicker(null);
+        if (block.items.length < MAX_GRID_ITEMS) openMediaPicker({ mode: "grid", itemIndex: null });
         return;
       }
       if (name === "replace-item" || name === "upload-item") {
-        openMediaPicker(Number(action.getAttribute("data-item-index")));
+        openMediaPicker({ mode: "grid", itemIndex: Number(action.getAttribute("data-item-index")) });
         return;
       }
       if (name === "edit-source") {
@@ -5384,59 +5417,252 @@
       return added;
     }
 
-    function updateMediaPickerFooter(images) {
-      const replacing = mediaPickerItemIndex !== null;
-      el("mediaPickerCount").textContent = replacing
-        ? "Choose one image to replace this slot"
-        : `${mediaPickerSelection.length} selected · ${images.length} image${images.length === 1 ? "" : "s"} available`;
+    function mediaPickerIsSingle() {
+      return mediaPickerMode !== "grid" || mediaPickerItemIndex !== null;
+    }
+
+    function mediaPickerTypeLabel(type) {
+      if (type === "video") return "video";
+      if (type === "all") return "file";
+      return "image";
+    }
+
+    function projectPickerMedia() {
+      const repoUrls = new Set(repoMedia.map((item) => safeUrl(item.url || item.path)));
+      return existingMediaUrls().filter((item) => !repoUrls.has(safeUrl(item.url)));
+    }
+
+    function pickerItemType(item) {
+      if (item.type === "image" || item.type === "video" || item.type === "embed") return item.type;
+      return mediaTypeFromPath(item.url || item.path);
+    }
+
+    function pickerItemMatches(item) {
+      const type = pickerItemType(item);
+      if (mediaPickerFilter === "image") return type === "image";
+      if (mediaPickerFilter === "video") return type === "video" || type === "embed";
+      return true;
+    }
+
+    function pickerAcceptsType(type) {
+      if (mediaPickerRequiredType === "image") return type === "image";
+      if (mediaPickerRequiredType === "video") return type === "video" || type === "embed";
+      return true;
+    }
+
+    function pickerRequiredLabel() {
+      if (mediaPickerRequiredType === "video") return "video";
+      if (mediaPickerRequiredType === "all") return "file";
+      return "image";
+    }
+
+    function pickerTypeForUrl(url) {
+      const target = safeUrl(url);
+      const repo = repoMedia.find((item) => safeUrl(item.url || item.path) === target);
+      if (repo) return mediaTypeFromPath(repo.path || repo.url);
+      const known = existingMediaUrls().find((item) => item.url === target);
+      return known ? known.type : mediaTypeFromPath(target);
+    }
+
+    function pickerItemName(item) {
+      return plainText(item.name || item.label) || "Media";
+    }
+
+    function updateMediaPickerFooter(count) {
+      const noun = mediaPickerTypeLabel(mediaPickerFilter);
+      el("mediaPickerCount").textContent = `${mediaPickerSelection.length} selected · ${count} ${noun}${count === 1 ? "" : "s"} in this folder`;
       const button = el("mediaPickerDone");
       button.disabled = mediaPickerSelection.length === 0;
-      button.textContent = replacing
-        ? "Replace image"
-        : mediaPickerSelection.length
-          ? `Add ${mediaPickerSelection.length} image${mediaPickerSelection.length === 1 ? "" : "s"}`
-          : "Add images";
+      if (mediaPickerMode === "thumbnail") button.textContent = "Use as thumbnail";
+      else if (mediaPickerMode === "setting") button.textContent = mediaPickerSettingKey === "favicon" ? "Use favicon" : mediaPickerSettingKey === "logoDark" ? "Use alternate logo" : mediaPickerSettingKey === "logo" ? "Use logo" : "Use image";
+      else if (mediaPickerMode === "block") button.textContent = mediaPickerRequiredType === "video" ? "Use video" : mediaPickerRequiredType === "image" ? "Use image" : "Use file";
+      else if (mediaPickerItemIndex !== null) button.textContent = "Replace image";
+      else {
+        const selected = mediaPickerSelection.length;
+        button.textContent = selected ? `Add ${selected} image${selected === 1 ? "" : "s"}` : "Add images";
+      }
+    }
+
+    function pickerBreadcrumb() {
+      const group = mediaPickerGroup;
+      if (mediaPickerFolder === "__project__") {
+        return { parts: [group, "Project media"], paths: [group, "__project__"] };
+      }
+      if (mediaPickerFolder === group) return { parts: [group], paths: [group] };
+      const parts = [group, ...mediaPickerFolder.slice(group.length + 1).split("/")];
+      let accumulated = group;
+      const paths = parts.map((part, index) => {
+        if (index === 0) return group;
+        accumulated = `${accumulated}/${part}`;
+        return accumulated;
+      });
+      return { parts, paths };
+    }
+
+    function renderMediaPickerBreadcrumb() {
+      const { parts, paths } = pickerBreadcrumb();
+      el("mediaPickerBreadcrumb").innerHTML = parts.map((part, index) => {
+        const path = paths[index];
+        if (index === parts.length - 1 || path === "__project__") {
+          return `<span class="current">${escapeHtml(part)}</span>`;
+        }
+        return `<button type="button" data-picker-breadcrumb="${escapeHtml(path)}">${escapeHtml(part)}</button>`;
+      }).join('<span class="sep">/</span>');
+      el("mediaPickerUp").disabled = mediaPickerFolder === mediaPickerGroup;
+      document.querySelectorAll("[data-picker-group]").forEach((button) => {
+        button.classList.toggle("active", button.getAttribute("data-picker-group") === mediaPickerGroup);
+      });
     }
 
     function renderMediaPicker() {
-      const images = existingMediaUrls().filter((item) => item.type === "image");
+      if (!el("mediaPickerModal")) return;
+      el("mediaPickerUpload").accept = mediaPickerRequiredType === "video" ? "video/*" : mediaPickerRequiredType === "image" ? "image/*" : "image/*,video/*";
+      renderMediaPickerBreadcrumb();
+      el("mediaPickerType").value = mediaPickerFilter;
       const scroller = el("mediaPickerGrid");
+      const folderGrid = el("mediaPickerFolders");
       const scrollTop = scroller.scrollTop;
-      const uploadTile = `<button type="button" class="media-picker-upload" data-media-picker-upload>${ICONS.plus}<strong>Upload images</strong></button>`;
-      const imageTiles = images.map((item) => {
-        const selected = mediaPickerSelection.includes(item.url);
+      const current = mediaPickerFolder;
+      const query = String(el("mediaPickerSearch").value || "").trim().toLowerCase();
+      const isProjectFolder = current === "__project__";
+
+      const folders = isProjectFolder ? [] : repoMediaFolders
+        .filter((folder) => folder.parent === current && folder.group === mediaPickerGroup)
+        .sort((a, b) => a.name.localeCompare(b.name));
+      const repoFiles = isProjectFolder ? [] : repoMedia.filter((item) => {
+        if (mediaGroup(item) !== mediaPickerGroup || item.folder !== current) return false;
+        if (!pickerItemMatches(item)) return false;
+        const haystack = `${item.path} ${item.name}`.toLowerCase();
+        return !query || haystack.includes(query);
+      });
+
+      let projectFiles = [];
+      if (isProjectFolder) {
+        projectFiles = projectPickerMedia().filter((item) => {
+          if (!pickerItemMatches(item)) return false;
+          const haystack = `${item.url} ${item.label}`.toLowerCase();
+          return !query || haystack.includes(query);
+        });
+      }
+      const files = isProjectFolder ? projectFiles : repoFiles;
+
+      const folderIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v9H3z" /></svg>';
+      const folderCards = folders.map((folder) => {
+        const count = mediaFolderCount(folder.path);
+        return `<button type="button" class="media-folder-card" data-picker-folder="${escapeHtml(folder.path)}">${folderIcon}<span><span>${escapeHtml(folder.name)}</span><small>${count} file${count === 1 ? "" : "s"}</small></span></button>`;
+      });
+      if (!isProjectFolder && mediaPickerGroup === "projects" && current === "projects") {
+        const projectCount = projectPickerMedia().filter(pickerItemMatches).length;
+        if (projectCount) {
+          folderCards.push(`<button type="button" class="media-folder-card is-virtual" data-picker-folder="__project__">${folderIcon}<span><span>Project media</span><small>${projectCount} item${projectCount === 1 ? "" : "s"} used in projects</small></span></button>`);
+        }
+      }
+      folderGrid.innerHTML = folderCards.join("");
+
+      const uploadTile = isProjectFolder
+        ? ""
+        : `<button type="button" class="media-picker-upload" data-media-picker-upload>${ICONS.plus}<strong>Upload ${mediaPickerRequiredType === "video" ? "videos" : mediaPickerRequiredType === "image" ? "images" : "files"}</strong></button>`;
+      const fileTiles = files.map((item) => {
+        const url = safeUrl(item.url || item.path);
+        const selected = mediaPickerSelection.includes(url);
+        const type = pickerItemType(item);
+        const compatible = pickerAcceptsType(type);
+        const preview = type === "image"
+          ? `<img src="${escapeHtml(url)}" alt="" loading="lazy" />`
+          : type === "video" && isDirectVideo(url)
+            ? `<video src="${escapeHtml(url)}" muted preload="metadata"></video>`
+            : `<span class="media-picker-type-icon">${type === "embed" ? ICONS.embed : ICONS.video}</span>`;
+        const hint = compatible ? pickerItemName(item) : `${pickerItemName(item)} — this slot needs a ${pickerRequiredLabel()}`;
         return `
-          <button type="button" class="media-picker-tile ${selected ? "is-selected" : ""}" data-media-picker-url="${escapeHtml(item.url)}" title="${escapeHtml(item.label)}" aria-pressed="${selected}">
-            <img src="${escapeHtml(item.url)}" alt="" />
-            <span>${escapeHtml(item.label)}</span>
+          <button type="button" class="media-picker-tile ${selected ? "is-selected" : ""} ${compatible ? "" : "is-disabled"}" data-media-picker-url="${escapeHtml(url)}" title="${escapeHtml(hint)}" aria-pressed="${selected}" ${compatible ? "" : "disabled"}>
+            ${preview}
+            <span>${escapeHtml(pickerItemName(item))}</span>
             ${selected ? `<span class="media-picker-check">${ICONS.check}</span>` : ""}
           </button>`;
       }).join("");
-      scroller.innerHTML = uploadTile + imageTiles;
+      scroller.innerHTML = files.length || uploadTile
+        ? uploadTile + fileTiles
+        : `<div class="media-picker-empty">${query ? "No files match this search." : "This folder is empty. Upload files or choose another folder."}</div>`;
       scroller.scrollTop = scrollTop;
-      el("mediaPickerTitle").textContent = mediaPickerItemIndex !== null ? "Replace image" : "Choose images";
-      updateMediaPickerFooter(images);
+      el("mediaPickerTitle").textContent = mediaPickerMode === "thumbnail"
+        ? "Choose a thumbnail"
+        : mediaPickerMode === "setting"
+          ? (mediaPickerSettingKey === "favicon" ? "Choose a favicon" : mediaPickerSettingKey === "logo" || mediaPickerSettingKey === "logoDark" ? "Choose a logo" : "Choose an image")
+          : mediaPickerMode === "block"
+            ? (mediaPickerRequiredType === "video" ? "Choose a video" : mediaPickerRequiredType === "image" ? "Choose an image" : "Choose media")
+            : mediaPickerItemIndex !== null ? "Replace image" : "Choose images";
+      updateMediaPickerFooter(files.length);
     }
 
-    function openMediaPicker(itemIndex = null) {
-      if (!inspectorTarget) return;
-      mediaPickerTarget = { ...inspectorTarget };
-      mediaPickerItemIndex = itemIndex;
-      mediaPickerSelection = [];
+    function pickerNavigate(path) {
+      const next = String(path || "");
+      if (!next) return;
+      if (next === "__project__") {
+        mediaPickerFolder = "__project__";
+      } else {
+        mediaPickerGroup = groupFromPath(next);
+        mediaPickerFolder = next;
+      }
+      el("mediaPickerSearch").value = "";
       renderMediaPicker();
+    }
+
+    function pickerGoUp() {
+      if (mediaPickerFolder === "__project__") {
+        pickerNavigate(mediaPickerGroup);
+        return;
+      }
+      const parent = mediaParentPath(mediaPickerFolder);
+      if (parent) pickerNavigate(parent);
+    }
+
+    function openMediaPicker(options = {}) {
+      const mode = options.mode || (inspectorTarget ? "grid" : "thumbnail");
+      if ((mode === "grid" || mode === "block") && !options.target && !inspectorTarget) {
+        showToast("Open a block first.", true);
+        return;
+      }
+      mediaPickerMode = mode;
+      mediaPickerTarget = options.target ? { ...options.target } : (inspectorTarget ? { ...inspectorTarget } : null);
+      mediaPickerItemIndex = Number.isInteger(options.itemIndex) ? options.itemIndex : null;
+      mediaPickerSettingKey = options.settingKey || "";
+      mediaPickerFilter = options.filter || "all";
+      mediaPickerRequiredType = options.requiredType || (mode === "block" ? "all" : "image");
+      mediaPickerGroup = options.group === "logo" ? "logo" : "projects";
+      const folder = String(options.folder || "");
+      mediaPickerFolder = folder === mediaPickerGroup || folder.startsWith(`${mediaPickerGroup}/`) ? folder : mediaPickerGroup;
+      mediaPickerSelection = [];
+      el("mediaPickerSearch").value = "";
+      el("mediaPickerType").value = mediaPickerFilter;
+      el("mediaPickerSubtitle").textContent = mode === "thumbnail"
+        ? "Pick a project thumbnail from the library or upload a new image"
+        : mode === "setting"
+          ? "Pick an uploaded image or upload a new one"
+          : "Browse folders and all uploaded files, or upload new media";
       el("mediaPickerModal").classList.remove("hidden");
+      renderMediaPicker();
+      if (!mediaLibraryLoaded) {
+        loadRepoMedia().then(() => {
+          if (!el("mediaPickerModal").classList.contains("hidden")) renderMediaPicker();
+        });
+      }
     }
 
     function closeMediaPicker() {
       el("mediaPickerModal").classList.add("hidden");
       mediaPickerTarget = null;
       mediaPickerItemIndex = null;
+      mediaPickerSettingKey = "";
       mediaPickerSelection = [];
     }
 
     function toggleMediaPickerSelection(url) {
-      if (mediaPickerItemIndex !== null) {
-        mediaPickerSelection = [url];
+      if (!pickerAcceptsType(pickerTypeForUrl(url))) {
+        showToast(`This slot can only use a ${pickerRequiredLabel()}.`, true);
+        return;
+      }
+      if (mediaPickerIsSingle()) {
+        mediaPickerSelection = mediaPickerSelection[0] === url ? [] : [url];
       } else {
         const index = mediaPickerSelection.indexOf(url);
         if (index >= 0) mediaPickerSelection.splice(index, 1);
@@ -5446,28 +5672,56 @@
     }
 
     function finishMediaPickerChange(message) {
+      const mode = mediaPickerMode;
       syncEditorProject();
       closeMediaPicker();
       renderWysCanvas();
-      renderInlineGridEditor();
+      if (mode === "grid") renderInlineGridEditor();
+      else renderBlockInspector();
       showToast(message);
     }
 
     function applyMediaPickerSelection() {
+      const url = mediaPickerSelection[0];
+      if (!url) return;
+      if (mediaPickerMode === "thumbnail") {
+        if (!editorProject) return;
+        editorProject.thumbnail = url;
+        syncCoverControls();
+        syncEditorProject();
+        closeMediaPicker();
+        showToast("Project thumbnail updated.");
+        return;
+      }
+      if (mediaPickerMode === "setting") {
+        if (!settingsDraft || !mediaPickerSettingKey) return;
+        settingsDraft[mediaPickerSettingKey] = url;
+        renderSiteSettings();
+        noteHistory();
+        closeMediaPicker();
+        showToast("Image selected. Publish to save it.");
+        return;
+      }
       const block = mediaPickerTarget && getBlock(mediaPickerTarget);
-      if (!block || block.type !== "photo-grid" || !mediaPickerSelection.length) return;
-      const replacing = mediaPickerItemIndex !== null && Boolean(block.items[mediaPickerItemIndex]);
-      if (replacing) {
-        block.items[mediaPickerItemIndex].url = mediaPickerSelection[0];
-        finishMediaPickerChange("Grid image replaced.");
+      if (!block) return;
+      if (mediaPickerMode === "grid") {
+        if (block.type !== "photo-grid") return;
+        const replacing = mediaPickerItemIndex !== null && Boolean(block.items[mediaPickerItemIndex]);
+        if (replacing) {
+          block.items[mediaPickerItemIndex].url = url;
+          finishMediaPickerChange("Grid image replaced.");
+          return;
+        }
+        const added = addGridImages(block, mediaPickerSelection);
+        if (!added) {
+          showToast(`The grid is full — it can hold ${MAX_GRID_ITEMS} images.`, true);
+          return;
+        }
+        finishMediaPickerChange(`Added ${added} image${added === 1 ? "" : "s"} to the grid.`);
         return;
       }
-      const added = addGridImages(block, mediaPickerSelection);
-      if (!added) {
-        showToast(`The grid is full — it can hold ${MAX_GRID_ITEMS} images.`, true);
-        return;
-      }
-      finishMediaPickerChange(`Added ${added} image${added === 1 ? "" : "s"} to the grid.`);
+      block.url = url;
+      finishMediaPickerChange("Media updated.");
     }
 
     function renderBlockInspector() {
@@ -5547,7 +5801,6 @@
       closeInlineGridEditor();
       closeMediaPicker();
       inspectorTarget = null;
-      existingTarget = null;
       uploadTarget = null;
       el("wysBlocks").querySelectorAll(".wys-row.editing").forEach((row) => row.classList.remove("editing"));
     }
@@ -5582,6 +5835,13 @@
       editorProject.thumbnail = event.target.value.trim();
       renderCoverPreview();
       syncEditorProject();
+    });
+    el("wysThumbBrowse").addEventListener("click", () => {
+      if (!editorProject) {
+        showToast("Open a project first.", true);
+        return;
+      }
+      openMediaPicker({ mode: "thumbnail", requiredType: "image", group: "projects" });
     });
 
     el("wysCanvas").addEventListener("focusin", (event) => {
@@ -5894,44 +6154,20 @@
       const setMediaTargets = (itemIndex = null) => {
         const target = { ...inspectorTarget };
         if (itemIndex !== null) target.itemIndex = itemIndex;
-        existingTarget = target;
         uploadTarget = { ...target };
       };
-      const showExistingPanel = () => {
-        const panel = el("inspectorExisting");
-        if (!panel) return;
-        panel.classList.remove("hidden");
-        panel.scrollIntoView({ block: "nearest" });
-      };
-      const existing = event.target.closest("[data-inspector-existing]");
-      if (existing && inspectorTarget) {
-        const block = getBlock(inspectorTarget);
-        const url = existing.getAttribute("data-inspector-existing");
-        const replaceIndex = existingTarget && Number.isInteger(existingTarget.itemIndex) ? existingTarget.itemIndex : null;
-        if (block) {
-          if (block.type === "photo-grid") {
-            if (replaceIndex !== null && block.items[replaceIndex]) block.items[replaceIndex].url = url;
-            else block.items.push({ url, caption: "" });
-          } else {
-            block.url = url;
-          }
-          existingTarget = null;
-          uploadTarget = null;
-          syncEditorProject();
-          renderWysCanvas();
-          renderBlockInspector();
-          showToast("Media added from existing project media.");
-        }
-        return;
-      }
       const action = event.target.closest("[data-inspector-action]");
       if (!action || !inspectorTarget) return;
       const name = action.getAttribute("data-inspector-action");
       const block = getBlock(inspectorTarget);
       if (!block) return;
       if (name === "choose-existing") {
-        setMediaTargets();
-        showExistingPanel();
+        if (block.type === "photo-grid") {
+          openMediaPicker({ mode: "grid", target: { ...inspectorTarget }, itemIndex: null });
+          return;
+        }
+        const requiredType = block.type === "video" ? "video" : block.type === "embed" ? "all" : "image";
+        openMediaPicker({ mode: "block", target: { ...inspectorTarget }, requiredType });
         return;
       }
       if (name === "upload-new") {
@@ -5940,8 +6176,7 @@
         return;
       }
       if (name === "replace-item") {
-        setMediaTargets(Number(action.getAttribute("data-item-index")));
-        showExistingPanel();
+        openMediaPicker({ mode: "grid", target: { ...inspectorTarget }, itemIndex: Number(action.getAttribute("data-item-index")) });
         return;
       }
       if (name === "upload-item") {
@@ -6022,44 +6257,84 @@
         el("mediaPickerUpload").click();
         return;
       }
+      if (event.target.closest("#mediaPickerUp")) {
+        pickerGoUp();
+        return;
+      }
+      const groupButton = event.target.closest("[data-picker-group]");
+      if (groupButton) {
+        pickerNavigate(groupButton.getAttribute("data-picker-group"));
+        return;
+      }
+      const folderCard = event.target.closest("[data-picker-folder]");
+      if (folderCard) {
+        pickerNavigate(folderCard.getAttribute("data-picker-folder"));
+        return;
+      }
+      const crumb = event.target.closest("[data-picker-breadcrumb]");
+      if (crumb) {
+        pickerNavigate(crumb.getAttribute("data-picker-breadcrumb"));
+        return;
+      }
       const tile = event.target.closest("[data-media-picker-url]");
       if (tile) toggleMediaPickerSelection(tile.getAttribute("data-media-picker-url"));
     });
 
+    el("mediaPickerSearch").addEventListener("input", () => {
+      if (!el("mediaPickerModal").classList.contains("hidden")) renderMediaPicker();
+    });
+
+    el("mediaPickerType").addEventListener("change", () => {
+      mediaPickerFilter = el("mediaPickerType").value;
+      renderMediaPicker();
+    });
+
     el("mediaPickerUpload").addEventListener("change", async (event) => {
       const files = Array.from(event.target.files || []);
+      event.target.value = "";
       if (!files.length) return;
-      const block = mediaPickerTarget && getBlock(mediaPickerTarget);
-      if (!block || block.type !== "photo-grid") return;
-      const entries = [];
-      for (const file of files) {
-        if (!/^image\//i.test(file.type)) continue;
-        try {
-          const url = await readImageAsInlineUrl(file);
-          entries.push({ url, caption: file.name.replace(/\.[^.]+$/, "") });
-        } catch (err) {
-          showToast(err.message || `Could not read ${file.name}`, true);
-        }
-      }
-      if (!entries.length) {
-        event.target.value = "";
+      const usable = files.filter((file) => {
+        const isVideo = /^video\//i.test(file.type) || /\.(mp4|webm|mov|m4v|ogg)$/i.test(file.name);
+        const isImage = /^image\//i.test(file.type) || /\.(png|jpe?g|gif|webp|svg)$/i.test(file.name);
+        if (!isImage && !isVideo) return false;
+        return pickerAcceptsType(isVideo ? "video" : "image");
+      });
+      if (!usable.length) {
+        showToast(`Choose a ${pickerRequiredLabel()} file to upload.`, true);
         return;
       }
-      const replacing = mediaPickerItemIndex !== null && Boolean(block.items[mediaPickerItemIndex]);
-      if (replacing) {
-        block.items[mediaPickerItemIndex].url = entries[0].url;
-        block.items[mediaPickerItemIndex].caption = block.items[mediaPickerItemIndex].caption || entries[0].caption;
-        addGridImages(block, entries.slice(1));
-        finishMediaPickerChange("Grid image replaced.");
-      } else {
-        const added = addGridImages(block, entries);
+      const folder = mediaPickerFolder === "__project__" ? mediaPickerGroup : mediaPickerFolder;
+      const uploaded = await uploadRepoFiles(usable, { folder, group: mediaPickerGroup });
+      if (!uploaded.length) return;
+      if (mediaPickerMode === "grid") {
+        const block = mediaPickerTarget && getBlock(mediaPickerTarget);
+        if (!block || block.type !== "photo-grid") return;
+        const replacing = mediaPickerItemIndex !== null && Boolean(block.items[mediaPickerItemIndex]);
+        if (replacing) {
+          block.items[mediaPickerItemIndex].url = uploaded[0];
+          addGridImages(block, uploaded.slice(1));
+          finishMediaPickerChange("Uploaded and replaced the grid image.");
+          return;
+        }
+        const added = addGridImages(block, uploaded);
         if (!added) {
           showToast(`The grid is full — it can hold ${MAX_GRID_ITEMS} images.`, true);
-        } else {
-          finishMediaPickerChange(`Added ${added} uploaded image${added === 1 ? "" : "s"} to the grid.`);
+          return;
         }
+        finishMediaPickerChange(`Uploaded ${added} image${added === 1 ? "" : "s"} to the grid.`);
+        return;
       }
-      event.target.value = "";
+      if (mediaPickerMode === "block") {
+        const block = mediaPickerTarget && getBlock(mediaPickerTarget);
+        if (!block) return;
+        block.url = uploaded[0];
+        finishMediaPickerChange("Media uploaded.");
+        return;
+      }
+      mediaPickerGroup = groupFromPath(folder);
+      mediaPickerFolder = folder;
+      mediaPickerSelection = [safeUrl(uploaded[0])];
+      renderMediaPicker();
     });
 
     el("blockInspectorClose").addEventListener("click", closeBlockInspector);
@@ -6069,7 +6344,7 @@
       if (!el("blockPopover").classList.contains("hidden") && !el("blockPopover").contains(event.target) && !event.target.closest("[data-insert-index], [data-column-add-row], [data-column-add], #formatToolbar")) {
         closeBlockPopover();
       }
-      if (!el("blockInspector").classList.contains("hidden") && !el("blockInspector").contains(event.target) && !event.target.closest('[data-row-control="edit"], [data-block-control="edit"], #formatToolbar')) {
+      if (!el("blockInspector").classList.contains("hidden") && !el("blockInspector").contains(event.target) && !event.target.closest('[data-row-control="edit"], [data-block-control="edit"], #formatToolbar, #mediaPickerModal')) {
         closeBlockInspector();
       }
       if (inlineGridEditor && !inlineGridEditor.contains(event.target) && !inlineGridHost.contains(event.target) && !event.target.closest('[data-block-control="edit"], [data-row-control="edit"], #mediaPickerModal')) {
@@ -6421,6 +6696,17 @@
         settingsDraft.accent = button.getAttribute("data-accent");
         renderSiteSettings();
         noteHistory();
+      });
+    });
+    document.querySelectorAll("[data-logo-pick]").forEach((button) => {
+      button.addEventListener("click", () => {
+        if (!settingsDraft) return;
+        openMediaPicker({
+          mode: "setting",
+          settingKey: button.getAttribute("data-logo-pick"),
+          requiredType: "image",
+          group: "logo"
+        });
       });
     });
     document.querySelectorAll("[data-logo-upload]").forEach((button) => {
