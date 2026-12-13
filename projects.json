@@ -80,7 +80,35 @@
       "The piece explores how motion and texture can carry the feeling of a celebration rather than just show an object. Rendered in Blender and finished with colour and sound work in DaVinci Resolve."
     ],
     "gallery": [],
-    "rows": []
+    "rows": [
+      {
+        "id": "row-mxm2dgbw-q5qz2",
+        "type": "photo-grid",
+        "align": "center",
+        "split": 50,
+        "gridColumns": 3,
+        "blocks": [
+          {
+            "id": "blk-mxm2dgbw-wivns",
+            "type": "photo-grid",
+            "eyebrow": "",
+            "heading": "",
+            "body": "",
+            "url": "",
+            "caption": "",
+            "label": "",
+            "href": "#",
+            "items": [
+              {
+                "url": "projects/Ganpati/chaturthi finaln 2 yt.png",
+                "caption": ""
+              }
+            ]
+          }
+        ],
+        "columns": []
+      }
+    ]
   },
   {
     "id": "incident-2025",
