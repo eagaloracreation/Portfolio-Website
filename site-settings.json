@@ -6,8 +6,8 @@
   "logo": "",
   "logoDark": "",
   "favicon": "",
-  "accent": "#2dd4bf",
-  "accentSoft": "rgba(45, 212, 191, 0.12)",
+  "accent": "#ff8800",
+  "accentSoft": "rgba(255, 136, 0, 0.12)",
   "homeProjectsPerRow": 2,
   "projectsProjectsPerRow": 3,
   "socials": {
