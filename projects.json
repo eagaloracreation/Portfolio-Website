@@ -47,19 +47,19 @@
               },
               {
                 "url": "projects/Ramayana Bow Formation/Screenshot 2026-11-27 122137.png",
-                "caption": "Rendering Different passes and View layers"
+                "caption": "Rendering Different passes and View layers (Compositor Nodes)"
               },
               {
                 "url": "projects/Ramayana Bow Formation/Screenshot 2026-11-27 122959.png",
-                "caption": "Bow Shader for transition"
+                "caption": "Bow Shader for transition (Shader Nodes)"
               },
               {
                 "url": "projects/Ramayana Bow Formation/Screenshot 2026-11-27 123117.png",
-                "caption": "Custom Geometry nodes for Vornoi fracture"
+                "caption": "Custom Geometry nodes for Vornoi fracture (Geometry Nodes)"
               },
               {
                 "url": "projects/Ramayana Bow Formation/Screenshot 2026-11-27 123131.png",
-                "caption": "Custom Geomertry Nodes for iterations of Vornoi fracture"
+                "caption": "Custom Geomertry Nodes for iterations of Vornoi fracture (Geometry Nodes)"
               }
             ]
           }
