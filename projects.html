@@ -67,18 +67,213 @@
 
     .project-card:hover .project-media img { transform: scale(1.05); }
 
-    .filter-tab {
-      color: var(--text-secondary);
-      border: 1px solid transparent;
-      transition: all 0.25s var(--ease-out);
+    /* Filter bar */
+    .filter-bar {
+      position: sticky;
+      top: 4rem;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.9rem;
+      background-color: rgba(13, 13, 13, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: border-color 0.3s var(--ease-out);
     }
 
-    .filter-tab:hover { color: var(--text-primary); border-color: var(--border-subtle); }
+    .filter-bar:focus-within { border-color: var(--border-hover); }
+
+    .filter-bar[hidden] { display: none; }
+
+    .filter-scroll {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.85rem;
+      border: 1px solid transparent;
+      border-radius: 0.6rem;
+      background-color: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 0.2s var(--ease-out), background-color 0.2s var(--ease-out),
+                  border-color 0.2s var(--ease-out);
+    }
+
+    .filter-tab:hover {
+      color: var(--text-primary);
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .filter-tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
 
     .filter-tab.active {
       color: var(--bg-primary);
       background-color: var(--text-primary);
       border-color: var(--text-primary);
+    }
+
+    .filter-count {
+      min-width: 1.15rem;
+      padding: 0.05rem 0.35rem;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      font-size: 0.625rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+      text-align: center;
+      transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+    }
+
+    .filter-tab.active .filter-count {
+      background-color: rgba(13, 13, 13, 0.12);
+      color: var(--bg-primary);
+    }
+
+    .filter-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1 1 12rem;
+      min-width: 10rem;
+    }
+
+    .filter-search-icon {
+      position: absolute;
+      left: 0.7rem;
+      width: 0.95rem;
+      height: 0.95rem;
+      color: #6b6b6b;
+      pointer-events: none;
+    }
+
+    .filter-search input {
+      width: 100%;
+      padding: 0.5rem 2rem 0.5rem 2.1rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.6rem;
+      background-color: #111111;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+    }
+
+    .filter-search input::placeholder { color: #6b6b6b; }
+
+    .filter-search input:focus {
+      outline: none;
+      border-color: rgba(45, 212, 191, 0.55);
+      box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.1);
+    }
+
+    .filter-search input::-webkit-search-cancel-button { display: none; }
+
+    .filter-clear {
+      position: absolute;
+      right: 0.35rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.35rem;
+      height: 1.35rem;
+      border: 0;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+    }
+
+    .filter-clear[hidden] { display: none; }
+
+    .filter-clear:hover { background-color: rgba(255, 255, 255, 0.14); color: var(--text-primary); }
+
+    .filter-clear:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .filter-status {
+      flex-shrink: 0;
+      padding-inline: 0.35rem;
+      color: #6b6b6b;
+      font-size: 0.6875rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 767px) {
+      .filter-scroll { flex-basis: 100%; }
+      .filter-status { margin-left: auto; }
+    }
+
+    /* Card entrance when filtering */
+    .project-card.card-in {
+      animation: cardIn 0.45s var(--ease-out) backwards;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 4rem 1.5rem;
+      border: 1px dashed var(--border-subtle);
+      border-radius: 0.9rem;
+      text-align: center;
+    }
+
+    .empty-state-reset {
+      margin-top: 0.5rem;
+      color: var(--accent);
+      transition: color 0.2s var(--ease-out);
+    }
+
+    .empty-state-reset:hover { color: #5eead4; }
+
+    .empty-state-reset:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 0.25rem;
     }
 
     .back-link { color: var(--text-secondary); transition: color 0.25s var(--ease-out); }
@@ -105,16 +300,28 @@
   <main class="page-container py-16 sm:py-20">
     <a href="atharva_muthal_3d_artist_video_editor_portfolio.html" class="back-link inline-flex items-center gap-2 text-xs mb-8">← Back to home</a>
 
-    <div class="flex flex-wrap items-end justify-between gap-5 mb-10">
+    <div class="flex flex-wrap items-end justify-between gap-5 mb-8">
       <div>
         <p class="text-[11px] uppercase tracking-[0.2em] text-[#d8b88a] font-medium">Portfolio</p>
         <h1 class="font-heading text-4xl sm:text-5xl font-semibold tracking-tight mt-4">All Projects</h1>
         <p class="text-sm text-[#a0a0a0] mt-3">A complete archive of animation, motion, and product work.</p>
       </div>
-      <span id="projectCount" class="text-xs text-[#666666]"></span>
     </div>
 
-    <div id="filterTabs" class="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-lg bg-[#161616] border border-[#262626] mb-9" role="tablist" aria-label="Filter projects by category"></div>
+    <div id="filterBar" class="filter-bar">
+      <div class="filter-scroll">
+        <div id="filterTabs" class="filter-tabs" role="group" aria-label="Filter projects by category"></div>
+      </div>
+      <div class="filter-search">
+        <svg class="filter-search-icon" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="m20 20-3.2-3.2" />
+        </svg>
+        <input id="projectSearch" type="search" placeholder="Search projects…" autocomplete="off" spellcheck="false" aria-label="Search projects" />
+        <button id="clearSearch" class="filter-clear" type="button" aria-label="Clear search" hidden>×</button>
+      </div>
+      <span id="filterStatus" class="filter-status" aria-live="polite"></span>
+    </div>
 
     <div id="projectsGrid" class="projects-grid"></div>
     <p id="loadError" class="hidden text-sm text-[#e07a7a] mt-6"></p>
@@ -131,6 +338,7 @@
     const el = (id) => document.getElementById(id);
     let projects = [];
     let activeCategory = "All";
+    let searchTerm = "";
 
     function escapeHtml(value) {
       return String(value ?? "")
@@ -160,42 +368,161 @@
       projects = data.filter((item) => item && item.id && item.title);
     }
 
+    function stripTags(value) {
+      return String(value ?? "").replace(/<[^>]*>/g, " ");
+    }
+
+    function getCategories() {
+      const categories = projects.map((project) => project.category).filter(Boolean);
+      return ["All", ...new Set(categories)];
+    }
+
+    function categoryCount(category) {
+      return category === "All"
+        ? projects.length
+        : projects.filter((project) => project.category === category).length;
+    }
+
     function renderFilters() {
-      const categories = ["All", ...new Set(projects.map((p) => p.category).filter(Boolean))];
-      el("filterTabs").innerHTML = categories
-        .map((category) => `<button type="button" class="filter-tab ${category === activeCategory ? "active" : ""}" data-category="${escapeHtml(category)}" role="tab" aria-selected="${category === activeCategory}">${escapeHtml(category)}</button>`)
+      el("filterTabs").innerHTML = getCategories()
+        .map((category) => {
+          const active = category === activeCategory;
+          return `
+            <button type="button" class="filter-tab${active ? " active" : ""}" data-category="${escapeHtml(category)}" aria-pressed="${active}">
+              <span>${escapeHtml(category)}</span>
+              <span class="filter-count" aria-hidden="true">${categoryCount(category)}</span>
+            </button>`;
+        })
         .join("");
     }
 
-    function renderProjects() {
-      const visible = activeCategory === "All" ? projects : projects.filter((p) => p.category === activeCategory);
-      el("projectsGrid").innerHTML = visible
-        .map((project) => {
-          const thumbnail = safeUrl(project.thumbnail);
-          const media = thumbnail !== "#"
-            ? `<img src="${thumbnail}" alt="${escapeHtml(project.title)}" loading="lazy" onerror="this.style.opacity='0'" />`
-            : `<div class="w-full h-full flex items-center justify-center bg-[#161616] text-xs uppercase tracking-[0.2em] text-[#666666]">${escapeHtml(project.artKey || "3D")}</div>`;
+    function syncFilterTabs() {
+      el("filterTabs").querySelectorAll(".filter-tab").forEach((button) => {
+        const active = button.getAttribute("data-category") === activeCategory;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
 
-          return `
-            <a class="project-card" href="project.html?id=${encodeURIComponent(project.id)}">
-              <div class="project-media">${media}</div>
-              <div class="p-5 border-t border-[#262626]">
-                <p class="text-[10px] uppercase tracking-[0.16em] text-[#666666]">${escapeHtml(project.category)}</p>
-                <h2 class="font-heading text-lg font-medium tracking-tight mt-2">${escapeHtml(project.title)}</h2>
-                <span class="inline-block mt-4 text-xs text-[#d8b88a]">View project →</span>
-              </div>
-            </a>`;
-        })
-        .join("");
-      el("projectCount").textContent = `${visible.length} of ${projects.length} projects`;
+    function matchesSearch(project) {
+      const term = searchTerm.trim().toLowerCase();
+      if (!term) return true;
+      const description = Array.isArray(project.description)
+        ? project.description.join(" ")
+        : project.description;
+      const haystack = [project.title, project.category, project.artKey, stripTags(description)]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(term);
+    }
+
+    function getVisibleProjects() {
+      return projects.filter((project) => {
+        const inCategory = activeCategory === "All" || project.category === activeCategory;
+        return inCategory && matchesSearch(project);
+      });
+    }
+
+    function projectCard(project, index, animate) {
+      const thumbnail = safeUrl(project.thumbnail);
+      const title = escapeHtml(project.title);
+      const media = thumbnail !== "#"
+        ? `<img src="${thumbnail}" alt="${title}" loading="lazy" onerror="this.style.opacity='0'" />`
+        : `<div class="w-full h-full flex items-center justify-center bg-[#161616] text-xs uppercase tracking-[0.2em] text-[#666666]">${escapeHtml(project.artKey || "3D")}</div>`;
+      const cardClass = animate ? "project-card card-in" : "project-card";
+      const delay = animate ? ` style="animation-delay: ${Math.min(index * 40, 240)}ms;"` : "";
+
+      return `
+        <a class="${cardClass}" href="project.html?id=${encodeURIComponent(project.id)}"${delay}>
+          <div class="project-media">${media}</div>
+          <div class="p-5 border-t border-[#262626]">
+            <p class="text-[10px] uppercase tracking-[0.16em] text-[#666666]">${escapeHtml(project.category)}</p>
+            <h2 class="font-heading text-lg font-medium tracking-tight mt-2">${title}</h2>
+            <span class="inline-block mt-4 text-xs text-[#d8b88a]">View project →</span>
+          </div>
+        </a>`;
+    }
+
+    function emptyState() {
+      const term = searchTerm.trim();
+      const message = term
+        ? `No projects match “${escapeHtml(term)}”`
+        : "No projects in this category yet.";
+      return `
+        <div class="empty-state">
+          <p class="font-heading text-base text-[#f5f5f5]">${message}</p>
+          <p class="text-xs text-[#a0a0a0]">Try another keyword or reset the filters.</p>
+          <button type="button" class="empty-state-reset text-xs" data-reset-filters>Reset filters</button>
+        </div>`;
+    }
+
+    function renderProjects(options = {}) {
+      const { animate = false } = options;
+      const visible = getVisibleProjects();
+
+      el("projectsGrid").innerHTML = visible.length
+        ? visible.map((project, index) => projectCard(project, index, animate)).join("")
+        : emptyState();
+
+      const filtering = activeCategory !== "All" || searchTerm.trim() !== "";
+      el("filterStatus").textContent = filtering
+        ? `Showing ${visible.length} of ${projects.length}`
+        : `${projects.length} projects`;
+      el("clearSearch").hidden = searchTerm === "";
+    }
+
+    function setCategory(category) {
+      if (category === activeCategory) return;
+      activeCategory = category;
+      syncFilterTabs();
+      renderProjects({ animate: true });
+    }
+
+    function resetFilters() {
+      activeCategory = "All";
+      searchTerm = "";
+      el("projectSearch").value = "";
+      syncFilterTabs();
+      renderProjects({ animate: true });
     }
 
     el("filterTabs").addEventListener("click", (event) => {
       const button = event.target.closest(".filter-tab");
-      if (!button) return;
-      activeCategory = button.getAttribute("data-category");
-      renderFilters();
+      if (button) setCategory(button.getAttribute("data-category"));
+    });
+
+    el("filterTabs").addEventListener("keydown", (event) => {
+      const buttons = [...el("filterTabs").querySelectorAll(".filter-tab")];
+      const index = buttons.indexOf(document.activeElement);
+      if (index < 0) return;
+
+      let next = null;
+      if (event.key === "ArrowRight") next = buttons[(index + 1) % buttons.length];
+      else if (event.key === "ArrowLeft") next = buttons[(index - 1 + buttons.length) % buttons.length];
+      else if (event.key === "Home") next = buttons[0];
+      else if (event.key === "End") next = buttons[buttons.length - 1];
+      if (!next) return;
+
+      event.preventDefault();
+      next.focus();
+      setCategory(next.getAttribute("data-category"));
+    });
+
+    el("projectSearch").addEventListener("input", (event) => {
+      searchTerm = event.target.value;
       renderProjects();
+    });
+
+    el("clearSearch").addEventListener("click", () => {
+      searchTerm = "";
+      el("projectSearch").value = "";
+      el("projectSearch").focus();
+      renderProjects();
+    });
+
+    el("projectsGrid").addEventListener("click", (event) => {
+      if (event.target.closest("[data-reset-filters]")) resetFilters();
     });
 
     document.addEventListener("DOMContentLoaded", async () => {
@@ -206,6 +533,7 @@
         renderFilters();
         renderProjects();
       } catch (err) {
+        el("filterBar").hidden = true;
         el("loadError").classList.remove("hidden");
         el("loadError").textContent = `Could not load projects.json (${err.message}). Preview this page through a local server or after deployment.`;
       }

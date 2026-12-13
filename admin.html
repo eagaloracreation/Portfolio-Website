@@ -355,49 +355,6 @@
 
     .site-hero-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    .media-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 18px;
-    }
-
-    @media (min-width: 640px) {
-      .media-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    .media-card {
-      overflow: hidden;
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      background-color: var(--bg-surface);
-      transition: border-color 0.3s var(--ease-out);
-    }
-
-    .media-card:hover { border-color: var(--accent); }
-
-    .media-preview {
-      position: relative;
-      aspect-ratio: var(--media-aspect, 16 / 9);
-      overflow: hidden;
-      background-color: #0d0d0d;
-    }
-
-    .media-frame { position: absolute; inset: 0; }
-
-    .media-frame img,
-    .media-frame video,
-    .media-frame iframe {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border: 0;
-      object-fit: cover;
-      background-color: #0d0d0d;
-    }
-
-    .media-frame iframe { pointer-events: none; object-fit: contain; }
-    .media-frame video { object-fit: contain; }
-
     .media-placeholder {
       width: 100%;
       height: 100%;
@@ -414,86 +371,6 @@
     }
 
     .media-placeholder svg { width: 24px; height: 24px; opacity: 0.6; }
-
-    .media-chrome { position: absolute; inset: 0; pointer-events: none; }
-
-    .media-index,
-    .media-type-badge {
-      position: absolute;
-      top: 10px;
-      padding: 4px 7px;
-      border-radius: 4px;
-      background: rgba(13, 13, 13, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-family: var(--font-heading);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      color: #d8d8d8;
-    }
-
-    .media-index { left: 10px; }
-    .media-type-badge { top: auto; bottom: 10px; left: 10px; color: var(--accent); }
-
-    .media-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 5px; pointer-events: auto; }
-
-    .media-action {
-      width: 28px;
-      height: 28px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(13, 13, 13, 0.85);
-      color: #cccccc;
-      transition: all 0.2s var(--ease-out);
-    }
-
-    .media-action:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
-    .media-action.danger:hover:not(:disabled) { color: var(--danger); border-color: rgba(224, 122, 122, 0.6); }
-    .media-action svg { width: 14px; height: 14px; }
-
-    .media-caption {
-      width: 100%;
-      padding: 12px 14px;
-      background: transparent;
-      border: 0;
-      border-top: 1px solid var(--border-subtle);
-      color: var(--text-secondary);
-      font-family: var(--font-body);
-      font-size: 12px;
-      line-height: 1.5;
-      transition: color 0.2s var(--ease-out), background 0.2s var(--ease-out);
-    }
-
-    .media-caption::placeholder { color: #5c5c5c; }
-    .media-caption:focus { outline: none; color: var(--text-primary); background: rgba(255, 255, 255, 0.02); }
-
-    .media-fields { padding: 14px; display: grid; gap: 12px; }
-    .media-fields .form-label { margin-bottom: 0.35rem; }
-    .media-caption-wrap { border-top: 1px solid var(--border-subtle); }
-    .media-caption-wrap .form-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 14px 0; }
-    .media-caption-wrap .form-label span { color: #5c5c5c; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; }
-    .media-caption { border-top: 0; padding-top: 6px; }
-    .media-preview::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 -48px 60px rgba(0, 0, 0, 0.35); opacity: 0.75; }
-
-    .add-media-tile {
-      min-height: 200px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      border: 1px dashed var(--border-hover);
-      border-radius: 10px;
-      color: var(--text-secondary);
-      text-align: center;
-      transition: all 0.25s var(--ease-out);
-    }
-
-    .add-media-tile:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-    .add-media-tile svg { width: 26px; height: 26px; }
-    .add-media-tile span:last-child { font-size: 11px; color: #666666; max-width: 220px; line-height: 1.5; }
 
     .project-card-row {
       display: flex;
@@ -557,6 +434,25 @@
     .wys-hero-media img, .wys-hero-media iframe, .wys-hero-media video { width: 100%; height: 100%; object-fit: cover; display: block; border: 0; }
     .wys-hero-media iframe, .wys-hero-media video { object-fit: contain; background: #000; }
     .wys-hero-url { margin-top: 10px; }
+    .wys-cover-panel {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 40px;
+      padding: 12px;
+      border: 1px dashed var(--border-hover);
+      border-radius: 10px;
+      background-color: #111111;
+    }
+    .wys-cover-preview { width: 160px; max-width: 160px; border-radius: 6px; }
+    .wys-cover-fields { display: grid; gap: 10px; flex: 1 1 auto; min-width: 0; }
+    .wys-cover-field { display: grid; gap: 5px; min-width: 0; }
+    .wys-cover-field > span { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #666666; font-weight: 600; }
+    .wys-cover-field .form-input { padding: 0.45rem 0.6rem; font-size: 11px; }
+    @media (max-width: 640px) {
+      .wys-cover-panel { flex-direction: column; }
+      .wys-cover-preview { width: 100%; max-width: 220px; }
+    }
     .wys-hero-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #666666; font-family: var(--font-heading); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; }
     .wys-about-grid { display: block; margin-top: 56px; max-width: 860px; }
     .wys-about-label { font-family: var(--font-heading); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #666666; font-weight: 600; }
@@ -729,16 +625,6 @@
     .custom-social-row .form-label { margin-bottom: 0; }
     @media (max-width: 640px) { .social-row { grid-template-columns: 1fr; gap: 6px; } .custom-social-row { grid-template-columns: 1fr auto; } .custom-social-row .form-input { grid-column: 1 / -1; } }
     .site-action-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 20px; padding: 16px 20px; }
-    .settings-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 20px; background-color: rgba(0, 0, 0, 0.78); backdrop-filter: blur(5px); }
-    .settings-dialog { width: min(680px, 100%); max-height: min(760px, 92vh); display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background-color: #141414; border: 1px solid var(--border-hover); }
-    .settings-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border-subtle); }
-    .settings-tabs { display: flex; gap: 6px; padding: 12px 20px 0; }
-    .settings-tab { padding: 7px 14px; border-radius: 6px 6px 0 0; color: var(--text-secondary); font-size: 12px; }
-    .settings-tab:hover { color: var(--text-primary); }
-    .settings-tab.active { color: var(--accent); background-color: var(--accent-soft); }
-    .settings-body { padding: 20px; overflow-y: auto; }
-    .settings-panel { display: grid; grid-template-columns: 1fr; gap: 18px; }
-    .settings-foot { display: flex; justify-content: flex-end; gap: 9px; padding: 14px 20px; border-top: 1px solid var(--border-subtle); }
     .settings-note { font-size: 11px; color: #666666; line-height: 1.6; }
 
     /* Inline media/link editing on the canvas */
@@ -752,7 +638,6 @@
       border-bottom: 1px solid transparent;
     }
     .wys-inline-url:hover { border-bottom-color: rgba(59, 130, 246, 0.5); }
-    .wys-project-url { margin-top: 16px; }
     .inspector-media-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .inspector-media-action {
       display: inline-flex;
@@ -1406,7 +1291,6 @@
               <div class="wys-toolbar-actions">
                 <button id="wysUndoBtn" type="button" class="history-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7H5V3" /><path d="M5.6 7.2A8 8 0 1 1 4 13" /></svg></button>
                 <button id="wysRedoBtn" type="button" class="history-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7h4V3" /><path d="M18.4 7.2A8 8 0 1 0 20 13" /></svg></button>
-                <button id="wysSettingsBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l-2.8 2.8-1.9-.3a1.7 1.7 0 0 0-2 1.3V21H9.2v-.3a1.7 1.7 0 0 0-2-1.3l-1.9.3-2.8-2.8.3-1.9a1.7 1.7 0 0 0-1.3-2H1v-3.8h.5a1.7 1.7 0 0 0 1.3-2l-.3-1.9L5.3 4.5l1.9.3a1.7 1.7 0 0 0 2-1.3V3h3.8v.5a1.7 1.7 0 0 0 2 1.3l1.9-.3 2.8 2.8-.3 1.9a1.7 1.7 0 0 0 1.3 2h.5V15h-.5a1.7 1.7 0 0 0-1.3 0z" /></svg>Settings</button>
                 <button id="wysSaveBtn" type="button" class="btn-primary px-4 py-1.5 rounded-md text-xs font-semibold">Done</button>
                 <button id="closeEditorBtn" type="button" class="icon-btn" aria-label="Discard new project">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
@@ -1416,6 +1300,31 @@
 
             <div id="wysCanvas" class="wys-canvas">
               <div class="wys-page">
+                <div class="wys-cover-panel">
+                  <div id="wysThumbPreview" class="site-hero-preview wys-cover-preview"></div>
+                  <div class="wys-cover-fields">
+                    <label class="wys-cover-field" for="wysThumbnail">
+                      <span>Archive thumbnail</span>
+                      <input id="wysThumbnail" class="form-input" type="text" maxlength="2000" placeholder="projects/My Project/Thumbnail.png" />
+                    </label>
+                    <label class="wys-cover-field" for="wysArtKey">
+                      <span>Placeholder artwork</span>
+                      <select id="wysArtKey" class="form-input">
+                        <option value="ganesh">Ganesh</option>
+                        <option value="incident25">Incident 25</option>
+                        <option value="engineer23">Engineer 23</option>
+                        <option value="audi">Audi</option>
+                        <option value="merch">Merch</option>
+                        <option value="vfx">VFX / Product</option>
+                        <option value="robotech">Robotech</option>
+                        <option value="harmonium">Harmonium</option>
+                        <option value="lantern">Lantern</option>
+                        <option value="pots">Pots</option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+
                 <section class="wys-public-hero">
                   <p id="wysCategory" class="wys-eyebrow" contenteditable="true" spellcheck="false" data-inline="category" data-placeholder="Category"></p>
                   <h1 id="wysTitle" class="wys-title" contenteditable="true" spellcheck="false" data-inline="title" data-placeholder="Project title"></h1>
@@ -1428,89 +1337,12 @@
                   <div class="min-w-0">
                     <p class="wys-about-label">About this project</p>
                     <div id="wysDescription" class="wys-description"></div>
-                    <div id="wysVideoUrl" class="wys-inline-url wys-project-url" contenteditable="true" spellcheck="false" data-inline="video-url" data-placeholder="Project video URL — paste a YouTube, Drive, or file path"></div>
                   </div>
                 </div>
                 <div id="wysBlocks" class="wys-blocks"></div>
               </div>
             </div>
           </section>
-
-          <div id="settingsModal" class="settings-modal hidden">
-            <div class="settings-dialog" role="dialog" aria-modal="true" aria-label="Project settings">
-              <header class="settings-head">
-                <div>
-                  <p class="text-[10px] uppercase tracking-[0.18em] text-[#666666]">Project settings</p>
-                  <p class="font-heading text-base font-semibold mt-1">Details &amp; media</p>
-                </div>
-                <button id="settingsCloseBtn" type="button" class="icon-btn" aria-label="Close settings">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
-                </button>
-              </header>
-              <div class="settings-tabs">
-                <button type="button" class="settings-tab active" data-settings-tab="general">General</button>
-                <button type="button" class="settings-tab" data-settings-tab="media">Media</button>
-              </div>
-              <div class="settings-body">
-                <div data-settings-panel="general" class="settings-panel">
-                  <form id="projectSettingsForm">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div class="md:col-span-2">
-                        <label class="form-label" for="formTitle">Project title</label>
-                        <input id="formTitle" class="form-input" type="text" maxlength="200" placeholder="e.g. Audi Wheel Reveal" />
-                      </div>
-                      <div>
-                        <label class="form-label" for="formCategory">Category</label>
-                        <input id="formCategory" class="form-input" type="text" maxlength="200" list="categoryOptions" placeholder="3D Animation" />
-                        <datalist id="categoryOptions"></datalist>
-                      </div>
-                      <div>
-                        <label class="form-label" for="formArtKey">Placeholder artwork</label>
-                        <select id="formArtKey" class="form-input">
-                          <option value="ganesh">Ganesh</option>
-                          <option value="incident25">Incident 25</option>
-                          <option value="engineer23">Engineer 23</option>
-                          <option value="audi">Audi</option>
-                          <option value="merch">Merch</option>
-                          <option value="vfx">VFX / Product</option>
-                          <option value="robotech">Robotech</option>
-                          <option value="harmonium">Harmonium</option>
-                          <option value="lantern">Lantern</option>
-                          <option value="pots">Pots</option>
-                        </select>
-                      </div>
-                      <div class="md:col-span-2">
-                        <label class="form-label" for="formThumbnail">Thumbnail path or URL</label>
-                        <input id="formThumbnail" class="form-input" type="text" maxlength="2000" placeholder="projects/My Project/Thumbnail.png" />
-                        <div class="flex flex-wrap items-center gap-4 mt-3">
-                          <div id="thumbPreview" class="site-hero-preview"></div>
-                          <p class="settings-note">The same 16:9 crop used on the project page.</p>
-                        </div>
-                      </div>
-                      <div class="md:col-span-2">
-                        <label class="form-label" for="formVideoUrl">Video link or file path</label>
-                        <input id="formVideoUrl" class="form-input" type="text" maxlength="2000" placeholder="YouTube, Google Drive link, or projects/…/Final.mp4" />
-                      </div>
-                    </div>
-                  </form>
-                  <p class="settings-note">Edit copy directly on the canvas. Select text to show bold, font, size, colour and list tools.</p>
-                </div>
-                <div data-settings-panel="media" class="settings-panel hidden">
-                  <div class="flex flex-wrap items-end justify-between gap-4">
-                    <div>
-                      <p class="form-label mb-1">Media gallery</p>
-                      <p id="mediaCount" class="text-[11px] text-[#666666]">0 items</p>
-                    </div>
-                    <button id="addMediaBtn" type="button" class="btn-secondary px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>Add media</button>
-                  </div>
-                  <div id="mediaList" class="media-grid"></div>
-                </div>
-              </div>
-              <footer class="settings-foot">
-                <button id="settingsDoneBtn" type="button" class="btn-primary px-5 py-2 rounded-lg text-xs font-semibold">Apply</button>
-              </footer>
-            </div>
-          </div>
 
           <div id="blockPopover" class="block-popover hidden">
             <div class="popover-heading">
@@ -2297,11 +2129,9 @@
       if (editorProject) {
         editorProject.gallery = mediaDraft;
         editorProject.rows = rowsDraft;
-        syncSettingsFromProject();
-        updateThumbPreview();
+        syncCoverControls();
         updateVideoFields();
         renderWysCanvas();
-        renderMediaEditor();
         el("editorPanel").classList.remove("hidden");
         setView("editor");
       } else {
@@ -2901,55 +2731,23 @@
       }
     }
 
-    function typeLabel(type) {
-      if (type === "video") return "Video";
-      if (type === "embed") return "Embed";
-      return "Image";
+    function syncCoverControls() {
+      if (!editorProject) return;
+      const thumbnail = el("wysThumbnail");
+      const artKey = el("wysArtKey");
+      if (thumbnail) thumbnail.value = editorProject.thumbnail || "";
+      if (artKey) artKey.value = ART_KEYS.includes(editorProject.artKey) ? editorProject.artKey : "vfx";
+      renderCoverPreview();
     }
 
-    function mediaFrameHtml(item) {
-      const url = safeUrl(item.url);
-      const label = escapeHtml(plainText(item.caption) || "Media preview");
-      const aspect = parseAspectRatio(item.aspectRatio);
-      const aspectAttr = aspect ? ` style="--media-aspect:${aspect}"` : "";
-      if (url === "#") {
-        return `<div class="media-placeholder">${ICONS.image}<span>Add a URL to see it on the site</span></div>`;
-      }
-      if (item.type === "image") {
-        return `<img src="${escapeHtml(url)}" alt="${label}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="media-placeholder" style="display:none">${ICONS.image}<span>Image could not be loaded</span></div>`;
-      }
-      const embed = videoEmbed(url);
-      if (embed) {
-        return `<iframe src="${escapeHtml(embed)}" title="${label}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
-      }
-      if (item.type === "video" && isDirectVideo(url)) {
-        return `<video src="${escapeHtml(url)}" controls playsinline preload="metadata" aria-label="${label}"></video>`;
-      }
-      if (item.type === "video" || item.type === "embed") {
-        return `<iframe src="${escapeHtml(url)}" title="${label}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
-      }
-      return `<img src="${escapeHtml(url)}" alt="${label}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="media-placeholder" style="display:none">${ICONS.image}<span>Image could not be loaded</span></div>`;
-    }
-
-    function updateMediaPreview(index) {
-      const card = el("mediaList").querySelector(`[data-media-index="${index}"]`);
-      if (!card || !mediaDraft[index]) return;
-      const preview = card.querySelector(".media-preview");
-      const aspect = parseAspectRatio(mediaDraft[index].aspectRatio);
-      if (aspect) preview.style.setProperty("--media-aspect", String(aspect));
-      else preview.style.removeProperty("--media-aspect");
-      card.querySelector(".media-frame").innerHTML = mediaFrameHtml(mediaDraft[index]);
-      card.querySelector(".media-type-badge").textContent = typeLabel(mediaDraft[index].type);
-      card.querySelector('[data-media-action="up"]').disabled = index === 0;
-      card.querySelector('[data-media-action="down"]').disabled = index === mediaDraft.length - 1;
-      observeMediaAspect(preview);
-    }
-
-    function updateThumbPreview() {
-      const url = safeUrl(el("formThumbnail").value);
-      const art = escapeHtml(el("formArtKey").value || "vfx");
-      el("thumbPreview").innerHTML = url !== "#"
-        ? `<img src="${escapeHtml(url)}" alt="Hero preview" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="media-placeholder" style="display:none">${art}</div>`
+    function renderCoverPreview() {
+      if (!editorProject) return;
+      const preview = el("wysThumbPreview");
+      if (!preview) return;
+      const url = safeUrl(editorProject.thumbnail);
+      const art = escapeHtml(editorProject.artKey || "vfx");
+      preview.innerHTML = url !== "#"
+        ? `<img src="${escapeHtml(url)}" alt="Thumbnail preview" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="media-placeholder" style="display:none">${art}</div>`
         : `<div class="media-placeholder">${art}</div>`;
       updateHeroMedia();
     }
@@ -3109,70 +2907,6 @@
       updateHistoryButtons();
     }
 
-    function renderCategories() {
-      const categories = [...new Set(projects.map((p) => p.category))];
-      el("categoryOptions").innerHTML = categories
-        .map((category) => `<option value="${escapeHtml(category)}"></option>`)
-        .join("");
-    }
-
-    function renderMediaEditor() {
-      const count = mediaDraft.length;
-      el("mediaCount").textContent = `${count} item${count === 1 ? "" : "s"}`;
-
-      const cards = mediaDraft
-        .map((item, index) => {
-          const type = (item.type === "youtube" || item.type === "embed") ? "embed" : item.type === "video" ? "video" : "image";
-          const urlPlaceholder = type === "embed"
-            ? "https://youtube.com/... or instagram.com/..."
-            : type === "video"
-              ? "projects/Project/Final.mp4 or https://..."
-              : "projects/Project/still.png";
-          const aspect = parseAspectRatio(item.aspectRatio);
-          return `
-            <article class="media-card" data-media-index="${index}">
-              <div class="media-preview"${aspect ? ` style="--media-aspect:${aspect}"` : ""}>
-                <div class="media-frame">${mediaFrameHtml(item)}</div>
-                <div class="media-chrome">
-                  <span class="media-index">${String(index + 1).padStart(2, "0")}</span>
-                  <span class="media-type-badge">${escapeHtml(typeLabel(item.type))}</span>
-                  <div class="media-actions">
-                    <button type="button" class="media-action" data-media-action="up" data-index="${index}" title="Move earlier" aria-label="Move earlier" ${index === 0 ? "disabled" : ""}>${ICONS.up}</button>
-                    <button type="button" class="media-action" data-media-action="down" data-index="${index}" title="Move later" aria-label="Move later" ${index === count - 1 ? "disabled" : ""}>${ICONS.down}</button>
-                    <button type="button" class="media-action danger" data-media-action="remove" data-index="${index}" title="Remove media" aria-label="Remove media">${ICONS.remove}</button>
-                  </div>
-                </div>
-              </div>
-              <input id="mediaCaption-${index}" class="media-caption" type="text" maxlength="2000" data-media-field="caption" data-index="${index}" value="${escapeHtml(plainText(item.caption))}" placeholder="Caption shown under the media (optional)" aria-label="Media caption ${index + 1}" />
-              <div class="media-fields">
-                <div>
-                  <label class="form-label" for="mediaType-${index}">Media type</label>
-                  <select id="mediaType-${index}" class="form-input" data-media-field="type" data-index="${index}">
-                    <option value="image" ${type === "image" ? "selected" : ""}>Image</option>
-                    <option value="video" ${type === "video" ? "selected" : ""}>Video / Direct link</option>
-                    <option value="embed" ${type === "embed" ? "selected" : ""}>Embed link (YouTube, Instagram, etc.)</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="form-label" for="mediaUrl-${index}">URL or file path</label>
-                  <input id="mediaUrl-${index}" class="form-input" type="text" maxlength="2000" data-media-field="url" data-index="${index}" value="${escapeHtml(item.url)}" placeholder="${urlPlaceholder}" />
-                </div>
-              </div>
-            </article>`;
-        })
-        .join("");
-
-      const addTile = `
-        <button type="button" class="add-media-tile" data-media-action="add">
-          <span>${ICONS.image}</span>
-          <span class="text-sm font-medium">Add media</span>
-          <span>Paste links from YouTube, Instagram, Drive, Vimeo, or any embeddable/direct media URL.</span>
-        </button>`;
-
-      el("mediaList").innerHTML = cards + addTile;
-      if (editorProject) renderWysCanvas();
-    }
-
     function renderList() {
       const list = el("projectList");
       if (!projects.length) {
@@ -3232,7 +2966,6 @@
         })
         .join("");
 
-      renderCategories();
       updateStatus();
     }
 
@@ -3264,7 +2997,7 @@
       mediaDraft = editorProject.gallery;
       rowsDraft = normalizeRows(editorProject.rows, field);
       editorProject.rows = rowsDraft;
-      syncSettingsFromProject();
+      syncCoverControls();
       renderWysCanvas();
       el("editorPanel").classList.remove("hidden");
       setView("editor");
@@ -3290,7 +3023,6 @@
       editingId = null;
       mediaDraft = [];
       rowsDraft = [];
-      closeSettings();
       closeBlockPopover();
       closeBlockInspector();
       hideFormatToolbar();
@@ -3319,16 +3051,6 @@
       return singleLine
         ? text.replace(/\s*\n+\s*/g, " ").replace(/\s{2,}/g, " ").trim()
         : text.replace(/\n{3,}/g, "\n\n").trim();
-    }
-
-    function syncSettingsFromProject() {
-      if (!editorProject) return;
-      el("formTitle").value = editorProject.title || "";
-      el("formCategory").value = editorProject.category || "3D Animation";
-      el("formArtKey").value = ART_KEYS.includes(editorProject.artKey) ? editorProject.artKey : "vfx";
-      el("formThumbnail").value = editorProject.thumbnail || "";
-      el("formVideoUrl").value = editorProject.videoUrl || "#";
-      updateThumbPreview();
     }
 
     function syncEditorProject() {
@@ -3670,7 +3392,6 @@
       el("wysDescription").innerHTML = descriptionHtml();
       updateHeroMedia();
       const videoText = editorProject.videoUrl && editorProject.videoUrl !== "#" ? editorProject.videoUrl : "";
-      el("wysVideoUrl").textContent = videoText;
       el("wysHeroUrl").textContent = videoText;
       el("wysBlocks").innerHTML = rowsDraft.map(rowHtml).join("") + insertZoneHtml(rowsDraft.length);
       el("wysBlocks").querySelectorAll(".wys-media-frame, .wys-hero-media").forEach(observeMediaAspect);
@@ -3794,14 +3515,11 @@
         const value = cleanInline(target.innerText, singleLine);
         if (inline === "title") {
           editorProject.title = value;
-          el("formTitle").value = value;
           el("editorTitle").textContent = value || "Untitled project";
         } else if (inline === "category") {
           editorProject.category = value;
-          el("formCategory").value = value;
         } else if (inline === "video-url") {
           editorProject.videoUrl = value || "#";
-          el("formVideoUrl").value = value;
           updateVideoFields();
         } else {
           const index = Number(target.getAttribute("data-index"));
@@ -5200,39 +4918,6 @@
       }
     });
 
-    function addMediaItem() {
-      mediaDraft.push({ type: "image", url: "", caption: "" });
-      renderMediaEditor();
-      syncEditorProject();
-      const inputs = el("mediaList").querySelectorAll('[data-media-field="url"]');
-      const input = inputs[inputs.length - 1];
-      if (input) {
-        input.scrollIntoView({ behavior: "smooth", block: "center" });
-        input.focus();
-      }
-    }
-
-    function openSettings(tab = "general") {
-      if (!editorProject) return;
-      syncSettingsFromProject();
-      renderMediaEditor();
-      el("settingsModal").classList.remove("hidden");
-      setSettingsTab(tab);
-    }
-
-    function closeSettings() {
-      el("settingsModal").classList.add("hidden");
-    }
-
-    function setSettingsTab(tab) {
-      el("settingsModal").querySelectorAll("[data-settings-tab]").forEach((button) => {
-        button.classList.toggle("active", button.getAttribute("data-settings-tab") === tab);
-      });
-      el("settingsModal").querySelectorAll("[data-settings-panel]").forEach((panel) => {
-        panel.classList.toggle("hidden", panel.getAttribute("data-settings-panel") !== tab);
-      });
-    }
-
     function positionFloating(panel, button) {
       const rect = button.getBoundingClientRect();
       const width = panel.offsetWidth || 304;
@@ -5883,99 +5568,19 @@
       if (!editorProject) return;
       const text = editorProject.videoUrl && editorProject.videoUrl !== "#" ? editorProject.videoUrl : "";
       el("wysHeroUrl").textContent = text;
-      el("wysVideoUrl").textContent = text;
       updateHeroMedia();
     }
 
-    el("addMediaBtn").addEventListener("click", addMediaItem);
-    el("formTitle").addEventListener("input", (event) => {
-      if (!editorProject) return;
-      editorProject.title = event.target.value.trim();
-      el("wysTitle").textContent = event.target.value;
-      el("editorTitle").textContent = event.target.value || "Untitled project";
-      syncEditorProject();
-    });
-    el("formCategory").addEventListener("input", (event) => {
-      if (!editorProject) return;
-      editorProject.category = event.target.value.trim();
-      el("wysCategory").textContent = event.target.value;
-      syncEditorProject();
-    });
-    el("formArtKey").addEventListener("change", (event) => {
+    el("wysArtKey").addEventListener("change", (event) => {
       if (!editorProject) return;
       editorProject.artKey = event.target.value;
-      updateThumbPreview();
+      renderCoverPreview();
       syncEditorProject();
     });
-    el("formThumbnail").addEventListener("input", (event) => {
+    el("wysThumbnail").addEventListener("input", (event) => {
       if (!editorProject) return;
       editorProject.thumbnail = event.target.value.trim();
-      updateThumbPreview();
-      syncEditorProject();
-    });
-    el("formVideoUrl").addEventListener("input", (event) => {
-      if (!editorProject) return;
-      editorProject.videoUrl = event.target.value.trim();
-      updateVideoFields();
-      syncEditorProject();
-    });
-    el("projectSettingsForm").addEventListener("submit", (event) => event.preventDefault());
-    el("settingsCloseBtn").addEventListener("click", closeSettings);
-    el("settingsDoneBtn").addEventListener("click", closeSettings);
-    el("settingsModal").addEventListener("click", (event) => {
-      if (event.target === el("settingsModal")) closeSettings();
-    });
-    el("settingsModal").querySelectorAll("[data-settings-tab]").forEach((button) => {
-      button.addEventListener("click", () => setSettingsTab(button.getAttribute("data-settings-tab")));
-    });
-
-    el("mediaList").addEventListener("input", (event) => {
-      const input = event.target.closest("[data-media-field]");
-      if (!input || input.tagName === "SELECT") return;
-      const index = Number(input.getAttribute("data-index"));
-      if (!mediaDraft[index]) return;
-      const field = input.getAttribute("data-media-field");
-      mediaDraft[index][field] = input.value;
-      if (field === "url") updateMediaPreview(index);
-      syncEditorProject();
-    });
-
-    el("mediaList").addEventListener("change", (event) => {
-      const input = event.target.closest("[data-media-field]");
-      if (!input || input.tagName !== "SELECT") return;
-      const index = Number(input.getAttribute("data-index"));
-      if (!mediaDraft[index]) return;
-      const nextType = input.value === "youtube" ? "embed" : input.value;
-      mediaDraft[index].type = nextType;
-      updateMediaPreview(index);
-      const urlInput = el(`mediaUrl-${index}`);
-      if (urlInput) {
-        urlInput.placeholder = nextType === "embed"
-          ? "https://youtube.com/... or instagram.com/..."
-          : nextType === "video"
-            ? "projects/Project/Final.mp4 or https://..."
-            : "projects/Project/still.png";
-      }
-      syncEditorProject();
-    });
-
-    el("mediaList").addEventListener("click", (event) => {
-      const button = event.target.closest("button[data-media-action]");
-      if (!button) return;
-      const action = button.getAttribute("data-media-action");
-      if (action === "add") {
-        addMediaItem();
-        return;
-      }
-      const index = Number(button.getAttribute("data-index"));
-      if (action === "remove") mediaDraft.splice(index, 1);
-      else {
-        const target = index + (action === "up" ? -1 : 1);
-        if (target < 0 || target >= mediaDraft.length) return;
-        const [moved] = mediaDraft.splice(index, 1);
-        mediaDraft.splice(target, 0, moved);
-      }
-      renderMediaEditor();
+      renderCoverPreview();
       syncEditorProject();
     });
 
@@ -6399,7 +6004,6 @@
       syncEditorProject();
       renderWysCanvas();
       renderBlockInspector();
-      renderMediaEditor();
       showToast(added ? `Added ${added} uploaded file(s).` : "No files were added.", !added);
       event.target.value = "";
       uploadTarget = null;
@@ -6863,7 +6467,6 @@
     });
     el("sidebarBackdrop").addEventListener("click", closeSidebar);
     el("editorBackBtn").addEventListener("click", () => closeEditor());
-    el("wysSettingsBtn").addEventListener("click", () => openSettings("general"));
     el("wysSaveBtn").addEventListener("click", () => closeEditor());
     el("quickAddBtn").addEventListener("click", () => openEditor());
     el("quickExportBtn").addEventListener("click", exportJson);
