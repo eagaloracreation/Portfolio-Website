@@ -461,20 +461,33 @@
       "}",
       "#siteScrollTimeline .site-scroll-timeline-fill {",
       "  position: absolute;",
-      "  inset: 0 auto 0 0;",
-      "  width: calc(9px + var(--timeline-progress, 0) * (100% - 18px));",
+      "  top: 0;",
+      "  bottom: 0;",
+      "  left: 9px;",
+      "  width: calc(100% - 18px);",
       "  background: linear-gradient(90deg, transparent, var(--accent-soft, rgba(45,212,191,0.12)));",
       "  opacity: 0.9;",
       "  pointer-events: none;",
+      "  transform-origin: left center;",
+      "  transform: scaleX(var(--timeline-progress, 0));",
+      "  will-change: transform;",
       "}",
       "#siteScrollTimeline .site-scroll-timeline-playhead {",
       "  position: absolute;",
       "  top: 0;",
       "  bottom: 0;",
-      "  left: calc(9px + var(--timeline-progress, 0) * (100% - 18px));",
+      "  left: 9px;",
+      "  right: 9px;",
+      "  pointer-events: none;",
+      "}",
+      "#siteScrollTimeline .site-scroll-timeline-playhead-inner {",
+      "  position: absolute;",
+      "  top: 0;",
+      "  bottom: 0;",
+      "  left: calc(var(--timeline-progress, 0) * 100%);",
       "  width: 18px;",
       "  transform: translateX(-50%);",
-      "  pointer-events: none;",
+      "  will-change: left;",
       "}",
       "#siteScrollTimeline .site-scroll-timeline-line {",
       "  position: absolute;",
@@ -523,6 +536,10 @@
     setTimelineProgress(max > 0 ? y / max : 0);
   }
 
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
   function scrubTimelineTo(clientX) {
     const bar = document.getElementById("siteScrollTimeline");
     if (!bar) return;
@@ -531,6 +548,128 @@
     const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
     setTimelineProgress(ratio);
     window.scrollTo({ top: ratio * getMaxScroll(), behavior: "auto" });
+  }
+
+  function installSmoothAnchorScroll() {
+    if (!document.body || document.body.dataset.smoothAnchorsReady) return;
+    document.body.dataset.smoothAnchorsReady = "1";
+    document.addEventListener("click", (event) => {
+      if (event.defaultPrevented) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target && event.target.closest ? event.target.closest('a[href^="#"]') : null;
+      if (!link || link.getAttribute("target") === "_blank") return;
+      const href = link.getAttribute("href");
+      if (!href || href === "#") return;
+      let target = null;
+      try { target = document.querySelector(href); } catch (_) { return; }
+      if (!target) return;
+      event.preventDefault();
+      const header = document.querySelector("header");
+      const headerH = header ? header.getBoundingClientRect().height : 0;
+      const top = target.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - headerH - 12;
+      smoothScrollTo(top);
+      const hash = href.slice(1);
+      if (hash && window.history && window.history.pushState) window.history.pushState(null, "", href);
+    });
+  }
+
+  function installSmoothWheelScroll() {
+    if (!document.body || document.body.dataset.smoothWheelReady) return;
+    if (prefersReducedMotion()) return;
+    // Coarse pointer usually means touch; keep native momentum there.
+    if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return;
+
+    document.body.dataset.smoothWheelReady = "1";
+    let target = window.scrollY || document.documentElement.scrollTop || 0;
+    let current = target;
+    let raf = 0;
+    let lastTouch = 0;
+
+    const maxScroll = () => getMaxScroll();
+    const clamp = (v) => Math.min(maxScroll(), Math.max(0, v));
+    const isScrollable = (el) => {
+      if (!el || el === document.body || el === document.documentElement) return false;
+      const style = window.getComputedStyle(el);
+      const oy = style.overflowY;
+      const canScrollY = (oy === "auto" || oy === "scroll" || oy === "overlay") && el.scrollHeight > el.clientHeight + 1;
+      return canScrollY;
+    };
+    const findScrollable = (node) => {
+      let el = node instanceof Element ? node : null;
+      while (el && el !== document.body) {
+        if (isScrollable(el)) return el;
+        el = el.parentElement;
+      }
+      return null;
+    };
+    const normalizeDelta = (event) => {
+      let dy = event.deltaY;
+      if (event.deltaMode === 1) dy *= 60; // lines (1.5x)
+      else if (event.deltaMode === 2) dy *= window.innerHeight; // pages
+      else dy *= 1.5; // pixel wheel deltas
+      // Cap extreme deltas (some mice/drivers) to avoid big jumps.
+      const cap = Math.max(180, window.innerHeight * 0.9);
+      return Math.max(-cap, Math.min(cap, dy));
+    };
+    const stop = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      current = target = window.scrollY || document.documentElement.scrollTop || 0;
+    };
+    const animate = () => {
+      raf = 0;
+      const diff = target - current;
+      if (Math.abs(diff) < 0.5) {
+        current = target;
+        window.scrollTo(0, current);
+        return;
+      }
+      // Exponential ease-out gives a soft stop after a wheel tick.
+      current += diff * 0.22;
+      window.scrollTo(0, current);
+      raf = requestAnimationFrame(animate);
+    };
+
+    window.addEventListener("touchstart", () => { lastTouch = Date.now(); stop(); }, { passive: true });
+    window.addEventListener("wheel", (event) => {
+      if (event.defaultPrevented || event.ctrlKey) return; // keep pinch-zoom/trackpad zoom native
+      if (Date.now() - lastTouch < 800) return; // ignore synthetic/after-touch wheels
+      if (findScrollable(event.target)) return; // don't hijack inner scrollers
+      const delta = normalizeDelta(event);
+      if (!delta) return;
+
+      // Only apply to mouse-like wheel ticks; let high-precision trackpads keep native inertia.
+      // deltaMode 1 is "lines" (classic mouse wheel). For pixel mode, treat large steps as mouse.
+      const mouseLike = event.deltaMode === 1 || Math.abs(delta) >= 60;
+      if (!mouseLike) return;
+
+      event.preventDefault();
+      const from = window.scrollY || document.documentElement.scrollTop || 0;
+      if (!raf) {
+        current = from;
+        target = from;
+      }
+      target = clamp(target + delta);
+      if (!raf) raf = requestAnimationFrame(animate);
+    }, { passive: false });
+
+    // Keep state in sync when user scrolls via scrollbar/keyboard/touch.
+    window.addEventListener("scroll", () => {
+      if (!raf) {
+        current = target = window.scrollY || document.documentElement.scrollTop || 0;
+      }
+    }, { passive: true });
+    window.addEventListener("keydown", (event) => {
+      const keys = ["PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown", "Space"];
+      if (keys.includes(event.key)) stop();
+    });
+    window.addEventListener("resize", () => { target = clamp(target); current = clamp(current); });
+  }
+
+  function smoothScrollTo(targetY) {
+    const max = getMaxScroll();
+    const endY = Math.min(max, Math.max(0, Number(targetY) || 0));
+    window.scrollTo({ top: endY, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }
 
   function installScrollTimeline() {
@@ -547,7 +686,7 @@
       bar.setAttribute("tabindex", "0");
       bar.innerHTML = '<div class="site-scroll-timeline-ticks"></div>' +
         '<div class="site-scroll-timeline-fill"></div>' +
-        '<div class="site-scroll-timeline-playhead"><span class="site-scroll-timeline-line"></span><span class="site-scroll-timeline-cap"></span></div>';
+        '<div class="site-scroll-timeline-playhead"><div class="site-scroll-timeline-playhead-inner"><span class="site-scroll-timeline-line"></span><span class="site-scroll-timeline-cap"></span></div></div>';
       const header = document.querySelector("header");
       const anchor = header && (header.querySelector("nav") || header.querySelector(".page-container"));
       if (header && anchor) anchor.insertAdjacentElement("afterend", bar);
@@ -584,7 +723,7 @@
         event.preventDefault();
         next = Math.min(1, Math.max(0, next));
         setTimelineProgress(next);
-        window.scrollTo({ top: next * getMaxScroll(), behavior: "auto" });
+        smoothScrollTo(next * getMaxScroll());
       });
     }
     updateScrollTimeline();
@@ -727,10 +866,15 @@
   }
 
   installSiteSurface();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", installScrollTimeline, { once: true });
-  } else {
+  const onReady = () => {
     installScrollTimeline();
+    installSmoothAnchorScroll();
+    installSmoothWheelScroll();
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onReady, { once: true });
+  } else {
+    onReady();
   }
   window.addEventListener("scroll", queueTimelineUpdate, { passive: true });
   window.addEventListener("resize", queueTimelineUpdate);

@@ -2,6 +2,18 @@
 
 :root {
   --page-gutter: clamp(1.25rem, 3.2vw, 3.75rem);
+  --site-header-offset: 80px;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--site-header-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 html,
@@ -11,12 +23,12 @@ body {
 }
 
 body {
+  position: relative;
   background-image:
     radial-gradient(ellipse 70% 45% at 12% -8%, rgba(216, 184, 138, 0.045), transparent 70%),
     radial-gradient(ellipse 60% 40% at 88% 0%, rgba(255, 255, 255, 0.018), transparent 70%),
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.007) 0 1px, transparent 1px 5px),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 7px);
-  background-attachment: fixed;
 }
 
 /* Fine paper grain sits above every section, including cards and media. */
@@ -30,6 +42,8 @@ body::before {
   background-size: 190px 190px;
   mix-blend-mode: overlay;
   opacity: 0.22;
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 /* Width that grows with the viewport instead of stopping at 1152px. */
